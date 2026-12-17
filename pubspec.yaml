@@ -1,6 +1,8 @@
 name: liquid_dock
 description: "Bottom dock with scroll minimization, plain and glass styles, and accessory slots."
 version: 0.0.1
+repository: https://github.com/srhughes89/liquid_dock
+issue_tracker: https://github.com/srhughes89/liquid_dock/issues
 topics:
   - bottom-navigation
   - liquid-glass
