@@ -4,6 +4,7 @@ import '../liquid_dock_configuration.dart';
 import '../liquid_dock_controller.dart';
 import '../liquid_dock_item.dart';
 import '../liquid_dock_metrics.dart';
+import '../liquid_dock_motion.dart';
 import '../liquid_dock_theme.dart';
 import 'dock_destination.dart';
 import 'dock_plate.dart';
@@ -20,6 +21,7 @@ class DockCluster extends StatelessWidget {
     required this.labelVisibility,
     required this.sigma,
     required this.fill,
+    required this.motion,
   });
 
   /// Destinations in order.
@@ -42,6 +44,9 @@ class DockCluster extends StatelessWidget {
 
   /// Fill painted on the plate.
   final Color fill;
+
+  /// Indicator duration after reduced motion is applied.
+  final LiquidDockMotion motion;
 
   /// Key for the selection indicator. Widget tests use this.
   static const indicatorKey = Key('liquid-dock-selection-indicator');
@@ -70,7 +75,12 @@ class DockCluster extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (selectedSlot >= 0 && !controller.trailingSelected)
-            _Indicator(slot: selectedSlot, count: indexes.length, theme: theme),
+            _Indicator(
+              slot: selectedSlot,
+              count: indexes.length,
+              theme: theme,
+              duration: motion.indicator,
+            ),
           Row(
             children: [
               for (final index in indexes)
@@ -109,50 +119,111 @@ class DockCluster extends StatelessWidget {
   }
 }
 
-class _Indicator extends StatelessWidget {
+class _Indicator extends StatefulWidget {
   const _Indicator({
     required this.slot,
     required this.count,
     required this.theme,
+    required this.duration,
   });
 
   final int slot;
   final int count;
   final LiquidDockTheme theme;
+  final Duration duration;
+
+  @override
+  State<_Indicator> createState() => _IndicatorState();
+}
+
+class _IndicatorState extends State<_Indicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late double _from;
+  late double _to;
+
+  @override
+  void initState() {
+    super.initState();
+    _from = widget.slot.toDouble();
+    _to = _from;
+    _controller = AnimationController(
+      vsync: this,
+      value: 1,
+      duration: widget.duration,
+    );
+  }
+
+  @override
+  void didUpdateWidget(_Indicator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _controller.duration = widget.duration;
+    if (widget.slot.toDouble() == _to) {
+      return;
+    }
+    _from = _position;
+    _to = widget.slot.toDouble();
+    if (widget.duration == Duration.zero) {
+      _controller.value = 1;
+      return;
+    }
+    _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  double get _position {
+    final t = widget.theme.indicatorCurve.transform(_controller.value);
+    return _from + (_to - _from) * t;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth <= 0 || constraints.maxHeight <= 0) {
-          return const SizedBox.shrink();
-        }
-        final slotWidth = constraints.maxWidth / count;
-        final visualSlot = Directionality.of(context) == TextDirection.rtl
-            ? count - 1 - slot
-            : slot;
-        final verticalInset = constraints.maxHeight > 8 ? 8.0 : 0.0;
-        final height = theme.indicatorHeight.clamp(
-          0,
-          constraints.maxHeight - verticalInset,
-        );
-        final top = (constraints.maxHeight - height) / 2;
-        return Stack(
-          children: [
-            Positioned(
-              key: DockCluster.indicatorKey,
-              left: slotWidth * visualSlot + 4,
-              width: (slotWidth - 8).clamp(0, slotWidth),
-              top: top.toDouble(),
-              height: height.toDouble(),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: theme.resolvedIndicatorColor.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(theme.indicatorRadius),
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth <= 0 || constraints.maxHeight <= 0) {
+              return const SizedBox.shrink();
+            }
+            final slotWidth = constraints.maxWidth / widget.count;
+            final direction = Directionality.of(context);
+            final visual = direction == TextDirection.rtl
+                ? widget.count - 1 - _position
+                : _position;
+            final verticalInset = constraints.maxHeight > 8 ? 8.0 : 0.0;
+            final height = widget.theme.indicatorHeight.clamp(
+              0.0,
+              constraints.maxHeight - verticalInset,
+            );
+            final top = (constraints.maxHeight - height) / 2;
+            return Stack(
+              children: [
+                Positioned(
+                  key: DockCluster.indicatorKey,
+                  left: slotWidth * visual + 4,
+                  width: (slotWidth - 8).clamp(0, slotWidth),
+                  top: top,
+                  height: height,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: widget.theme.resolvedIndicatorColor.withValues(
+                        alpha: 0.18,
+                      ),
+                      borderRadius: BorderRadius.circular(
+                        widget.theme.indicatorRadius,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         );
       },
     );

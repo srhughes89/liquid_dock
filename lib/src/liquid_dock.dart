@@ -7,6 +7,7 @@ import 'liquid_dock_metrics.dart';
 import 'liquid_dock_motion.dart';
 import 'liquid_dock_theme.dart';
 import 'rendering/dock_cluster.dart';
+import 'rendering/dock_plate.dart';
 
 /// A bottom dock with one trailing slot and one top accessory slot.
 ///
@@ -321,6 +322,7 @@ class _FoundationSurface extends StatelessWidget {
             fill: style == LiquidDockStyle.plain
                 ? theme.fillColor.withValues(alpha: 1)
                 : theme.resolvedFill,
+            motion: motion,
           );
     return Semantics(
       container: true,
@@ -335,7 +337,12 @@ class _FoundationSurface extends StatelessWidget {
               if (topAccessory != null)
                 SizedBox(
                   height: metrics.topSlotExtent - theme.topAccessoryGap,
-                  child: topAccessory,
+                  child: _AccessoryPlate(
+                    style: style,
+                    theme: theme,
+                    sigma: theme.topAccessoryBlurSigma,
+                    child: topAccessory!,
+                  ),
                 ),
               if (topAccessory != null) SizedBox(height: theme.topAccessoryGap),
               SizedBox(
@@ -354,20 +361,30 @@ class _FoundationSurface extends StatelessWidget {
                         if (presentation ==
                             LiquidDockClusterPresentation.hidden)
                           Expanded(
-                            child: Semantics(
-                              selected: controller.trailingSelected,
-                              container: true,
-                              child: trailing,
+                            child: _AccessoryPlate(
+                              style: style,
+                              theme: theme,
+                              sigma: theme.trailingBlurSigma,
+                              child: Semantics(
+                                selected: controller.trailingSelected,
+                                container: true,
+                                child: trailing,
+                              ),
                             ),
                           )
                         else
                           SizedBox(
                             width: metrics.trailingExtent,
                             height: metrics.trailingExtent,
-                            child: Semantics(
-                              selected: controller.trailingSelected,
-                              container: true,
-                              child: trailing,
+                            child: _AccessoryPlate(
+                              style: style,
+                              theme: theme,
+                              sigma: theme.trailingBlurSigma,
+                              child: Semantics(
+                                selected: controller.trailingSelected,
+                                container: true,
+                                child: trailing,
+                              ),
                             ),
                           ),
                       ],
@@ -380,6 +397,31 @@ class _FoundationSurface extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AccessoryPlate extends StatelessWidget {
+  const _AccessoryPlate({
+    required this.style,
+    required this.theme,
+    required this.sigma,
+    required this.child,
+  });
+
+  final LiquidDockStyle style;
+  final LiquidDockTheme theme;
+  final double sigma;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final glass = style == LiquidDockStyle.glass;
+    return DockPlate(
+      theme: theme,
+      sigma: glass && !theme.opaque ? sigma : 0,
+      color: glass ? theme.resolvedFill : theme.fillColor.withValues(alpha: 1),
+      child: child,
     );
   }
 }
