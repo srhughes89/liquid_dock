@@ -76,11 +76,21 @@ A null `minimize` does not overwrite the controller after the first build. A lat
 final metrics = LiquidDockMetrics.resolve(
   theme: LiquidDockTheme.light,
   presentation: controller.clusterPresentation,
-  scrollCollapsed: controller.scrollCollapsed,
+  topAccessoryVisible: true,
+  bottomSafeInset: MediaQuery.paddingOf(context).bottom,
   textScaler: MediaQuery.textScalerOf(context),
-  safeInset: MediaQuery.paddingOf(context).bottom,
-  topSlotExtent: 28,
+  labelVisibility: LiquidDockLabelVisibility.whenExpanded,
 );
 ```
 
-`metrics.extent` is the box height. `metrics.contentClearance` is the space the body should keep free.
+`metrics.extent` is the settled box height. `metrics.contentClearance` is the space the body should keep free. During an animation the painted height moves toward that extent.
+
+## Rendering
+
+`LiquidDockLabelVisibility.whenExpanded` paints labels only while the cluster is expanded. `always` reserves label space in the compact cluster so the text is not clipped. `iconsOnly` hides the visual label and keeps the semantic label.
+
+Changing `style` does not reset `selectedIndex` or `scrollCollapsed`. Collapse, expand, and trailing width animate unless reduced motion is on, in which case the duration is zero.
+
+`LiquidDockMinimize.disabled` ignores scroll. `collapse()` can still collapse the dock, and later scroll events do not expand that collapse.
+
+Public presets use a neutral selected color. Pass `selectedColor` to match a product palette. `opaque`, or a blur sigma of zero, paints a solid fill and skips the backdrop filter. Plain rendering always skips the filter and paints `fillColor` at full opacity.
