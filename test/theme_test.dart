@@ -25,6 +25,21 @@ void main() {
     expect(visible.clusterExtent, greaterThan(hidden.clusterExtent));
   });
 
+  test('defaults keep brand blue out of the selected color', () {
+    expect(
+      const LiquidDockTheme.dark().selectedColor,
+      isNot(const Color(0xFF187DBF)),
+    );
+    expect(
+      const LiquidDockTheme.referenceDark().selectedColor,
+      const Color(0xFF187DBF),
+    );
+    expect(
+      const LiquidDockTheme.dark().resolvedIndicatorColor,
+      isNot(const LiquidDockTheme.dark().selectedColor),
+    );
+  });
+
   test('theme overrides keep the indicator and blur tokens', () {
     final overridden = const LiquidDockTheme.light().copyWith(
       indicatorColor: Color(0xFF00AA44),

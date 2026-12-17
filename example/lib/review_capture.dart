@@ -29,6 +29,9 @@ class ReviewScene {
     this.count = 3,
     this.showControls = false,
     this.minimize = LiquidDockMinimize.onScrollDown,
+    this.reference = false,
+    this.libraryContent = false,
+    this.maxWidth = 0,
   });
 
   /// PNG file name inside the evidence directory.
@@ -72,6 +75,15 @@ class ReviewScene {
 
   /// Scroll-minimization mode.
   final LiquidDockMinimize minimize;
+
+  /// Whether the scene uses the reference-matching dark theme.
+  final bool reference;
+
+  /// Whether the scene shows placeholder library cards.
+  final bool libraryContent;
+
+  /// Maximum dock width. Zero means the dock uses the full slot.
+  final double maxWidth;
 }
 
 /// Stills for the LD-003 visual review. These are example configurations,
@@ -137,7 +149,7 @@ const reviewScenes = <ReviewScene>[
   ReviewScene(
     fileName: '09-expanded-trailing.png',
     title: 'Expanded trailing accessory',
-    detail: '1280×800. Glass, dark theme. Trailing content is expanded, so the navigation cluster is hidden.',
+    detail: '1280×800. Glass, dark theme. Expanded trailing content keeps the previous destination as a compact circle.',
     size: Size(1280, 800),
     trailing: true,
     trailingExpanded: true,
@@ -202,6 +214,65 @@ const reviewScenes = <ReviewScene>[
     count: 5,
     trailing: true,
     showControls: true,
+  ),
+  ReviewScene(
+    fileName: '17-reference-home.png',
+    title: 'Reference theme — Home selected',
+    detail: 'Reference-matching dark theme, not the general-purpose default. Glass, trailing search icon, three destinations.',
+    size: Size(390, 844),
+    reference: true,
+    trailing: true,
+    libraryContent: true,
+  ),
+  ReviewScene(
+    fileName: '18-reference-minimized.png',
+    title: 'Reference theme — minimized',
+    detail: 'Reference-matching theme. Scroll-collapsed destination circle and trailing circle on opposite sides.',
+    size: Size(390, 844),
+    reference: true,
+    trailing: true,
+    collapsed: true,
+    libraryContent: true,
+  ),
+  ReviewScene(
+    fileName: '19-reference-top.png',
+    title: 'Reference theme — top accessory',
+    detail: 'Reference-matching theme. Placeholder top accessory spans the dock above the navigation row.',
+    size: Size(390, 844),
+    reference: true,
+    trailing: true,
+    top: true,
+    libraryContent: true,
+  ),
+  ReviewScene(
+    fileName: '20-reference-top-minimized.png',
+    title: 'Reference theme — minimized with top accessory',
+    detail: 'Reference-matching theme. The top accessory sits between the destination circle and the trailing circle.',
+    size: Size(390, 844),
+    reference: true,
+    trailing: true,
+    top: true,
+    collapsed: true,
+    libraryContent: true,
+  ),
+  ReviewScene(
+    fileName: '21-reference-search.png',
+    title: 'Reference theme — expanded trailing',
+    detail: 'Reference-matching theme. The previous destination stays as a circle beside the expanded trailing content.',
+    size: Size(390, 844),
+    reference: true,
+    trailing: true,
+    trailingExpanded: true,
+    libraryContent: true,
+  ),
+  ReviewScene(
+    fileName: '22-centered-desktop.png',
+    title: 'Centered maximum width',
+    detail: '1280×800. General-purpose dark theme with a 480 px maximum width, centered in the content slot.',
+    size: Size(1280, 800),
+    trailing: true,
+    top: true,
+    maxWidth: 480,
   ),
 ];
 

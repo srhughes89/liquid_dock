@@ -57,7 +57,7 @@ STILLS = [
     (
         "09-expanded-trailing.png",
         "Expanded trailing accessory",
-        "1280×800. Glass, dark theme. Trailing content is expanded, so the navigation cluster is hidden.",
+        "1280×800. Glass, dark theme. Expanded trailing content keeps the previous destination as a compact circle.",
     ),
     (
         "10-opaque-fallback.png",
@@ -97,7 +97,37 @@ STILLS = [
     (
         "17-iphone-status-bar.png",
         "iPhone simulator — title and status bar",
-        "iPhone simulator, default example. SafeArea keeps the title below the status bar. Labels stay above the dock; panel color continues under the glass.",
+        "Earlier iPhone simulator check. SafeArea keeps the title below the status bar. This frame predates the refined indicator and is not a reference-theme capture.",
+    ),
+    (
+        "17-reference-home.png",
+        "Reference theme — Home selected",
+        "390×844. referenceDark, not the general-purpose default. Glass, trailing search icon, placeholder library cards.",
+    ),
+    (
+        "18-reference-minimized.png",
+        "Reference theme — minimized",
+        "390×844. referenceDark. Destination circle and trailing circle on opposite sides.",
+    ),
+    (
+        "19-reference-top.png",
+        "Reference theme — top accessory",
+        "390×844. referenceDark. Placeholder accessory spans the dock above the navigation row.",
+    ),
+    (
+        "20-reference-top-minimized.png",
+        "Reference theme — minimized with top accessory",
+        "390×844. referenceDark. The accessory sits between the destination circle and the trailing circle.",
+    ),
+    (
+        "21-reference-search.png",
+        "Reference theme — expanded trailing",
+        "390×844. referenceDark. The previous destination stays as a circle beside the expanded trailing content.",
+    ),
+    (
+        "22-centered-desktop.png",
+        "Centered maximum width",
+        "1280×800. General-purpose dark theme, 480 px maximum width, centered in the content slot.",
     ),
 ]
 
@@ -130,17 +160,22 @@ ANIMATIONS = [
     (
         "trailing-expand",
         "Trailing accessory expansion",
-        "Dark glass with a trailing slot. The slot expands and the navigation cluster hides.",
+        "Dark glass with a trailing slot. The slot expands and the previous destination stays as a compact circle.",
     ),
     (
         "top-reposition",
         "Top accessory repositioning",
-        "Dark glass with a top accessory. Collapsing the cluster moves the accessory down with the dock.",
+        "referenceDark, top accessory and trailing search. Collapsing moves the accessory from above the bar into the gap between the two circles.",
     ),
     (
         "minimize-disabled",
         "Minimization disabled",
         "Dark glass with automatic minimization disabled. The list scrolls and the dock stays expanded.",
+    ),
+    (
+        "rapid-interrupt",
+        "Interrupted transitions",
+        "referenceDark with both accessories. Collapse, expand, trailing expansion, and collapse again are reversed before each one settles.",
     ),
 ]
 
@@ -168,12 +203,26 @@ def gif_from_frames(folder: Path, destination: Path) -> int:
     return len(frames)
 
 
+def crop_bottom(path: Path, height: int = 240) -> str:
+    from PIL import Image
+    import io
+
+    image = Image.open(path).convert("RGB")
+    top = max(0, image.height - height)
+    crop = image.crop((0, top, image.width, image.height))
+    scale = 2
+    crop = crop.resize((crop.width * scale, crop.height * scale), Image.Resampling.NEAREST)
+    buffer = io.BytesIO()
+    crop.save(buffer, format="PNG")
+    return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
 def main() -> None:
     sections = []
     for file_name, title, detail in STILLS:
         path = REVIEW / file_name
         if not path.exists():
-            if file_name.startswith("17-"):
+            if file_name == "17-iphone-status-bar.png":
                 continue
             raise SystemExit(f"Missing still: {path}")
         encoded = base64.b64encode(path.read_bytes()).decode("ascii")
@@ -185,6 +234,26 @@ def main() -> None:
                 <p>{html.escape(detail)}</p>
               </figcaption>
               <img src="data:image/png;base64,{encoded}" alt="{html.escape(title)}">
+            </figure>
+            """
+        )
+
+    crops = []
+    for file_name, title, _detail in STILLS:
+        if not file_name.startswith(("17-reference", "18-reference", "19-reference", "20-reference", "21-reference")):
+            continue
+        path = REVIEW / file_name
+        if not path.exists():
+            continue
+        encoded = crop_bottom(path)
+        crops.append(
+            f"""
+            <figure>
+              <figcaption>
+                <h2>{html.escape(title)} — dock crop</h2>
+                <p>Bottom 240 logical pixels, shown at 2×. Placeholder artwork only.</p>
+              </figcaption>
+              <img src="data:image/png;base64,{encoded}" alt="{html.escape(title)} crop">
             </figure>
             """
         )
@@ -226,12 +295,14 @@ def main() -> None:
   <h1>Liquid Dock — LD-003 visual review</h1>
   <div class="note">
     <p>These images are captures of the running macOS debug example, not mockups and not widget-test goldens. Widget-test goldens use Flutter's test font and are stored separately under <code>test/goldens/</code>.</p>
-    <p>Branch <code>feature/ld-003-core-navigation</code>. The example theme uses blur 28 and radius 28. Package defaults remain blur 50 and radius 36.</p>
-    <p>Colored panels continue under the dock. Panel labels sit in a list inset by <code>onMetrics</code> content clearance, so the labels can scroll clear of the dock.</p>
-    <p>The reference application was not launched. These images are not a visual-parity comparison.</p>
+    <p>Scenes 01–16 and 22 use the general-purpose example theme: blur 28, radius 28, and the public dark or light selected color. Scenes 17–21 and the top-accessory and interrupted recordings use <code>LiquidDockTheme.referenceDark</code>: selected color <code>#187DBF</code>, fill opacity 0.58, blur 26. That preset is optional. The public dark default stays <code>#8EC8FF</code> with a neutral indicator.</p>
+    <p>Colored panels are the default stage. The reference-theme scenes use generated gradient cards and a placeholder accessory. No reference-application photos, names, or branding are in these frames.</p>
+    <p>The dock is mounted in the content slot. On wide layouts it does not run under the control column. A maximum width, when set, centers inside that slot.</p>
   </div>
   <h2>Stills</h2>
   {''.join(sections)}
+  <h2>Reference-theme crops</h2>
+  {''.join(crops)}
   <h2>Animations</h2>
   {''.join(animations)}
 </main>

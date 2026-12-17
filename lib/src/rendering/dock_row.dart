@@ -1,0 +1,468 @@
+import 'package:flutter/widgets.dart';
+
+import '../liquid_dock_controller.dart';
+import '../liquid_dock_metrics.dart';
+import '../liquid_dock_motion.dart';
+import '../liquid_dock_theme.dart';
+
+/// Tells an accessory whether it is in the expanded band or the minimized row.
+class LiquidDockSlot extends InheritedWidget {
+  /// Creates a slot description.
+  const LiquidDockSlot({
+    super.key,
+    required this.compact,
+    required this.betweenControls,
+    required super.child,
+  });
+
+  /// Whether the navigation cluster is compact.
+  final bool compact;
+
+  /// Whether this accessory is sitting between the two minimized controls.
+  final bool betweenControls;
+
+  /// The slot above [context], if the dock provided one.
+  static LiquidDockSlot? maybeOf(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<LiquidDockSlot>();
+  }
+
+  @override
+  bool updateShouldNotify(LiquidDockSlot oldWidget) {
+    return compact != oldWidget.compact ||
+        betweenControls != oldWidget.betweenControls;
+  }
+}
+
+/// Widths for the cluster, the middle, and the trailing slot.
+@immutable
+class DockSlots {
+  /// Creates slot widths.
+  const DockSlots({
+    required this.cluster,
+    required this.gap,
+    required this.trailing,
+  });
+
+  /// Navigation cluster width.
+  final double cluster;
+
+  /// Space between the cluster and the trailing slot.
+  final double gap;
+
+  /// Trailing slot width.
+  final double trailing;
+
+  /// Sum of the three widths.
+  double get sum => cluster + gap + trailing;
+
+  /// Empty slots.
+  static const zero = DockSlots(cluster: 0, gap: 0, trailing: 0);
+
+  /// Scales every width so the sum is at most [maxWidth].
+  DockSlots fitted(double maxWidth) {
+    if (!maxWidth.isFinite || maxWidth <= 0) {
+      return zero;
+    }
+    if (sum <= maxWidth + 0.01) {
+      return this;
+    }
+    final scale = maxWidth / sum;
+    return DockSlots(
+      cluster: cluster * scale,
+      gap: gap * scale,
+      trailing: trailing * scale,
+    );
+  }
+
+  /// Linear blend. Both ends must already fit [maxWidth].
+  static DockSlots lerp(DockSlots a, DockSlots b, double t) {
+    return DockSlots(
+      cluster: a.cluster + (b.cluster - a.cluster) * t,
+      gap: a.gap + (b.gap - a.gap) * t,
+      trailing: a.trailing + (b.trailing - a.trailing) * t,
+    );
+  }
+
+  /// Whether two layouts are close enough to skip a new animation.
+  bool closeTo(DockSlots other) {
+    return (cluster - other.cluster).abs() < 0.5 &&
+        (gap - other.gap).abs() < 0.5 &&
+        (trailing - other.trailing).abs() < 0.5;
+  }
+
+  /// Resolves the settled widths for the current row.
+  ///
+  /// Liquid compact layout puts the destination and trailing circles on
+  /// opposite sides. An expanded trailing accessory keeps the compact
+  /// destination and takes the remaining width. Plain layout keeps a
+  /// conventional bar instead of those circles.
+  static DockSlots resolve({
+    required double maxWidth,
+    required bool hasTrailing,
+    required bool hidden,
+    required bool trailingExpanded,
+    required bool liquid,
+    required LiquidDockClusterPresentation presentation,
+    required LiquidDockTheme theme,
+    required LiquidDockMetrics metrics,
+  }) {
+    if (!maxWidth.isFinite || maxWidth <= 0) {
+      return zero;
+    }
+    final compact = presentation == LiquidDockClusterPresentation.compact;
+    final diameter = _min(metrics.clusterExtent, maxWidth);
+    if (hidden) {
+      return DockSlots(cluster: 0, gap: 0, trailing: maxWidth);
+    }
+    if (!hasTrailing) {
+      if (liquid && compact) {
+        return DockSlots(
+          cluster: diameter,
+          gap: _max(0, maxWidth - diameter),
+          trailing: 0,
+        );
+      }
+      return DockSlots(cluster: maxWidth, gap: 0, trailing: 0);
+    }
+    if (liquid && compact && trailingExpanded) {
+      final gap = _min(theme.trailingGap, _max(0, maxWidth - diameter));
+      return DockSlots(
+        cluster: _min(diameter, _max(0, maxWidth - gap)),
+        gap: gap,
+        trailing: _max(0, maxWidth - _min(diameter, maxWidth) - gap),
+      ).fitted(maxWidth);
+    }
+    if (liquid && compact) {
+      final circle = _min(diameter, maxWidth / 2);
+      return DockSlots(
+        cluster: circle,
+        trailing: circle,
+        gap: _max(0, maxWidth - circle - circle),
+      );
+    }
+    final trailing = _min(diameter, maxWidth);
+    final gap = _min(theme.trailingGap, _max(0, maxWidth - trailing));
+    return DockSlots(
+      cluster: _max(0, maxWidth - trailing - gap),
+      gap: gap,
+      trailing: trailing,
+    );
+  }
+}
+
+double _min(double a, double b) => a < b ? a : b;
+
+double _max(double a, double b) => a > b ? a : b;
+
+/// Dock body whose slot widths always fit the current constraint.
+///
+/// Widths animate in pixels, then each frame is scaled if a parent resize
+/// made the previous pixels wider than the row. The trailing slot stays
+/// mounted so it cannot appear at full width beside a cluster that has not
+/// shrunk yet. A top accessory travels from the band above the row into the
+/// gap between the compact controls on the same clock.
+class DockRow extends StatefulWidget {
+  /// Creates a row.
+  const DockRow({
+    super.key,
+    required this.cluster,
+    required this.trailing,
+    required this.top,
+    required this.presentation,
+    required this.trailingExpanded,
+    required this.liquid,
+    required this.direction,
+    required this.theme,
+    required this.metrics,
+    required this.motion,
+  });
+
+  /// Navigation cluster.
+  final Widget cluster;
+
+  /// Trailing plate, or null when the slot is empty.
+  final Widget? trailing;
+
+  /// Top accessory plate. Null leaves the band empty.
+  final Widget? top;
+
+  /// Current presentation.
+  final LiquidDockClusterPresentation presentation;
+
+  /// Whether the trailing accessory is showing its expanded content.
+  final bool trailingExpanded;
+
+  /// Glass and opaque liquid geometry. Plain navigation is a full bar.
+  final bool liquid;
+
+  /// Layout direction.
+  final TextDirection direction;
+
+  /// Visual tokens.
+  final LiquidDockTheme theme;
+
+  /// Settled geometry. The top slot extent is zero when the accessory sits
+  /// between the compact controls.
+  final LiquidDockMetrics metrics;
+
+  /// Durations after reduced motion.
+  final LiquidDockMotion motion;
+
+  /// Key for the row. Tests measure its children.
+  static const rowKey = Key('liquid-dock-row');
+
+  /// Key for the trailing slot.
+  static const trailingSlotKey = Key('liquid-dock-trailing-slot');
+
+  @override
+  State<DockRow> createState() => _DockRowState();
+}
+
+class _DockFrame {
+  const _DockFrame({
+    required this.slots,
+    required this.band,
+    required this.row,
+    required this.between,
+  });
+
+  final DockSlots slots;
+  final double band;
+  final double row;
+  final bool between;
+
+  static const zero = _DockFrame(
+    slots: DockSlots.zero,
+    band: 0,
+    row: 0,
+    between: false,
+  );
+
+  _DockFrame fitted(double maxWidth) {
+    return _DockFrame(
+      slots: slots.fitted(maxWidth),
+      band: band,
+      row: row,
+      between: between,
+    );
+  }
+
+  bool closeTo(_DockFrame other) {
+    return slots.closeTo(other.slots) &&
+        (band - other.band).abs() < 0.5 &&
+        (row - other.row).abs() < 0.5 &&
+        between == other.between;
+  }
+
+  static _DockFrame lerp(_DockFrame a, _DockFrame b, double t) {
+    return _DockFrame(
+      slots: DockSlots.lerp(a.slots, b.slots, t),
+      band: a.band + (b.band - a.band) * t,
+      row: a.row + (b.row - a.row) * t,
+      between: t >= 1 ? b.between : a.between,
+    );
+  }
+}
+
+class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
+  late final AnimationController _motion;
+  _DockFrame _from = _DockFrame.zero;
+  _DockFrame _to = _DockFrame.zero;
+  Rect _fromRect = Rect.zero;
+  Rect _toRect = Rect.zero;
+  double _width = 0;
+  bool _suppress = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _motion = AnimationController(
+      vsync: this,
+      value: 1,
+      duration: widget.motion.minimize,
+    )..addListener(_onTick);
+  }
+
+  void _onTick() {
+    if (!_suppress && mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  bool get _between {
+    return widget.top != null &&
+        widget.liquid &&
+        widget.presentation == LiquidDockClusterPresentation.compact &&
+        !widget.trailingExpanded;
+  }
+
+  _DockFrame _targets(double maxWidth) {
+    return _DockFrame(
+      slots: DockSlots.resolve(
+        maxWidth: maxWidth,
+        hasTrailing: widget.trailing != null,
+        hidden: widget.presentation == LiquidDockClusterPresentation.hidden,
+        trailingExpanded: widget.trailingExpanded,
+        liquid: widget.liquid,
+        presentation: widget.presentation,
+        theme: widget.theme,
+        metrics: widget.metrics,
+      ),
+      band: widget.metrics.topSlotExtent,
+      row: widget.metrics.clusterExtent,
+      between: _between,
+    );
+  }
+
+  double get _t => widget.theme.minimizeCurve.transform(_motion.value);
+
+  _DockFrame _shown(double maxWidth) {
+    return _DockFrame.lerp(_from, _to, _t).fitted(maxWidth);
+  }
+
+  Rect _placement(_DockFrame frame, double maxWidth) {
+    if (frame.between) {
+      final leading = widget.direction == TextDirection.rtl
+          ? frame.slots.trailing
+          : frame.slots.cluster;
+      return Rect.fromLTWH(leading, frame.band, frame.slots.gap, frame.row);
+    }
+    final plate = _max(0, frame.band - widget.theme.topAccessoryGap);
+    return Rect.fromLTWH(0, 0, maxWidth, plate);
+  }
+
+  Rect _fitRect(Rect rect, double maxWidth) {
+    if (!maxWidth.isFinite || maxWidth <= 0) {
+      return Rect.zero;
+    }
+    final right = rect.right;
+    if (right <= maxWidth + 0.01) {
+      return rect;
+    }
+    final scale = maxWidth / right;
+    return Rect.fromLTWH(
+      rect.left * scale,
+      rect.top,
+      rect.width * scale,
+      rect.height,
+    );
+  }
+
+  Rect _shownRect(double maxWidth) {
+    return _fitRect(Rect.lerp(_fromRect, _toRect, _t) ?? Rect.zero, maxWidth);
+  }
+
+  void _hold(VoidCallback update) {
+    _suppress = true;
+    update();
+    _suppress = false;
+  }
+
+  void _snap(_DockFrame next, double maxWidth) {
+    _hold(() {
+      _from = next;
+      _to = next;
+      _fromRect = _placement(next, maxWidth);
+      _toRect = _fromRect;
+      _width = maxWidth;
+      _motion.value = 1;
+    });
+  }
+
+  void _begin(double maxWidth, _DockFrame next) {
+    final shown = _shown(maxWidth);
+    final shownRect = _shownRect(maxWidth);
+    _width = maxWidth;
+    _hold(() {
+      if (shown.closeTo(next) || widget.motion.minimize == Duration.zero) {
+        _from = next;
+        _to = next;
+        _fromRect = _placement(next, maxWidth);
+        _toRect = _fromRect;
+        _motion.value = 1;
+        return;
+      }
+      _from = shown;
+      _to = next;
+      _fromRect = shownRect;
+      _toRect = _placement(next, maxWidth);
+      _motion.duration = widget.motion.minimize;
+      _motion.forward(from: 0);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        final next = _targets(maxWidth);
+        if (_width == 0 && maxWidth > 0) {
+          _snap(next, maxWidth);
+        } else if (maxWidth > 0 &&
+            ((maxWidth - _width).abs() > 0.5 || !next.closeTo(_to))) {
+          _begin(maxWidth, next);
+        }
+        final frame = _shown(maxWidth);
+        final slots = frame.slots;
+        final rect = widget.top == null ? Rect.zero : _shownRect(maxWidth);
+        final betweenNow = _to.between && _t > 0;
+        return FocusTraversalGroup(
+          policy: ReadingOrderTraversalPolicy(),
+          child: SizedBox(
+            height: frame.band + frame.row,
+            width: maxWidth,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  top: frame.band,
+                  width: maxWidth,
+                  height: frame.row,
+                  child: Row(
+                    key: DockRow.rowKey,
+                    textDirection: widget.direction,
+                    children: [
+                      ClipRect(
+                        child: SizedBox(
+                          width: slots.cluster,
+                          child: widget.cluster,
+                        ),
+                      ),
+                      SizedBox(width: slots.gap),
+                      SizedBox(
+                        key: DockRow.trailingSlotKey,
+                        width: slots.trailing,
+                        child: widget.trailing ?? const SizedBox.shrink(),
+                      ),
+                    ],
+                  ),
+                ),
+                if (widget.top != null && rect.width > 0 && rect.height > 0)
+                  Positioned(
+                    left: rect.left,
+                    top: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                    child: ClipRect(
+                      child: LiquidDockSlot(
+                        compact: frame.between || betweenNow,
+                        betweenControls: betweenNow,
+                        child: widget.top!,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

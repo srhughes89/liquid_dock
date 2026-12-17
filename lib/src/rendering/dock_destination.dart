@@ -76,7 +76,6 @@ class _DockDestinationState extends State<DockDestination> {
               onTap: widget.onActivate,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minWidth: widget.theme.minTouchTarget,
                   minHeight: widget.theme.minTouchTarget,
                 ),
                 child: DecoratedBox(
@@ -95,12 +94,16 @@ class _DockDestinationState extends State<DockDestination> {
                       IconTheme(
                         data: IconThemeData(
                           color: color,
-                          size: widget.theme.iconSize,
+                          size: widget.selected
+                              ? widget.theme.selectedIconSize
+                              : widget.theme.iconSize,
                         ),
                         child: widget.selected
                             ? (widget.item.selectedIcon ?? widget.item.icon)
                             : widget.item.icon,
                       ),
+                      if (widget.showLabel)
+                        SizedBox(height: widget.theme.iconLabelGap),
                       if (widget.showLabel)
                         Text(
                           widget.item.label,
@@ -112,6 +115,9 @@ class _DockDestinationState extends State<DockDestination> {
                             color: labelColor,
                             fontSize: widget.theme.labelFontSize,
                             height: widget.theme.labelHeight,
+                            fontWeight: widget.selected
+                                ? widget.theme.labelWeight
+                                : FontWeight.w500,
                           ),
                         ),
                     ],

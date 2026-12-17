@@ -15,3 +15,8 @@ Unpublished.
 - Foundation `LiquidDock` surface, semantics, keyboard activation, and an example shell.
 - The example insets readable content with `onMetrics` and still lets color scroll under the glass.
 - Search and Now Playing widgets are not in this version.
+- The selection indicator is a neutral near-full-height pill. Selected color is separate and is not a product blue in the public defaults. `LiquidDockTheme.referenceDark` carries that blue for apps that want it.
+- `compactWhenSelected` keeps a compact destination beside expanded trailing content. `unchanged` still hides the cluster.
+- A liquid top accessory moves into the minimized row. Plain mode keeps it above the bar. Reported extent omits the top slot only while the accessory is inside the row.
+- `maxWidth` and `dockAlignment` size and place the dock inside the parent slot.
+- Slot widths are fitted to the row on every frame, including while a slot is inserted or the parent narrows.

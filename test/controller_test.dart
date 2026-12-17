@@ -71,7 +71,7 @@ void main() {
     expect(dock.clusterPresentation, LiquidDockClusterPresentation.compact);
     dock.setTrailingExpanded(true);
     expect(dock.scrollCollapsed, isFalse);
-    expect(dock.clusterPresentation, LiquidDockClusterPresentation.hidden);
+    expect(dock.clusterPresentation, LiquidDockClusterPresentation.compact);
     dock.clearTrailing();
     expect(dock.selectedIndex, 2);
     expect(dock.trailingSelected, isFalse);

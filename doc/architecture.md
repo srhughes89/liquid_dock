@@ -10,11 +10,11 @@ There is one controller per dock. Nothing registers a dock in a static map.
 
 ## Selection
 
-`selectedIndex` always names a destination. `trailingSelected` is separate. `clearTrailing` returns focus to that destination. Expanded trailing content hides the cluster because it uses the row width. Compact trailing content can shrink the cluster or leave it expanded, depending on `LiquidDockTrailingLayout`.
+`selectedIndex` always names a destination. `trailingSelected` is separate. `clearTrailing` returns focus to that destination. `LiquidDockTrailingLayout.unchanged` hides the cluster when the trailing content is expanded. `compactWhenSelected` keeps the previous destination as a compact circle and gives the expanded trailing content the remaining width.
 
 Scroll collapse is a separate flag. Disabling minimization clears a scroll collapse. A later `collapse()` still collapses, and scrolling does not expand that manual collapse.
 
-Collapse and expand animate the cluster height and the cluster width. The settled height is still `LiquidDockMetrics.extent`. Changing `style` does not reset the selected destination or the scroll-collapsed flag. Reduced motion uses a zero duration, so the dock jumps to the settled size.
+Collapse and expand animate the cluster height and the cluster width. The cluster, the gap, and the trailing slot animate together, and their widths always sum to at most the row width, including while a slot appears, disappears, or the animation is interrupted. The settled height is still `LiquidDockMetrics.extent`. Changing `style` does not reset the selected destination or the scroll-collapsed flag. Reduced motion uses a zero duration, so the dock jumps to the settled size.
 
 ## Layout
 
@@ -26,7 +26,11 @@ Collapse and expand animate the cluster height and the cluster width. The settle
 
 ## Rendering
 
-The 0.0.1 surface is a solid rounded rectangle using `theme.resolvedFill`. Blur sigmas are stored for the later renderer and are not sampled here. `plainBuilder` replaces only the destination cluster, and only while the style is plain. Both styles keep the top and trailing slots.
+Glass paints `theme.resolvedFill` over one clipped backdrop filter per surface. A zero blur sigma, or `opaque`, skips the filter. Plain painting skips it as well and uses `fillColor` at full opacity. `plainBuilder` replaces only the destination cluster, and only while the style is plain. Both styles keep the top and trailing slots.
+
+The selection indicator is a neutral rounded rect, inset from the cluster, not a tint of `selectedColor`. `selectedColor` colors the selected icon and label. `LiquidDockTheme.referenceDark` supplies the reference blue as that foreground. The dark and light constructors do not.
+
+A liquid compact top accessory is positioned between the destination circle and the trailing circle. Its rect animates from the band above the row on the same clock as the slot widths. Plain compact layout leaves the accessory in that band. The trailing slot stays mounted at width zero while `trailing` is null.
 
 ## Dependencies
 

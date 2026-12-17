@@ -39,7 +39,11 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   bool _trailing = true;
   bool _customTrailing = false;
   bool _showControls = true;
+  bool _reference = false;
+  bool _libraryContent = false;
+  bool _centerDock = true;
   int _count = 3;
+  double _maxWidth = 0;
   double _blur = 28;
   double _radius = 28;
   double _indicatorMs = 300;
@@ -79,16 +83,25 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   }
 
   LiquidDockTheme get _theme {
-    final base = _dark
+    final base = _reference
+        ? const LiquidDockTheme.referenceDark()
+        : _dark
         ? const LiquidDockTheme.dark()
         : const LiquidDockTheme.light();
+    final plain = _style == LiquidDockStyle.plain;
     return base.copyWith(
-      opaque: _opaque,
-      fillOpacity: _opaque ? 1 : base.fillOpacity,
-      blurSigma: _opaque ? 0 : _blur,
-      trailingBlurSigma: _opaque ? 0 : _blur * 0.7,
-      topAccessoryBlurSigma: _opaque ? 0 : _blur,
-      radius: _radius,
+      opaque: _opaque || plain,
+      fillOpacity: _opaque || plain ? 1 : base.fillOpacity,
+      blurSigma: _opaque || plain ? 0 : _blur,
+      trailingBlurSigma: _opaque || plain ? 0 : _blur * 0.7,
+      topAccessoryBlurSigma: _opaque || plain ? 0 : _blur,
+      radius: plain ? 0 : _radius,
+      horizontalMargin: plain ? 0 : base.horizontalMargin,
+      bottomGap: plain ? 0 : base.bottomGap,
+      maxWidth: _maxWidth <= 0 ? null : _maxWidth,
+      dockAlignment: _centerDock
+          ? Alignment.bottomCenter
+          : Alignment.bottomLeft,
       indicatorDuration: Duration(milliseconds: _indicatorMs.round()),
       minimizeDuration: Duration(milliseconds: _minimizeMs.round()),
     );
@@ -145,48 +158,23 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 840;
             final stage = _stage();
-            return Stack(
-              children: [
-                SafeArea(
-                  bottom: false,
-                  child: !_showControls
-                      ? stage
-                      : wide
-                      ? Row(
-                          children: [
-                            SizedBox(width: 320, child: _controls()),
-                            Expanded(child: stage),
-                          ],
-                        )
-                      : Column(
-                          children: [
-                            SizedBox(height: 300, child: _controls()),
-                            Expanded(child: stage),
-                          ],
-                        ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: LiquidDock(
-                    key: _dockKey,
-                    controller: _controller,
-                    style: _style,
-                    minimize: _minimize,
-                    theme: _theme,
-                    clearance: LiquidDockClearance.includeSafeInset,
-                    items: _items,
-                    topAccessory: _top ? _TopAccessory(color: _ink) : null,
-                    trailing: _trailing ? _trailingChild() : null,
-                    onMetrics: (metrics) {
-                      if (metrics.contentClearance != _clearance) {
-                        setState(() => _clearance = metrics.contentClearance);
-                      }
-                    },
-                  ),
-                ),
-              ],
+            return SafeArea(
+              bottom: false,
+              child: !_showControls
+                  ? stage
+                  : wide
+                  ? Row(
+                      children: [
+                        SizedBox(width: 320, child: _controls()),
+                        Expanded(child: stage),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        SizedBox(height: 300, child: _controls()),
+                        Expanded(child: stage),
+                      ],
+                    ),
             );
           },
         ),
@@ -200,6 +188,45 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   /// value, so a label can scroll fully above the dock. The paint layer is
   /// not inset, which keeps the glass sampled against the page.
   Widget _stage() {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _libraryContent ? _libraryList() : _panelList(),
+        if (!_showControls)
+          Positioned(
+            top: 12,
+            right: 12,
+            child: TextButton(
+              onPressed: () => setState(() => _showControls = true),
+              child: const Text('Controls'),
+            ),
+          ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: LiquidDock(
+            key: _dockKey,
+            controller: _controller,
+            style: _style,
+            minimize: _minimize,
+            theme: _theme,
+            clearance: LiquidDockClearance.includeSafeInset,
+            items: _items,
+            topAccessory: _top ? _NowPlaying(color: _ink) : null,
+            trailing: _trailing ? _trailingChild() : null,
+            onMetrics: (metrics) {
+              if (metrics.contentClearance != _clearance) {
+                setState(() => _clearance = metrics.contentClearance);
+              }
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _panelList() {
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -258,6 +285,72 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     );
   }
 
+  Widget _libraryList() {
+    const cards = [
+      ('Evening session', 'Placeholder program · Studio recording'),
+      ('North hall', 'Live gathering · 42 minutes'),
+      ('Field notes', 'Interview · West corridor'),
+      ('Morning reading', 'Spoken word · 18 minutes'),
+      ('Workshop', 'Ensemble practice · Room 3'),
+      ('Archive reel', 'Transferred tape · 1964'),
+    ];
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification is ScrollUpdateNotification &&
+            notification.metrics.axis == Axis.vertical) {
+          final offset = notification.metrics.pixels;
+          _controller.handleScroll(offset, offset - _lastOffset);
+          _lastOffset = offset;
+        }
+        return false;
+      },
+      child: ListView.separated(
+        controller: _scroll,
+        padding: EdgeInsets.fromLTRB(16, 16, 16, _clearance),
+        itemCount: cards.length,
+        separatorBuilder: (context, index) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          final card = cards[index];
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: LinearGradient(
+                colors: [
+                  _panelColors[index % _panelColors.length],
+                  _panelColors[(index + 2) % _panelColors.length],
+                ],
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    card.$1,
+                    style: const TextStyle(
+                      color: Color(0xFFF7F4EF),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    card.$2,
+                    style: const TextStyle(
+                      color: Color(0xE6F7F4EF),
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _controls() {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -311,6 +404,22 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
               onSelected: (_) => setState(() => _opaque = !_opaque),
             ),
             ChoiceChip(
+              label: const Text('Reference'),
+              selected: _reference,
+              onSelected: (_) => setState(() => _reference = !_reference),
+            ),
+            ChoiceChip(
+              label: const Text('Library'),
+              selected: _libraryContent,
+              onSelected: (_) =>
+                  setState(() => _libraryContent = !_libraryContent),
+            ),
+            ChoiceChip(
+              label: const Text('Center'),
+              selected: _centerDock,
+              onSelected: (_) => setState(() => _centerDock = !_centerDock),
+            ),
+            ChoiceChip(
               label: const Text('Top'),
               selected: _top,
               onSelected: (_) => setState(() => _top = !_top),
@@ -334,7 +443,23 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
               label: const Text('Collapse'),
               onPressed: () => setState(_controller.collapse),
             ),
+            ActionChip(
+              label: const Text('Hide controls'),
+              onPressed: () => setState(() => _showControls = false),
+            ),
           ],
+        ),
+        Text(
+          _maxWidth <= 0
+              ? 'Dock width: full'
+              : 'Dock width: ${_maxWidth.round()}',
+          style: TextStyle(color: _ink),
+        ),
+        Slider(
+          min: 0,
+          max: 640,
+          value: _maxWidth,
+          onChanged: (value) => setState(() => _maxWidth = value),
         ),
         Text('Destinations: $_count', style: TextStyle(color: _ink)),
         Slider(
@@ -415,6 +540,10 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _showControls = scene.showControls;
       _count = scene.count;
       _minimize = scene.minimize;
+      _reference = scene.reference;
+      _libraryContent = scene.libraryContent;
+      _maxWidth = scene.maxWidth;
+      _centerDock = true;
       _blur = 28;
       _radius = 28;
       _indicatorMs = 300;
@@ -608,6 +737,8 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         detail: '',
         size: stage,
         top: true,
+        trailing: true,
+        reference: true,
       ),
     );
     setState(() => _minimizeMs = 480);
@@ -615,6 +746,31 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       await Future<void>.delayed(const Duration(milliseconds: 120));
       _controller.collapse();
     }, length: const Duration(milliseconds: 1400));
+
+    await _applyScene(
+      const ReviewScene(
+        fileName: 'unused',
+        title: '',
+        detail: '',
+        size: stage,
+        top: true,
+        trailing: true,
+        reference: true,
+      ),
+    );
+    setState(() => _minimizeMs = 360);
+    await _record('rapid-interrupt', () async {
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      _controller.collapse();
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      _controller.expand();
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      _controller.selectTrailing(expanded: true);
+      setState(() {});
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      _controller.clearTrailing();
+      _controller.collapse();
+    }, length: const Duration(milliseconds: 1600));
 
     await _applyScene(
       const ReviewScene(
@@ -670,18 +826,39 @@ class _PanelPainter extends CustomPainter {
   }
 }
 
-class _TopAccessory extends StatelessWidget {
-  const _TopAccessory({required this.color});
+class _NowPlaying extends StatelessWidget {
+  const _NowPlaying({required this.color});
 
   final Color color;
 
   @override
   Widget build(BuildContext context) {
+    final between = LiquidDockSlot.maybeOf(context)?.betweenControls ?? false;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text('Top accessory', style: TextStyle(color: color)),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        children: [
+          Container(
+            width: between ? 28 : 36,
+            height: between ? 28 : 36,
+            decoration: BoxDecoration(
+              color: const Color(0xFF3D6D8C),
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              between
+                  ? 'Evening session'
+                  : 'Evening session\nPlaceholder track',
+              maxLines: between ? 1 : 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: color, fontSize: between ? 13 : 14),
+            ),
+          ),
+          Icon(Icons.play_arrow, color: color, size: between ? 18 : 22),
+        ],
       ),
     );
   }
@@ -717,10 +894,12 @@ class _TrailingAccessory extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onPressed,
       child: Center(
-        child: Text(
-          expanded ? 'Expanded accessory' : 'Action',
-          style: TextStyle(color: color, fontWeight: FontWeight.w600),
-        ),
+        child: expanded
+            ? Text(
+                'Search',
+                style: TextStyle(color: color, fontWeight: FontWeight.w600),
+              )
+            : Icon(Icons.search, color: color),
       ),
     );
   }

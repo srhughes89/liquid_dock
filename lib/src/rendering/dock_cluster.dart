@@ -196,27 +196,34 @@ class _IndicatorState extends State<_Indicator>
             final visual = direction == TextDirection.rtl
                 ? widget.count - 1 - _position
                 : _position;
-            final verticalInset = constraints.maxHeight > 8 ? 8.0 : 0.0;
+            final inset = widget.theme.indicatorInset;
+            final availableHeight = (constraints.maxHeight - inset * 2).clamp(
+              0.0,
+              constraints.maxHeight,
+            );
             final height = widget.theme.indicatorHeight.clamp(
               0.0,
-              constraints.maxHeight - verticalInset,
+              availableHeight,
             );
+            final width = (slotWidth - inset * 2).clamp(0.0, slotWidth);
             final top = (constraints.maxHeight - height) / 2;
             return Stack(
               children: [
                 Positioned(
                   key: DockCluster.indicatorKey,
-                  left: slotWidth * visual + 4,
-                  width: (slotWidth - 8).clamp(0, slotWidth),
+                  left: slotWidth * visual + inset,
+                  width: width,
                   top: top,
                   height: height,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: widget.theme.resolvedIndicatorColor.withValues(
-                        alpha: 0.18,
-                      ),
+                      color: widget.theme.resolvedIndicatorColor,
                       borderRadius: BorderRadius.circular(
                         widget.theme.indicatorRadius,
+                      ),
+                      border: Border.all(
+                        color: widget.theme.resolvedIndicatorBorder,
+                        width: widget.theme.borderWidth,
                       ),
                     ),
                   ),

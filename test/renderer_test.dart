@@ -60,6 +60,20 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('the selection indicator nearly fills the cluster', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      frame(const LiquidDock(items: items, theme: LiquidDockTheme.dark())),
+    );
+    final indicator = tester.getSize(
+      find.byKey(const Key('liquid-dock-selection-indicator')),
+    );
+    final row = tester.getSize(find.byKey(const Key('liquid-dock-row')));
+    expect(indicator.height, greaterThan(row.height * 0.75));
+    expect(indicator.width, greaterThan(row.width / 5));
+  });
+
   testWidgets('the selection indicator moves and can be interrupted', (
     tester,
   ) async {

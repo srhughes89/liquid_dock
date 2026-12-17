@@ -31,14 +31,18 @@ enum LiquidDockMinimize {
 /// This is independent of [LiquidDockMinimize]. Disabling scroll minimization
 /// does not disable an accessory layout.
 enum LiquidDockTrailingLayout {
-  /// Show the cluster as a compact control while the trailing accessory is
-  /// selected, and hide the cluster while that accessory is expanded.
+  /// Keep a compact destination beside the trailing accessory.
+  ///
+  /// Selecting the accessory compacts the cluster. Expanding the accessory
+  /// keeps that compact control and gives the accessory the remaining width,
+  /// which is the search-pill arrangement. The previous destination stays
+  /// selected.
   compactWhenSelected,
 
   /// Leave the cluster expanded when the trailing accessory is selected.
   ///
-  /// An expanded trailing accessory still hides the cluster, because the
-  /// accessory then occupies the cluster's width.
+  /// Expanding the accessory hides the cluster and gives the accessory the
+  /// full row. Use this when the trailing content should cover the dock.
   unchanged,
 }
 

@@ -36,7 +36,7 @@ controller.setMinimize(LiquidDockMinimize.disabled);
 
 `LiquidDockSelection` carries `index`, `trailingSelected`, `trailingExpanded`, and `scrollCollapsed`.
 
-`clusterPresentation` is `expanded`, `compact`, or `hidden`. Hidden means the trailing content is expanded. Compact means the trailing slot is selected and the layout policy says to compact. Scroll collapse does not change this value.
+`clusterPresentation` is `expanded`, `compact`, or `hidden`. Scroll collapse produces `compact`. `LiquidDockTrailingLayout.compactWhenSelected` also produces `compact` while the trailing slot is selected, including when that slot is expanded: the previous destination stays as a circle and the trailing content takes the remaining width. `LiquidDockTrailingLayout.unchanged` is the case that hides the cluster and gives the expanded trailing content the whole row. Search is a trailing accessory when the app puts it there. It is not a destination index unless the app also puts it in `items`.
 
 ## Scroll
 
@@ -54,9 +54,8 @@ LiquidDock(
   style: LiquidDockStyle.glass,
   minimize: LiquidDockMinimize.onScrollDown,
   items: items,
-  top: const SizedBox(height: 28),
+  topAccessory: const SizedBox(height: 28),
   trailing: const Text('Action'),
-  onTrailingPressed: () {},
   plainBuilder: (context, scope) => Text(scope.items[scope.selectedIndex].label),
   onMetrics: (metrics) {},
 )
@@ -68,7 +67,11 @@ A null `minimize` does not overwrite the controller after the first build. A lat
 
 ## Theme
 
-`LiquidDockTheme.dark`, `.light`, `.opaqueDark`, and `.opaqueLight`. `LiquidDockTheme.forBrightness` returns the matching translucent preset. This is not a Material `ThemeExtension`.
+`LiquidDockTheme.dark`, `.light`, `.opaqueDark`, `.opaqueLight`, and `.referenceDark`. `LiquidDockTheme.forBrightness` returns the matching translucent preset. This is not a Material `ThemeExtension`.
+
+`dark` and `light` are the general-purpose defaults. Their selected color is not a product blue. The dark indicator is a neutral translucent fill with a hairline border, inset from the cluster so it nearly fills the slot. `referenceDark` is an optional preset with selected color `0xFF187DBF`, a darker glass fill, and the same indicator treatment. `maxWidth` limits the dock inside its parent. Null uses the parent width. `dockAlignment` places a narrower dock. The default is `Alignment.bottomCenter`.
+
+`opaque`, or a blur sigma of zero, paints a solid fill and skips the backdrop filter. Glass samples one clipped backdrop filter per surface. Plain rendering skips the filter, paints `fillColor` at full opacity, and keeps a full-width bar. A plain top accessory stays above that bar when the cluster is compact. A liquid top accessory moves into the gap between the compact destination and the trailing control, and the top slot is then left out of `metrics.extent` so the reported height matches the painted box.
 
 ## Metrics
 
@@ -95,4 +98,4 @@ Changing `style` does not reset `selectedIndex` or `scrollCollapsed`. Collapse, 
 
 `LiquidDockMinimize.disabled` ignores scroll. `collapse()` can still collapse the dock, and later scroll events do not expand that collapse.
 
-Public presets use a neutral selected color. Pass `selectedColor` to match a product palette. `opaque`, or a blur sigma of zero, paints a solid fill and skips the backdrop filter. Plain rendering always skips the filter and paints `fillColor` at full opacity.
+Pass `selectedColor` to match a product palette. The indicator color stays independent of that foreground. Slot widths animate in pixels and each frame is scaled into the current row, so a parent resize or a slot appearing mid-transition cannot leave a child wider than the row.

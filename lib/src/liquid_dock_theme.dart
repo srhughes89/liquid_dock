@@ -19,8 +19,10 @@ class LiquidDockTheme {
     this.shadowBlur = 16,
     this.shadowOffset = const Offset(0, 6),
     this.indicatorColor,
-    this.indicatorHeight = 36,
-    this.indicatorRadius = 18,
+    this.indicatorBorderColor,
+    this.indicatorHeight = 80,
+    this.indicatorRadius = 28,
+    this.indicatorInset = 4,
     this.minimizeCurve = Curves.easeOutCubic,
     this.indicatorCurve = Curves.easeOutCubic,
     this.fillOpacity = 0.86,
@@ -32,14 +34,19 @@ class LiquidDockTheme {
     this.topAccessoryHeight = 48,
     this.topAccessoryGap = 8,
     this.collapsedInset = 14,
-    this.iconSize = 28,
-    this.labelFontSize = 10,
-    this.labelHeight = 1.2,
+    this.iconSize = 24,
+    this.selectedIconSize = 28,
+    this.iconLabelGap = 2,
+    this.labelFontSize = 11,
+    this.labelHeight = 1.15,
+    this.labelWeight = FontWeight.w600,
     this.minTouchTarget = 48,
     this.maxTouchTarget = 64,
-    this.blurSigma = 50,
-    this.trailingBlurSigma = 30,
-    this.topAccessoryBlurSigma = 60,
+    this.blurSigma = 28,
+    this.trailingBlurSigma = 22,
+    this.topAccessoryBlurSigma = 28,
+    this.maxWidth,
+    this.dockAlignment = Alignment.bottomCenter,
     this.minimizeDuration = const Duration(milliseconds: 100),
     this.indicatorDuration = const Duration(milliseconds: 300),
     this.opaque = false,
@@ -49,23 +56,28 @@ class LiquidDockTheme {
   const LiquidDockTheme.dark()
     : this(
         brightness: Brightness.dark,
-        fillColor: const Color(0xFF2A2A2A),
-        selectedColor: const Color(0xFF0A6BC3),
-        unselectedColor: const Color(0xB3FFFFFF),
-        borderColor: const Color(0x8AFFFFFF),
+        fillColor: const Color(0xFF1C1C1E),
+        fillOpacity: 0.62,
+        selectedColor: const Color(0xFF8EC8FF),
+        unselectedColor: const Color(0xC7FFFFFF),
+        borderColor: const Color(0x55FFFFFF),
         labelColor: const Color(0xFFFFFFFF),
+        indicatorColor: const Color(0x38FFFFFF),
+        indicatorBorderColor: const Color(0x66FFFFFF),
       );
 
   /// Light appearance using the approved reference colors.
   const LiquidDockTheme.light()
     : this(
         brightness: Brightness.light,
-        fillColor: const Color(0xFFE6E6E2),
-        selectedColor: const Color(0xFF0A6BC3),
-        unselectedColor: const Color(0xFF4B4B4B),
-        borderColor: const Color(0xFF6A6A6A),
+        fillColor: const Color(0xFFF4F4F2),
+        selectedColor: const Color(0xFF0B4F8A),
+        unselectedColor: const Color(0xFF3A3A3A),
+        borderColor: const Color(0x663A3A3A),
         labelColor: const Color(0xFF111111),
-        fillOpacity: 0.92,
+        fillOpacity: 0.78,
+        indicatorColor: const Color(0x99FFFFFF),
+        indicatorBorderColor: const Color(0x66000000),
       );
 
   /// Opaque dark appearance for platforms or settings that skip blur.
@@ -130,14 +142,27 @@ class LiquidDockTheme {
   /// Shadow offset.
   final Offset shadowOffset;
 
-  /// Selection indicator color. Falls back to [selectedColor].
+  /// Selection indicator fill. Null uses a neutral translucent fill.
+  ///
+  /// The indicator is not painted in [selectedColor]. That color is the
+  /// selected icon and label, so the two stay distinguishable.
   final Color? indicatorColor;
 
-  /// Selection indicator thickness.
+  /// Selection indicator border. Null uses a hairline contrast border.
+  final Color? indicatorBorderColor;
+
+  /// Maximum selection-indicator thickness.
+  ///
+  /// The painted height is the cluster height minus [indicatorInset] on both
+  /// sides, capped by this value. The default cap is large enough that the
+  /// indicator fills the cluster.
   final double indicatorHeight;
 
   /// Selection indicator corner radius.
   final double indicatorRadius;
+
+  /// Space between the indicator and the cluster edge.
+  final double indicatorInset;
 
   /// Curve for collapse and expand.
   final Curve minimizeCurve;
@@ -145,8 +170,19 @@ class LiquidDockTheme {
   /// Curve for the selection indicator.
   final Curve indicatorCurve;
 
-  /// Color painted for the selection indicator.
-  Color get resolvedIndicatorColor => indicatorColor ?? selectedColor;
+  /// Fill painted for the selection indicator.
+  Color get resolvedIndicatorColor =>
+      indicatorColor ??
+      (brightness == Brightness.dark
+          ? const Color(0x38FFFFFF)
+          : const Color(0x99FFFFFF));
+
+  /// Border painted around the selection indicator.
+  Color get resolvedIndicatorBorder =>
+      indicatorBorderColor ??
+      (brightness == Brightness.dark
+          ? const Color(0x66FFFFFF)
+          : const Color(0x66000000));
 
   /// Label color.
   final Color labelColor;
@@ -175,14 +211,33 @@ class LiquidDockTheme {
   /// How many pixels the compact cluster is shorter than [barHeight].
   final double collapsedInset;
 
-  /// Icon size token.
+  /// Unselected icon size.
   final double iconSize;
+
+  /// Selected icon size. Larger than [iconSize] so the active destination
+  /// stays prominent inside the indicator.
+  final double selectedIconSize;
+
+  /// Space between an icon and its label.
+  final double iconLabelGap;
 
   /// Label size before the ambient text scaler.
   final double labelFontSize;
 
   /// Line-height multiplier for labels.
   final double labelHeight;
+
+  /// Label weight.
+  final FontWeight labelWeight;
+
+  /// Maximum dock width. Null lets the parent decide.
+  ///
+  /// A value here centers or aligns the dock inside a wider slot. It does not
+  /// choose where the application mounts the dock.
+  final double? maxWidth;
+
+  /// Horizontal alignment used when [maxWidth] is narrower than the parent.
+  final Alignment dockAlignment;
 
   /// Minimum control extent, in logical pixels.
   final double minTouchTarget;
@@ -222,6 +277,26 @@ class LiquidDockTheme {
   /// Light theme used when no brightness is available.
   static const LiquidDockTheme fallback = LiquidDockTheme.light();
 
+  /// Dark appearance matched to the reference navigation screenshots.
+  ///
+  /// The selected foreground is the reference blue. General-purpose defaults
+  /// use a lighter selected color so the indicator and the glyph stay apart.
+  const LiquidDockTheme.referenceDark()
+    : this(
+        brightness: Brightness.dark,
+        fillColor: const Color(0xFF1A1A1C),
+        fillOpacity: 0.58,
+        selectedColor: const Color(0xFF187DBF),
+        unselectedColor: const Color(0xC7FFFFFF),
+        borderColor: const Color(0x59FFFFFF),
+        labelColor: const Color(0xFFFFFFFF),
+        indicatorColor: const Color(0x40FFFFFF),
+        indicatorBorderColor: const Color(0x73FFFFFF),
+        blurSigma: 26,
+        trailingBlurSigma: 22,
+        topAccessoryBlurSigma: 26,
+      );
+
   /// Returns a copy with the given fields replaced.
   LiquidDockTheme copyWith({
     Brightness? brightness,
@@ -235,8 +310,10 @@ class LiquidDockTheme {
     double? shadowBlur,
     Offset? shadowOffset,
     Color? indicatorColor,
+    Color? indicatorBorderColor,
     double? indicatorHeight,
     double? indicatorRadius,
+    double? indicatorInset,
     Curve? minimizeCurve,
     Curve? indicatorCurve,
     Color? labelColor,
@@ -249,8 +326,13 @@ class LiquidDockTheme {
     double? topAccessoryGap,
     double? collapsedInset,
     double? iconSize,
+    double? selectedIconSize,
+    double? iconLabelGap,
     double? labelFontSize,
     double? labelHeight,
+    FontWeight? labelWeight,
+    double? maxWidth,
+    Alignment? dockAlignment,
     double? minTouchTarget,
     double? maxTouchTarget,
     double? blurSigma,
@@ -272,8 +354,10 @@ class LiquidDockTheme {
       shadowBlur: shadowBlur ?? this.shadowBlur,
       shadowOffset: shadowOffset ?? this.shadowOffset,
       indicatorColor: indicatorColor ?? this.indicatorColor,
+      indicatorBorderColor: indicatorBorderColor ?? this.indicatorBorderColor,
       indicatorHeight: indicatorHeight ?? this.indicatorHeight,
       indicatorRadius: indicatorRadius ?? this.indicatorRadius,
+      indicatorInset: indicatorInset ?? this.indicatorInset,
       minimizeCurve: minimizeCurve ?? this.minimizeCurve,
       indicatorCurve: indicatorCurve ?? this.indicatorCurve,
       labelColor: labelColor ?? this.labelColor,
@@ -286,8 +370,13 @@ class LiquidDockTheme {
       topAccessoryGap: topAccessoryGap ?? this.topAccessoryGap,
       collapsedInset: collapsedInset ?? this.collapsedInset,
       iconSize: iconSize ?? this.iconSize,
+      selectedIconSize: selectedIconSize ?? this.selectedIconSize,
+      iconLabelGap: iconLabelGap ?? this.iconLabelGap,
       labelFontSize: labelFontSize ?? this.labelFontSize,
       labelHeight: labelHeight ?? this.labelHeight,
+      labelWeight: labelWeight ?? this.labelWeight,
+      maxWidth: maxWidth ?? this.maxWidth,
+      dockAlignment: dockAlignment ?? this.dockAlignment,
       minTouchTarget: minTouchTarget ?? this.minTouchTarget,
       maxTouchTarget: maxTouchTarget ?? this.maxTouchTarget,
       blurSigma: blurSigma ?? this.blurSigma,

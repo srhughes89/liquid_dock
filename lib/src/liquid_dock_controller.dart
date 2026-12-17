@@ -92,7 +92,10 @@ enum LiquidDockClusterPresentation {
   /// A single compact control is visible.
   compact,
 
-  /// The cluster is hidden because the trailing accessory is expanded.
+  /// The cluster is hidden because expanded trailing content takes the row.
+  ///
+  /// [LiquidDockTrailingLayout.compactWhenSelected] does not use this state.
+  /// The compact destination stays beside the expanded accessory.
   hidden,
 }
 
@@ -182,7 +185,9 @@ class LiquidDockController extends ChangeNotifier {
 
   /// Cluster presentation after both scroll and accessory rules.
   LiquidDockClusterPresentation get clusterPresentation {
-    if (_trailingSelected && _trailingExpanded) {
+    if (_trailingSelected &&
+        _trailingExpanded &&
+        _trailingLayout != LiquidDockTrailingLayout.compactWhenSelected) {
       return LiquidDockClusterPresentation.hidden;
     }
     if (_scrollCollapsed) {

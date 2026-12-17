@@ -8,6 +8,7 @@ import 'liquid_dock_motion.dart';
 import 'liquid_dock_theme.dart';
 import 'rendering/dock_cluster.dart';
 import 'rendering/dock_plate.dart';
+import 'rendering/dock_row.dart';
 
 /// A bottom dock with one trailing slot and one top accessory slot.
 ///
@@ -61,6 +62,10 @@ class LiquidDock extends StatefulWidget {
 
   /// Trailing slot. The widget decides its own gestures and calls
   /// [LiquidDockController.selectTrailing] when it becomes the active control.
+  ///
+  /// The slot stays in the row at width zero while this is null, so showing
+  /// or hiding it animates inside the row instead of inserting a full-width
+  /// child beside the cluster.
   final Widget? trailing;
 
   /// Slot above the cluster. Hidden when null.
@@ -225,10 +230,16 @@ class _LiquidDockState extends State<LiquidDock> {
     final textScaler =
         MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final safeInset = MediaQuery.maybePaddingOf(context)?.bottom ?? 0;
+    final topBetween =
+        widget.topAccessory != null &&
+        widget.style != LiquidDockStyle.plain &&
+        _controller.clusterPresentation ==
+            LiquidDockClusterPresentation.compact &&
+        !_controller.trailingExpanded;
     final metrics = LiquidDockMetrics.resolve(
       theme: theme,
       presentation: _controller.clusterPresentation,
-      topAccessoryVisible: widget.topAccessory != null,
+      topAccessoryVisible: widget.topAccessory != null && !topBetween,
       bottomSafeInset: safeInset,
       clearance: widget.clearance,
       textScaler: textScaler,
@@ -324,7 +335,7 @@ class _FoundationSurface extends StatelessWidget {
                 : theme.resolvedFill,
             motion: motion,
           );
-    final hidden = presentation == LiquidDockClusterPresentation.hidden;
+    final liquid = style != LiquidDockStyle.plain;
     final trailingPlate = trailing == null
         ? null
         : _AccessoryPlate(
@@ -337,128 +348,56 @@ class _FoundationSurface extends StatelessWidget {
               child: trailing,
             ),
           );
+    final topPlate = topAccessory == null
+        ? null
+        : _AccessoryPlate(
+            style: style,
+            theme: theme,
+            sigma: theme.topAccessoryBlurSigma,
+            child: topAccessory!,
+          );
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: style == LiquidDockStyle.glass ? 'Liquid dock' : 'Plain dock',
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          theme.horizontalMargin,
-          0,
-          theme.horizontalMargin,
-          metrics.safeInsetInBox,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (topAccessory != null)
-              SizedBox(
-                height: metrics.topSlotExtent - theme.topAccessoryGap,
-                child: _AccessoryPlate(
-                  style: style,
-                  theme: theme,
-                  sigma: theme.topAccessoryBlurSigma,
-                  child: topAccessory!,
-                ),
-              ),
-            if (topAccessory != null) SizedBox(height: theme.topAccessoryGap),
-            AnimatedContainer(
-              duration: motion.minimize,
-              curve: theme.minimizeCurve,
-              height: metrics.clusterExtent,
-              child: _AnimatedDockRow(
-                presentation: presentation,
-                direction: direction,
-                theme: theme,
-                metrics: metrics,
-                motion: motion,
-                cluster: cluster,
-                trailing: trailingPlate,
-                hidden: hidden,
-              ),
+      child: Align(
+        alignment: theme.dockAlignment,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: theme.maxWidth ?? double.infinity,
+          ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              theme.horizontalMargin,
+              0,
+              theme.horizontalMargin,
+              metrics.safeInsetInBox,
             ),
-            SizedBox(height: metrics.bottomGap),
-          ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DockRow(
+                  cluster: cluster,
+                  trailing: trailingPlate,
+                  top: topPlate,
+                  presentation: presentation,
+                  trailingExpanded: controller.trailingExpanded,
+                  liquid: liquid,
+                  direction: direction,
+                  theme: theme,
+                  metrics: metrics,
+                  motion: motion,
+                ),
+                SizedBox(height: metrics.bottomGap),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
-
-class _AnimatedDockRow extends StatelessWidget {
-  const _AnimatedDockRow({
-    required this.presentation,
-    required this.direction,
-    required this.theme,
-    required this.metrics,
-    required this.motion,
-    required this.cluster,
-    required this.trailing,
-    required this.hidden,
-  });
-
-  final LiquidDockClusterPresentation presentation;
-  final TextDirection direction;
-  final LiquidDockTheme theme;
-  final LiquidDockMetrics metrics;
-  final LiquidDockMotion motion;
-  final Widget cluster;
-  final Widget? trailing;
-  final bool hidden;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final maxWidth = constraints.maxWidth;
-        final gap = trailing != null && !hidden ? theme.trailingGap : 0.0;
-        final trailingTarget = trailing == null
-            ? 0.0
-            : hidden
-            ? maxWidth
-            : _min(metrics.trailingExtent, maxWidth);
-        final available = _max(0, maxWidth - trailingTarget - gap);
-        final clusterTarget = hidden
-            ? 0.0
-            : presentation == LiquidDockClusterPresentation.compact
-            ? _min(available, _max(metrics.clusterExtent, theme.minTouchTarget))
-            : available;
-        return FocusTraversalGroup(
-          policy: ReadingOrderTraversalPolicy(),
-          child: Row(
-            textDirection: direction,
-            children: [
-              ClipRect(
-                child: AnimatedContainer(
-                  duration: motion.minimize,
-                  curve: theme.minimizeCurve,
-                  width: clusterTarget,
-                  child: cluster,
-                ),
-              ),
-              AnimatedContainer(
-                duration: motion.minimize,
-                curve: theme.minimizeCurve,
-                width: gap,
-              ),
-              if (trailing != null)
-                AnimatedContainer(
-                  duration: motion.minimize,
-                  curve: theme.minimizeCurve,
-                  width: trailingTarget,
-                  child: trailing,
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-double _min(double a, double b) => a < b ? a : b;
-
-double _max(double a, double b) => a > b ? a : b;
 
 class _AccessoryPlate extends StatelessWidget {
   const _AccessoryPlate({
