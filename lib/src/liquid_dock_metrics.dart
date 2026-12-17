@@ -68,6 +68,8 @@ class LiquidDockMetrics {
     LiquidDockClearance clearance = LiquidDockClearance.reportSafeInset,
     TextScaler textScaler = TextScaler.noScaling,
     double keyboardInset = 0,
+    LiquidDockLabelVisibility labelVisibility =
+        LiquidDockLabelVisibility.whenExpanded,
   }) {
     if (keyboardInset.isNaN || keyboardInset < 0) {
       throw ArgumentError.value(
@@ -79,7 +81,14 @@ class LiquidDockMetrics {
     final scaledLabelSize = textScaler.scale(theme.labelFontSize);
     final labelLines = scaledLabelSize > theme.labelFontSize * 1.3 ? 2 : 1;
     final touchTarget = _touchTarget(theme, textScaler);
-    final labelBlock = presentation == LiquidDockClusterPresentation.expanded
+    final showLabels = switch (labelVisibility) {
+      LiquidDockLabelVisibility.iconsOnly => false,
+      LiquidDockLabelVisibility.always =>
+        presentation != LiquidDockClusterPresentation.hidden,
+      LiquidDockLabelVisibility.whenExpanded =>
+        presentation == LiquidDockClusterPresentation.expanded,
+    };
+    final labelBlock = showLabels
         ? scaledLabelSize * theme.labelHeight * labelLines
         : 0.0;
     final preferredCluster =

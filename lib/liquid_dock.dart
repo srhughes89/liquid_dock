@@ -25,8 +25,8 @@
 /// )
 /// ```
 ///
-/// This version paints a solid foundation surface. The glass and plain
-/// renderers are a later milestone and will use [LiquidDockMetrics].
+/// Glass and plain styles share [LiquidDockMetrics], the controller, and the
+/// accessory slots. Switching styles does not reset the selected destination.
 library;
 
 export 'src/liquid_dock.dart'

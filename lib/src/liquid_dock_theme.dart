@@ -2,9 +2,8 @@ import 'package:flutter/widgets.dart';
 
 /// Visual and dimensional tokens for a dock.
 ///
-/// The foundation surface uses the fill, ink, and size tokens. Blur sigmas
-/// are stored for the later glass renderer and are not sampled by the
-/// foundation surface.
+/// Both renderers read these tokens. A zero blur sigma, or [opaque], skips
+/// the backdrop filter and paints [fillColor] directly.
 @immutable
 class LiquidDockTheme {
   /// Creates a theme.
@@ -15,6 +14,15 @@ class LiquidDockTheme {
     required this.unselectedColor,
     required this.borderColor,
     required this.labelColor,
+    this.borderWidth = 0.6,
+    this.shadowColor = const Color(0x33000000),
+    this.shadowBlur = 16,
+    this.shadowOffset = const Offset(0, 6),
+    this.indicatorColor,
+    this.indicatorHeight = 36,
+    this.indicatorRadius = 18,
+    this.minimizeCurve = Curves.easeOutCubic,
+    this.indicatorCurve = Curves.easeOutCubic,
     this.fillOpacity = 0.86,
     this.barHeight = 62,
     this.bottomGap = 16,
@@ -42,7 +50,7 @@ class LiquidDockTheme {
     : this(
         brightness: Brightness.dark,
         fillColor: const Color(0xFF2A2A2A),
-        selectedColor: const Color(0xFF187DBF),
+        selectedColor: const Color(0xFF0A6BC3),
         unselectedColor: const Color(0xB3FFFFFF),
         borderColor: const Color(0x8AFFFFFF),
         labelColor: const Color(0xFFFFFFFF),
@@ -53,7 +61,7 @@ class LiquidDockTheme {
     : this(
         brightness: Brightness.light,
         fillColor: const Color(0xFFE6E6E2),
-        selectedColor: const Color(0xFF187DBF),
+        selectedColor: const Color(0xFF0A6BC3),
         unselectedColor: const Color(0xFF4B4B4B),
         borderColor: const Color(0xFF6A6A6A),
         labelColor: const Color(0xFF111111),
@@ -65,7 +73,7 @@ class LiquidDockTheme {
     : this(
         brightness: Brightness.dark,
         fillColor: const Color(0xFF2A2A2A),
-        selectedColor: const Color(0xFF187DBF),
+        selectedColor: const Color(0xFF0A6BC3),
         unselectedColor: const Color(0xFFFFFFFF),
         borderColor: const Color(0xFFFFFFFF),
         labelColor: const Color(0xFFFFFFFF),
@@ -81,7 +89,7 @@ class LiquidDockTheme {
     : this(
         brightness: Brightness.light,
         fillColor: const Color(0xFFF4F4F2),
-        selectedColor: const Color(0xFF187DBF),
+        selectedColor: const Color(0xFF0A6BC3),
         unselectedColor: const Color(0xFF111111),
         borderColor: const Color(0xFF111111),
         labelColor: const Color(0xFF111111),
@@ -109,6 +117,36 @@ class LiquidDockTheme {
 
   /// Border color.
   final Color borderColor;
+
+  /// Border width in logical pixels.
+  final double borderWidth;
+
+  /// Shadow color. A zero [shadowBlur] removes the shadow.
+  final Color shadowColor;
+
+  /// Shadow blur radius.
+  final double shadowBlur;
+
+  /// Shadow offset.
+  final Offset shadowOffset;
+
+  /// Selection indicator color. Falls back to [selectedColor].
+  final Color? indicatorColor;
+
+  /// Selection indicator thickness.
+  final double indicatorHeight;
+
+  /// Selection indicator corner radius.
+  final double indicatorRadius;
+
+  /// Curve for collapse and expand.
+  final Curve minimizeCurve;
+
+  /// Curve for the selection indicator.
+  final Curve indicatorCurve;
+
+  /// Color painted for the selection indicator.
+  Color get resolvedIndicatorColor => indicatorColor ?? selectedColor;
 
   /// Label color.
   final Color labelColor;
@@ -192,6 +230,15 @@ class LiquidDockTheme {
     Color? selectedColor,
     Color? unselectedColor,
     Color? borderColor,
+    double? borderWidth,
+    Color? shadowColor,
+    double? shadowBlur,
+    Offset? shadowOffset,
+    Color? indicatorColor,
+    double? indicatorHeight,
+    double? indicatorRadius,
+    Curve? minimizeCurve,
+    Curve? indicatorCurve,
     Color? labelColor,
     double? barHeight,
     double? bottomGap,
@@ -220,6 +267,15 @@ class LiquidDockTheme {
       selectedColor: selectedColor ?? this.selectedColor,
       unselectedColor: unselectedColor ?? this.unselectedColor,
       borderColor: borderColor ?? this.borderColor,
+      borderWidth: borderWidth ?? this.borderWidth,
+      shadowColor: shadowColor ?? this.shadowColor,
+      shadowBlur: shadowBlur ?? this.shadowBlur,
+      shadowOffset: shadowOffset ?? this.shadowOffset,
+      indicatorColor: indicatorColor ?? this.indicatorColor,
+      indicatorHeight: indicatorHeight ?? this.indicatorHeight,
+      indicatorRadius: indicatorRadius ?? this.indicatorRadius,
+      minimizeCurve: minimizeCurve ?? this.minimizeCurve,
+      indicatorCurve: indicatorCurve ?? this.indicatorCurve,
       labelColor: labelColor ?? this.labelColor,
       barHeight: barHeight ?? this.barHeight,
       bottomGap: bottomGap ?? this.bottomGap,

@@ -42,6 +42,23 @@ enum LiquidDockTrailingLayout {
   unchanged,
 }
 
+/// When destination labels are painted.
+///
+/// Semantics always expose the full label. Compact mode can hide the visual
+/// label without removing the destination from the accessibility tree.
+enum LiquidDockLabelVisibility {
+  /// Show labels while the cluster is expanded.
+  whenExpanded,
+
+  /// Show labels in the expanded and compact clusters.
+  ///
+  /// Compact height grows to fit the label, so the text is not clipped.
+  always,
+
+  /// Paint icons only. The semantic label is unchanged.
+  iconsOnly,
+}
+
 /// Who accounts for the bottom safe inset.
 enum LiquidDockClearance {
   /// The dock box excludes the bottom safe inset.

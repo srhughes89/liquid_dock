@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'liquid_dock_configuration.dart';
@@ -7,14 +6,14 @@ import 'liquid_dock_item.dart';
 import 'liquid_dock_metrics.dart';
 import 'liquid_dock_motion.dart';
 import 'liquid_dock_theme.dart';
+import 'rendering/dock_cluster.dart';
 
 /// A bottom dock with one trailing slot and one top accessory slot.
 ///
-/// This version paints a solid foundation surface. Glass and plain renderers
-/// replace that surface later without changing this constructor. Pass
-/// [controller] when the surrounding scroll view or another widget must read
-/// or change selection. Omit it and the dock creates a controller, then
-/// disposes that controller.
+/// Pass [controller] when the surrounding scroll view or another widget must
+/// read or change selection. Omit it and the dock creates a controller, then
+/// disposes that controller. Switching [style] does not change the controller's
+/// selected destination or scroll collapse.
 class LiquidDock extends StatefulWidget {
   /// Creates a dock.
   const LiquidDock({
@@ -28,6 +27,7 @@ class LiquidDock extends StatefulWidget {
     this.trailing,
     this.topAccessory,
     this.plainBuilder,
+    this.labelVisibility = LiquidDockLabelVisibility.whenExpanded,
     this.clearance = LiquidDockClearance.reportSafeInset,
     this.scrollPolicy = const LiquidDockScrollPolicy(),
     this.onChanged,
@@ -67,6 +67,9 @@ class LiquidDock extends StatefulWidget {
 
   /// Cluster replacement used only while [style] is [LiquidDockStyle.plain].
   final LiquidDockPlainBuilder? plainBuilder;
+
+  /// When visual labels are painted. Semantics always use the full label.
+  final LiquidDockLabelVisibility labelVisibility;
 
   /// How the bottom safe inset is split between the box and content clearance.
   final LiquidDockClearance clearance;
@@ -228,6 +231,7 @@ class _LiquidDockState extends State<LiquidDock> {
       bottomSafeInset: safeInset,
       clearance: widget.clearance,
       textScaler: textScaler,
+      labelVisibility: widget.labelVisibility,
     );
     if (_lastMetrics?.extent != metrics.extent ||
         _lastMetrics?.contentClearance != metrics.contentClearance) {
@@ -249,6 +253,7 @@ class _LiquidDockState extends State<LiquidDock> {
       trailing: widget.trailing,
       topAccessory: widget.topAccessory,
       plainBuilder: widget.plainBuilder,
+      labelVisibility: widget.labelVisibility,
     );
     return _LiquidDockScope(
       controller: _controller,
@@ -277,6 +282,7 @@ class _FoundationSurface extends StatelessWidget {
     required this.trailing,
     required this.topAccessory,
     required this.plainBuilder,
+    required this.labelVisibility,
   });
 
   final List<LiquidDockItem> items;
@@ -288,6 +294,7 @@ class _FoundationSurface extends StatelessWidget {
   final Widget? trailing;
   final Widget? topAccessory;
   final LiquidDockPlainBuilder? plainBuilder;
+  final LiquidDockLabelVisibility labelVisibility;
 
   @override
   Widget build(BuildContext context) {
@@ -304,12 +311,16 @@ class _FoundationSurface extends StatelessWidget {
               onItemSelected: controller.selectItem,
             ),
           )
-        : _Cluster(
+        : DockCluster(
             items: items,
             controller: controller,
             theme: theme,
-            presentation: presentation,
-            labelLines: metrics.labelLines,
+            metrics: metrics,
+            labelVisibility: labelVisibility,
+            sigma: style == LiquidDockStyle.glass ? theme.blurSigma : 0,
+            fill: style == LiquidDockStyle.plain
+                ? theme.fillColor.withValues(alpha: 1)
+                : theme.resolvedFill,
           );
     return Semantics(
       container: true,
@@ -366,145 +377,6 @@ class _FoundationSurface extends StatelessWidget {
               ),
               SizedBox(height: metrics.bottomGap),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Cluster extends StatelessWidget {
-  const _Cluster({
-    required this.items,
-    required this.controller,
-    required this.theme,
-    required this.presentation,
-    required this.labelLines,
-  });
-
-  final List<LiquidDockItem> items;
-  final LiquidDockController controller;
-  final LiquidDockTheme theme;
-  final LiquidDockClusterPresentation presentation;
-  final int labelLines;
-
-  @override
-  Widget build(BuildContext context) {
-    if (presentation == LiquidDockClusterPresentation.hidden) {
-      return const SizedBox.expand();
-    }
-    final indexes = presentation == LiquidDockClusterPresentation.compact
-        ? <int>[controller.selectedIndex]
-        : List<int>.generate(items.length, (index) => index);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.resolvedFill,
-        border: Border.all(color: theme.borderColor, width: 0.5),
-        borderRadius: BorderRadius.circular(theme.radius),
-      ),
-      child: Row(
-        children: [
-          for (final index in indexes)
-            Expanded(
-              child: _DestinationControl(
-                item: items[index],
-                selected:
-                    index == controller.selectedIndex &&
-                    !controller.trailingSelected,
-                showLabel:
-                    presentation == LiquidDockClusterPresentation.expanded,
-                theme: theme,
-                labelLines: labelLines,
-                onActivate: () {
-                  final alreadySelected =
-                      controller.selectedIndex == index &&
-                      !controller.trailingSelected;
-                  if (presentation == LiquidDockClusterPresentation.compact &&
-                      alreadySelected) {
-                    controller.expand();
-                    return;
-                  }
-                  controller.selectItem(index);
-                  if (presentation == LiquidDockClusterPresentation.compact) {
-                    controller.expand();
-                  }
-                },
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DestinationControl extends StatelessWidget {
-  const _DestinationControl({
-    required this.item,
-    required this.selected,
-    required this.showLabel,
-    required this.theme,
-    required this.labelLines,
-    required this.onActivate,
-  });
-
-  final LiquidDockItem item;
-  final bool selected;
-  final bool showLabel;
-  final LiquidDockTheme theme;
-  final int labelLines;
-  final VoidCallback onActivate;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = selected ? theme.selectedColor : theme.unselectedColor;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: item.semanticsLabel,
-      child: Focus(
-        onKeyEvent: (node, event) {
-          if (event is! KeyDownEvent) {
-            return KeyEventResult.ignored;
-          }
-          final key = event.logicalKey;
-          if (key == LogicalKeyboardKey.enter ||
-              key == LogicalKeyboardKey.space) {
-            onActivate();
-            return KeyEventResult.handled;
-          }
-          return KeyEventResult.ignored;
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onActivate,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: theme.minTouchTarget,
-              minHeight: theme.minTouchTarget,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconTheme(
-                  data: IconThemeData(color: color, size: theme.iconSize),
-                  child: selected
-                      ? (item.selectedIcon ?? item.icon)
-                      : item.icon,
-                ),
-                if (showLabel)
-                  Text(
-                    item.label,
-                    maxLines: labelLines,
-                    softWrap: true,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: theme.labelColor,
-                      fontSize: theme.labelFontSize,
-                      height: theme.labelHeight,
-                    ),
-                  ),
-              ],
-            ),
           ),
         ),
       ),
