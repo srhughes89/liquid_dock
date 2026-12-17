@@ -14,6 +14,8 @@ There is one controller per dock. Nothing registers a dock in a static map.
 
 Scroll collapse is a separate flag. Disabling minimization clears a scroll collapse. A later `collapse()` still collapses, and scrolling does not expand that manual collapse.
 
+Collapse and expand animate the cluster height and the cluster width. The settled height is still `LiquidDockMetrics.extent`. Changing `style` does not reset the selected destination or the scroll-collapsed flag. Reduced motion uses a zero duration, so the dock jumps to the settled size.
+
 ## Layout
 
 `LiquidDockMetrics.resolve` is the only height calculation. The widget sizes itself from that result and reports it through `onMetrics`.

@@ -119,6 +119,84 @@ void main() {
     expect(find.byType(BackdropFilter), findsNWidgets(3));
   });
 
+  testWidgets('collapse animates and then matches the metrics formula', (
+    tester,
+  ) async {
+    final controller = LiquidDockController(itemCount: 3);
+    const theme = LiquidDockTheme.light();
+    await tester.pumpWidget(
+      frame(LiquidDock(items: items, controller: controller, theme: theme)),
+    );
+    final expanded = LiquidDockMetrics.resolve(
+      theme: theme,
+      presentation: LiquidDockClusterPresentation.expanded,
+      topAccessoryVisible: false,
+    );
+    expect(tester.getSize(find.byType(LiquidDock)).height, expanded.extent);
+    controller.collapse();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final compact = LiquidDockMetrics.resolve(
+      theme: theme,
+      presentation: LiquidDockClusterPresentation.compact,
+      topAccessoryVisible: false,
+    );
+    final mid = tester.getSize(find.byType(LiquidDock)).height;
+    expect(mid, lessThan(expanded.extent));
+    expect(mid, greaterThan(compact.extent));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(LiquidDock)).height, compact.extent);
+    controller.dispose();
+  });
+
+  testWidgets('disabled minimization stays expanded while scrolling', (
+    tester,
+  ) async {
+    final controller = LiquidDockController(
+      itemCount: 3,
+      minimize: LiquidDockMinimize.disabled,
+    );
+    const theme = LiquidDockTheme.light();
+    await tester.pumpWidget(
+      frame(LiquidDock(items: items, controller: controller, theme: theme)),
+    );
+    final before = tester.getSize(find.byType(LiquidDock)).height;
+    controller.handleScroll(40, 20);
+    await tester.pumpAndSettle();
+    expect(controller.scrollCollapsed, isFalse);
+    expect(tester.getSize(find.byType(LiquidDock)).height, before);
+    controller.collapse();
+    await tester.pumpAndSettle();
+    expect(controller.scrollCollapsed, isTrue);
+    controller.handleScroll(0, -30);
+    await tester.pumpAndSettle();
+    expect(controller.scrollCollapsed, isTrue);
+    controller.dispose();
+  });
+
+  testWidgets('a narrow dock does not overflow', (tester) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(size: Size(200, 400)),
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: 180,
+              child: LiquidDock(
+                items: items,
+                topAccessory: const Text('Top'),
+                trailing: const Text('Action'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a style change keeps the selected destination', (tester) async {
     final controller = LiquidDockController(itemCount: 3);
     controller.selectItem(2);
