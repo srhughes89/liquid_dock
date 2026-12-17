@@ -30,3 +30,5 @@ migrate_working_dir/
 /build/
 build/
 /coverage/
+doc/evidence/review/frames/
+**/test/failures/

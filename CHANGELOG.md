@@ -13,4 +13,5 @@ Unpublished.
 - Public models for items, style, minimization, trailing layout, theme, and metrics.
 - `LiquidDockController` with per-instance ownership, scroll minimization, and trailing selection.
 - Foundation `LiquidDock` surface, semantics, keyboard activation, and an example shell.
-- No glass renderer, Search pill, or media pill.
+- The example insets readable content with `onMetrics` and still lets color scroll under the glass.
+- Search and Now Playing widgets are not in this version.

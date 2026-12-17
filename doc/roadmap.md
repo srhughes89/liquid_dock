@@ -13,6 +13,16 @@ Formal acceptance happens at milestone boundaries. Related work inside a milesto
 
 A public 0.x preview can happen before LD-005 if it contains a usable dock. Stable 1.0 waits for two real consumers.
 
+## Deferred, still tracked
+
+These do not block LD-003 acceptance and stay on the roadmap:
+
+- Reference-application integration and a visual-parity comparison. LD-005.
+- Android, Windows, and Linux validation.
+- Physical-device performance profiling.
+- An older Flutter and Dart floor. The current floor stays at the validated SDK.
+- Built-in Search and Now Playing widgets. LD-004.
+
 ## 0.0.1
 
 Foundation only. Not the public preview and not a name reservation publish.

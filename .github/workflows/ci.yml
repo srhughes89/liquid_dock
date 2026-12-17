@@ -24,3 +24,29 @@ jobs:
       - run: flutter test --exclude-tags golden
         working-directory: example
       - run: dart pub publish --dry-run
+
+  # Pixel goldens stay on one macOS runner and one Flutter version. Ubuntu
+  # raster output is not the baseline, and those tests are not dropped: the
+  # job below runs the golden tag.
+  goldens:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+      - run: flutter pub get
+      - run: flutter test --tags golden
+      - run: flutter pub get
+        working-directory: example
+      - run: flutter test --tags golden
+        working-directory: example
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: golden-failures
+          path: |
+            test/failures
+            example/test/failures
+          if-no-files-found: ignore

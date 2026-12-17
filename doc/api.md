@@ -85,6 +85,8 @@ final metrics = LiquidDockMetrics.resolve(
 
 `metrics.extent` is the settled box height. `metrics.contentClearance` is the space the body should keep free. During an animation the painted height moves toward that extent.
 
+`onMetrics` reports that clearance after layout. Pad important content by it. Decorative content can keep drawing under the dock so the glass has a background to sample. The example paints its colored panels edge to edge and insets only the label list.
+
 ## Rendering
 
 `LiquidDockLabelVisibility.whenExpanded` paints labels only while the cluster is expanded. `always` reserves label space in the compact cluster so the text is not clipped. `iconsOnly` hides the visual label and keeps the semantic label.

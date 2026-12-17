@@ -6,10 +6,10 @@ Checked on one development machine: Flutter 3.50.1, Dart 3.14.0, macOS 26.7.
 | --- | --- |
 | Package analysis and tests | Passed, excluding golden tests in CI |
 | Example analysis and showcase test | Passed |
-| Golden images | Generated on this Mac. CI excludes the `golden` tag because the test font and pixel output differ by operating system |
+| Golden images | Generated on this Mac with Flutter 3.50.1. Ubuntu CI runs every other test. A separate `macos-latest` job runs `--tags golden` at the same Flutter version so the pixel check is not dropped. |
 | Example web release build | Passed |
 | Example macOS debug build | Passed |
-| Example iOS simulator build | See the LD-003 report |
+| Example iOS simulator | Debug build launched on iPhone 17 Pro. Screenshot in `doc/evidence/review/17-iphone-status-bar.png` |
 | Android and a physical device | Not run |
 | Web runtime | The release build was opened in Chrome and exercised |
 

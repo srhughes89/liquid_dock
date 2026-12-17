@@ -1,0 +1,246 @@
+"""Build a self-contained LD-003 visual review HTML file.
+
+Reads still PNGs and animation frame folders produced by the macOS example
+capture, writes GIFs, and embeds both in one HTML file.
+"""
+
+import base64
+import html
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+REVIEW = ROOT / "review"
+OUT = ROOT / "ld-003-visual-review.html"
+
+STILLS = [
+    (
+        "01-expanded-glass-light.png",
+        "Expanded glass dock — light",
+        "1280×800. Glass, light theme, three destinations, no accessories, controls hidden. Example blur 28, radius 28.",
+    ),
+    (
+        "02-expanded-glass-dark.png",
+        "Expanded glass dock — dark",
+        "1280×800. Glass, dark theme, three destinations, no accessories, controls hidden.",
+    ),
+    (
+        "03-collapsed-glass.png",
+        "Collapsed glass dock",
+        "1280×800. Glass, dark theme, collapsed cluster, three destinations, no accessories.",
+    ),
+    (
+        "04-plain-light.png",
+        "Plain navigation — light",
+        "1280×800. Plain renderer, light theme, three destinations, no accessories.",
+    ),
+    (
+        "05-plain-dark.png",
+        "Plain navigation — dark",
+        "1280×800. Plain renderer, dark theme, three destinations, no accessories.",
+    ),
+    (
+        "06-trailing-only.png",
+        "Trailing accessory only",
+        "1280×800. Glass, dark theme, compact trailing Action slot, no top accessory.",
+    ),
+    (
+        "07-top-only.png",
+        "Top accessory only",
+        "1280×800. Glass, dark theme, top accessory, no trailing slot.",
+    ),
+    (
+        "08-both-accessories.png",
+        "Both accessories",
+        "1280×800. Glass, dark theme, top accessory and compact trailing slot together.",
+    ),
+    (
+        "09-expanded-trailing.png",
+        "Expanded trailing accessory",
+        "1280×800. Glass, dark theme. Trailing content is expanded, so the navigation cluster is hidden.",
+    ),
+    (
+        "10-opaque-fallback.png",
+        "Opaque fallback",
+        "1280×800. Dark opaque fallback, blur forced to 0, top and trailing slots visible. No backdrop filter.",
+    ),
+    (
+        "11-two-destinations.png",
+        "Two destinations",
+        "1280×800. Glass, dark theme, Home and Library only.",
+    ),
+    (
+        "12-five-destinations.png",
+        "Five destinations",
+        "1280×800. Glass, dark theme. Search is an ordinary destination, not a separate mode.",
+    ),
+    (
+        "13-narrow-phone.png",
+        "Narrow phone layout",
+        "390×844. Glass, dark theme, both accessories, control header above the scrolling stage.",
+    ),
+    (
+        "14-tablet.png",
+        "Tablet layout",
+        "1024×768. Glass, dark theme, both accessories. Controls sit in a side column because the width is above 840.",
+    ),
+    (
+        "15-wide-desktop.png",
+        "Wide desktop layout",
+        "1280×800. Glass, dark theme, both accessories, controls in the side column.",
+    ),
+    (
+        "16-interactive-controls.png",
+        "Interactive example controls",
+        "1280×800. Light theme, plain renderer, five destinations, trailing slot. The side column exposes style, minimization, accessories, destination count, blur, radius, and animation timings. The clearance line is the live onMetrics value.",
+    ),
+    (
+        "17-iphone-status-bar.png",
+        "iPhone simulator — title and status bar",
+        "iPhone simulator, default example. SafeArea keeps the title below the status bar. Labels stay above the dock; panel color continues under the glass.",
+    ),
+]
+
+ANIMATIONS = [
+    (
+        "selection",
+        "Selection transitions",
+        "Dark glass, 1280×800. Home to Library, then Library to Create. Indicator duration 480 ms so the motion is visible. Playback is slower than the running animation.",
+    ),
+    (
+        "scroll-minimize",
+        "Scroll-driven minimization",
+        "Dark glass. The list scrolls down and the dock collapses. Minimize duration 480 ms. The scroll lock from the previous selection is allowed to expire before the scroll starts.",
+    ),
+    (
+        "expand",
+        "Expansion",
+        "Dark glass, starting collapsed. expand() opens the cluster.",
+    ),
+    (
+        "tap-expand",
+        "Tap to expand",
+        "Dark glass, starting collapsed. A pointer tap is dispatched on the compact cluster, which calls expand().",
+    ),
+    (
+        "style-switch",
+        "Runtime glass to plain",
+        "Dark theme, top and trailing slots. The style changes from glass to plain without resetting the selected destination.",
+    ),
+    (
+        "trailing-expand",
+        "Trailing accessory expansion",
+        "Dark glass with a trailing slot. The slot expands and the navigation cluster hides.",
+    ),
+    (
+        "top-reposition",
+        "Top accessory repositioning",
+        "Dark glass with a top accessory. Collapsing the cluster moves the accessory down with the dock.",
+    ),
+    (
+        "minimize-disabled",
+        "Minimization disabled",
+        "Dark glass with automatic minimization disabled. The list scrolls and the dock stays expanded.",
+    ),
+]
+
+
+def gif_from_frames(folder: Path, destination: Path) -> int:
+    frames = sorted(folder.glob("*.png"))
+    if not frames:
+        raise SystemExit(f"No frames in {folder}")
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-framerate",
+            "10",
+            "-i",
+            str(folder / "%03d.png"),
+            "-vf",
+            "fps=10,scale=iw:ih:flags=lanczos,split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse",
+            str(destination),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return len(frames)
+
+
+def main() -> None:
+    sections = []
+    for file_name, title, detail in STILLS:
+        path = REVIEW / file_name
+        if not path.exists():
+            if file_name.startswith("17-"):
+                continue
+            raise SystemExit(f"Missing still: {path}")
+        encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+        sections.append(
+            f"""
+            <figure>
+              <figcaption>
+                <h2>{html.escape(title)}</h2>
+                <p>{html.escape(detail)}</p>
+              </figcaption>
+              <img src="data:image/png;base64,{encoded}" alt="{html.escape(title)}">
+            </figure>
+            """
+        )
+
+    animations = []
+    for name, title, detail in ANIMATIONS:
+        gif_path = REVIEW / f"{name}.gif"
+        count = gif_from_frames(REVIEW / "frames" / name, gif_path)
+        encoded = base64.b64encode(gif_path.read_bytes()).decode("ascii")
+        animations.append(
+            f"""
+            <figure>
+              <figcaption>
+                <h2>{html.escape(title)}</h2>
+                <p>{html.escape(detail)} {count} frames.</p>
+              </figcaption>
+              <img src="data:image/gif;base64,{encoded}" alt="{html.escape(title)}">
+            </figure>
+            """
+        )
+
+    document = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Liquid Dock LD-003 visual review</title>
+  <style>
+    body {{ margin: 0; font: 16px/1.45 Georgia, serif; background: #f4f1ea; color: #161616; }}
+    main {{ max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }}
+    h1 {{ font-size: 34px; margin-bottom: 8px; }}
+    h2 {{ font-size: 22px; margin: 0 0 6px; }}
+    figure {{ margin: 28px 0; padding: 16px; background: white; border: 1px solid #ddd; }}
+    img {{ width: 100%; height: auto; background: #111; }}
+    .note {{ background: #fff; border: 1px solid #ddd; padding: 16px; }}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Liquid Dock — LD-003 visual review</h1>
+  <div class="note">
+    <p>These images are captures of the running macOS debug example, not mockups and not widget-test goldens. Widget-test goldens use Flutter's test font and are stored separately under <code>test/goldens/</code>.</p>
+    <p>Branch <code>feature/ld-003-core-navigation</code>. The example theme uses blur 28 and radius 28. Package defaults remain blur 50 and radius 36.</p>
+    <p>Colored panels continue under the dock. Panel labels sit in a list inset by <code>onMetrics</code> content clearance, so the labels can scroll clear of the dock.</p>
+    <p>The reference application was not launched. These images are not a visual-parity comparison.</p>
+  </div>
+  <h2>Stills</h2>
+  {''.join(sections)}
+  <h2>Animations</h2>
+  {''.join(animations)}
+</main>
+</body>
+</html>
+"""
+    OUT.write_text(document)
+    print(OUT)
+
+
+if __name__ == "__main__":
+    main()

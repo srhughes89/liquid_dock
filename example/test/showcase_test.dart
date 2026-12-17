@@ -19,6 +19,12 @@ void main() {
     expect(find.text('Plain'), findsOneWidget);
     expect(find.text('Opaque'), findsOneWidget);
     expect(find.text('Panel 0'), findsOneWidget);
+    expect(find.textContaining('Content clearance'), findsOneWidget);
+    final padding = tester.widget<Padding>(
+      find.byKey(const Key('liquid-dock-example-clearance')),
+    );
+    expect(padding.padding, isA<EdgeInsets>());
+    expect((padding.padding as EdgeInsets).bottom, greaterThan(48));
     expect(tester.takeException(), isNull);
   });
 }

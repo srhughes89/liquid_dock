@@ -1,17 +1,21 @@
 # LD-003 visual evidence
 
-These files are screenshots of the example's web release build, served locally and captured in Chrome. They are not mockups. Widget-test goldens live in `test/goldens/` and `example/test/goldens/`. Those goldens use Flutter's test font, so glyphs appear as boxes. The web screenshots use real fonts and icons.
+The review gallery is a capture of the running example, not a mockup and not a widget-test golden.
 
-| File | What it shows |
+Open this file:
+
+`doc/evidence/ld-003-visual-review.html`
+
+It embeds the stills and the animation GIFs. The same files also live beside it:
+
+| Path | What it is |
 | --- | --- |
-| `ld003-web-wide-glass-dark.png` | Wide layout, dark glass, top accessory, trailing action, three destinations, colored panels behind the dock |
-| `ld003-web-after-click.png` | Same scene after the destination count was set to five, including Search as a normal destination |
-| `ld003-web-plain.png` | Five destinations, trailing slot turned off |
-| `ld003-web-click-plain-try.png` | Trailing slot off, glass cluster only |
-| `ld003-web-plain-or-miss.png` | Same trailing-off glass state |
-| `ld003-web-style.png` | Opaque toggle turned on, five destinations, trailing slot off |
-| `ios-simulator-glass.png` | iPhone 17 Pro simulator, narrow layout, dark glass, top accessory, trailing action, and the control chips |
+| `review/01-expanded-glass-light.png` through `review/16-interactive-controls.png` | macOS debug build, logical pixels, fixed viewports |
+| `review/*.gif` | Same build. Playback is slower than the running animation so the motion can be reviewed |
+| `review/17-iphone-status-bar.png` | iPhone 17 Pro simulator. The title sits below the status bar |
 
-No animation recording was captured. Collapse, selection, and style changes are covered by widget tests, including a mid-animation height check.
+Widget-test goldens in `test/goldens/` and `example/test/goldens/` use Flutter's test font. Letters there are boxes. They are not the review images.
 
-The reference application was not launched. Its working tree already had local modifications, and this milestone does not change that project.
+The reference application was not launched. Nothing here is a visual-parity comparison.
+
+`doc/evidence/` is excluded from the pub package.
