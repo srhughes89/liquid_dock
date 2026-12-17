@@ -1,6 +1,6 @@
 # Example
 
-A Material shell that hosts `LiquidDock` with an external controller. Scroll notifications from the list call `handleScroll`. The trailing action selects and clears the accessory without changing the destination index.
+An interactive Material shell for the dock. It scrolls colored panels behind the dock and exposes style, minimization, theme, accessory, and timing controls. Scroll notifications from the list call `handleScroll`. The example is not a second production application.
 
 ```sh
 cd example

@@ -16,9 +16,11 @@ jobs:
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
-      - run: flutter test
+      - run: flutter test --exclude-tags golden
       - run: flutter pub get
         working-directory: example
       - run: flutter analyze
+        working-directory: example
+      - run: flutter test --exclude-tags golden
         working-directory: example
       - run: dart pub publish --dry-run

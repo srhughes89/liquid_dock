@@ -5,4 +5,5 @@
 build/
 coverage/
 doc/api/
+doc/evidence/
 .DS_Store

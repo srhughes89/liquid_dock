@@ -2,7 +2,7 @@
 
 ## This package
 
-The Dart in this repository was written for Liquid Dock from the behavioral specification in `doc/api.md` and `doc/architecture.md`.
+The Dart in this repository was written for Liquid Dock from the behavioral specification in `doc/api.md` and `doc/architecture.md`. The glass renderer uses Flutter's `BackdropFilter` and `ImageFilter`. It does not vendor another project's renderer, shader, or assets.
 
 Version 0.0.1 contains no copied renderer, shader, screenshot, or example asset. `NOTICE` records that there is no third-party source in this version.
 
