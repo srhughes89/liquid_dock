@@ -1,0 +1,11 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - doc/api/**
+
+linter:
+  rules:
+    public_member_api_docs: true
+    avoid_print: true

@@ -1,0 +1,22 @@
+name: Bug
+description: A defect in Liquid Dock
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: Describe the behavior and the Liquid Dock version.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Package version and Flutter version
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Minimal reproduction
+      description: A small example that does not include a private application.
+    validations:
+      required: true

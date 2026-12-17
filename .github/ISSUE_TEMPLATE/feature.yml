@@ -1,0 +1,16 @@
+name: Feature
+description: A change to Liquid Dock
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Why this belongs in the package
+      description: Routing, playback, and application settings stay in the consuming app.
+    validations:
+      required: true

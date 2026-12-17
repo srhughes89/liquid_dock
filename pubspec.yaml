@@ -1,0 +1,24 @@
+name: liquid_dock
+description: "Bottom dock with scroll minimization, plain and glass styles, and accessory slots."
+version: 0.0.1
+topics:
+  - bottom-navigation
+  - liquid-glass
+  - navigation-bar
+  - glassmorphism
+  - accessibility
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
