@@ -301,8 +301,9 @@ class LiquidAccessoryPill extends StatelessWidget {
         ? resolved.spacing
         : math.min(resolved.spacing, inner / (sides * 2));
     final gapTotal = gap * sides;
+    final textFloor = inner.isFinite ? math.max(48.0, inner * 0.5) : 0.0;
     final textMin = inner.isFinite
-        ? math.min(8.0, math.max(0.0, inner - gapTotal))
+        ? math.min(textFloor, math.max(0.0, inner - gapTotal))
         : 0.0;
     final sideBudget = inner.isFinite
         ? math.max(0.0, inner - gapTotal - textMin)
@@ -321,7 +322,11 @@ class LiquidAccessoryPill extends StatelessWidget {
     Widget side(Widget child) {
       return ConstrainedBox(
         constraints: BoxConstraints(maxWidth: sideMax),
-        child: child,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: child,
+        ),
       );
     }
 

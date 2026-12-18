@@ -337,6 +337,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('two actions leave the title visible while minimized', (
+    tester,
+  ) async {
+    final controller = LiquidDockController(
+      itemCount: 3,
+      initiallyCollapsed: true,
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      host(
+        LiquidDock(
+          controller: controller,
+          items: items,
+          trailing: const Text('Go'),
+          topAccessory: LiquidAccessoryPill(
+            title: 'North pier survey',
+            subtitle: 'In progress',
+            progress: 0.62,
+            actions: const [Text('Pause'), Text('Open')],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('North pier survey'), findsOneWidget);
+    expect(
+      tester.getSize(find.text('North pier survey')).width,
+      greaterThan(40),
+    );
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.text('Pause'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('reduced motion still keeps the accessory readable', (
     tester,
   ) async {
