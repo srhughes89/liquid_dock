@@ -1613,6 +1613,7 @@ class MissionDetailPage extends StatelessWidget {
     required this.paused,
     required this.progress,
     required this.onPause,
+    this.showPause = true,
   });
 
   /// Mission name.
@@ -1630,6 +1631,9 @@ class MissionDetailPage extends StatelessWidget {
   /// Toggles pause.
   final VoidCallback onPause;
 
+  /// Whether this page offers a pause control. The mission list does not.
+  final bool showPause;
+
   @override
   Widget build(BuildContext context) {
     final percent = (progress * 100).round();
@@ -1644,11 +1648,13 @@ class MissionDetailPage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text('$percent percent. The survey is fictional.'),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: onPause,
-            child: Text(paused ? 'Resume mission' : 'Pause mission'),
-          ),
+          if (showPause) ...[
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: onPause,
+              child: Text(paused ? 'Resume mission' : 'Pause mission'),
+            ),
+          ],
         ],
       ),
     );

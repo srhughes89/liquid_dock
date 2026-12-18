@@ -1366,6 +1366,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
                     paused: mission.status == 'Paused',
                     progress: mission.progress,
                     onPause: () {},
+                    showPause: false,
                   ),
                 ),
               );
