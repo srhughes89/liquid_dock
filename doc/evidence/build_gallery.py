@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REVIEW = ROOT / "review"
-OUT = ROOT / "ld-003-visual-review.html"
+OUT = ROOT / "ld-004-visual-review.html"
 
 STILLS = [
     (
@@ -129,6 +129,61 @@ STILLS = [
         "Centered maximum width",
         "1280×800. General-purpose dark theme, 480 px maximum width, centered in the content slot.",
     ),
+    (
+        "23-media-expanded.png",
+        "Media — expanded Now Playing",
+        "390×844. Fictional listening room. Resting search and Now Playing above the expanded row.",
+    ),
+    (
+        "24-media-minimized.png",
+        "Media — minimized Now Playing",
+        "390×844. Now Playing sits between the destination circle and the resting search circle.",
+    ),
+    (
+        "25-search-expanded.png",
+        "Search expanded beside the previous destination",
+        "390×844. The field is open and focused. The previous destination stays a circle. The top accessory stays visible.",
+    ),
+    (
+        "26-game-expanded.png",
+        "Active game — expanded",
+        "390×844. Fictional tabletop shelf. The active game is a LiquidAccessoryPill built by the example.",
+    ),
+    (
+        "27-game-minimized.png",
+        "Active game — minimized",
+        "390×844. Title, player count, round, and Resume sit between the circles.",
+    ),
+    (
+        "28-mission-expanded.png",
+        "Active mission — expanded",
+        "390×844. Fictional field desk. Progress and actions are application content on LiquidAccessoryPill.",
+    ),
+    (
+        "29-mission-minimized.png",
+        "Active mission — minimized",
+        "390×844. Title, status, and progress remain while navigation is a circle.",
+    ),
+    (
+        "30-custom-pill.png",
+        "Custom pill content",
+        "1280×800. The accessory builder reads the available width. It does not use a title and subtitle.",
+    ),
+    (
+        "31-bare-widget.png",
+        "Custom widget without a pill",
+        "1280×800. The top slot is an ordinary widget.",
+    ),
+    (
+        "32-media-light.png",
+        "Media — light theme",
+        "390×844. Light glass, Now Playing, resting search.",
+    ),
+    (
+        "33-opaque-media.png",
+        "Opaque media fallback",
+        "390×844. Opaque fill, blur off, Now Playing and search still present.",
+    ),
 ]
 
 ANIMATIONS = [
@@ -171,6 +226,11 @@ ANIMATIONS = [
         "minimize-disabled",
         "Minimization disabled",
         "Dark glass with automatic minimization disabled. The list scrolls and the dock stays expanded.",
+    ),
+    (
+        "media-minimize",
+        "Now Playing minimization and reverse",
+        "Fictional listening room. Now Playing and search collapse into the row, then expand back. Minimize duration 480 ms.",
     ),
     (
         "rapid-interrupt",
@@ -240,7 +300,26 @@ def main() -> None:
 
     crops = []
     for file_name, title, _detail in STILLS:
-        if not file_name.startswith(("17-reference", "18-reference", "19-reference", "20-reference", "21-reference")):
+        if not file_name.startswith(
+            (
+                "17-reference",
+                "18-reference",
+                "19-reference",
+                "20-reference",
+                "21-reference",
+                "23-media",
+                "24-media",
+                "25-search",
+                "26-game",
+                "27-game",
+                "28-mission",
+                "29-mission",
+                "30-custom",
+                "31-bare",
+                "32-media",
+                "33-opaque",
+            )
+        ):
             continue
         path = REVIEW / file_name
         if not path.exists():
@@ -279,7 +358,7 @@ def main() -> None:
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Liquid Dock LD-003 visual review</title>
+  <title>Liquid Dock LD-004 visual review</title>
   <style>
     body {{ margin: 0; font: 16px/1.45 Georgia, serif; background: #f4f1ea; color: #161616; }}
     main {{ max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }}
@@ -292,16 +371,16 @@ def main() -> None:
 </head>
 <body>
 <main>
-  <h1>Liquid Dock — LD-003 visual review</h1>
+  <h1>Liquid Dock — LD-004 visual review</h1>
   <div class="note">
-    <p>These images are captures of the running macOS debug example, not mockups and not widget-test goldens. Widget-test goldens use Flutter's test font and are stored separately under <code>test/goldens/</code>.</p>
+    <p>These images are captures of the running example, not mockups and not widget-test goldens. Widget-test goldens use Flutter's test font and are stored separately under <code>test/goldens/</code>. This pass is accessory and showcase behavior. It is not a claim of complete reference-application parity.</p>
     <p>Scenes 01–16 and 22 use the general-purpose example theme: blur 28, radius 28, and the public dark or light selected color. Scenes 17–21 and the top-accessory and interrupted recordings use <code>LiquidDockTheme.referenceDark</code>: selected color <code>#187DBF</code>, fill opacity 0.58, blur 26. That preset is optional. The public dark default stays <code>#8EC8FF</code> with a neutral indicator.</p>
     <p>Colored panels are the default stage. The reference-theme scenes use generated gradient cards and a placeholder accessory. No reference-application photos, names, or branding are in these frames.</p>
     <p>The dock is mounted in the content slot. On wide layouts it does not run under the control column. A maximum width, when set, centers inside that slot.</p>
   </div>
   <h2>Stills</h2>
   {''.join(sections)}
-  <h2>Reference-theme crops</h2>
+  <h2>Dock crops</h2>
   {''.join(crops)}
   <h2>Animations</h2>
   {''.join(animations)}

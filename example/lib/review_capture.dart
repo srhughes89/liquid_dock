@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:liquid_dock/liquid_dock.dart';
 
+import 'experiences.dart';
 import 'frame_sink_stub.dart' if (dart.library.io) 'frame_sink_io.dart';
 
 /// True only for the visual-review build (`--dart-define=LD_CAPTURE=true`).
@@ -32,6 +33,9 @@ class ReviewScene {
     this.reference = false,
     this.libraryContent = false,
     this.maxWidth = 0,
+    this.experience = DockExperience.lab,
+    this.accessory = AccessoryKind.media,
+    this.search = false,
   });
 
   /// PNG file name inside the evidence directory.
@@ -84,6 +88,15 @@ class ReviewScene {
 
   /// Maximum dock width. Zero means the dock uses the full slot.
   final double maxWidth;
+
+  /// Demonstration page. Lab keeps the technical panels.
+  final DockExperience experience;
+
+  /// Top accessory built for the scene.
+  final AccessoryKind accessory;
+
+  /// Whether the trailing slot is the search field.
+  final bool search;
 }
 
 /// Stills for the LD-003 visual review. These are example configurations,
@@ -273,6 +286,133 @@ const reviewScenes = <ReviewScene>[
     trailing: true,
     top: true,
     maxWidth: 480,
+  ),
+  ReviewScene(
+    fileName: '23-media-expanded.png',
+    title: 'Media — expanded Now Playing',
+    detail: '390×844. Fictional listening room. Search resting, Now Playing above the expanded row. No product branding.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    libraryContent: false,
+  ),
+  ReviewScene(
+    fileName: '24-media-minimized.png',
+    title: 'Media — minimized Now Playing',
+    detail: '390×844. Now Playing sits between the destination circle and the resting search circle.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    collapsed: true,
+  ),
+  ReviewScene(
+    fileName: '25-search-expanded.png',
+    title: 'Search expanded beside the previous destination',
+    detail: '390×844. The field is open. The previous destination stays a circle. The top accessory stays visible.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    collapsed: true,
+    trailingExpanded: true,
+  ),
+  ReviewScene(
+    fileName: '26-game-expanded.png',
+    title: 'Active game — expanded',
+    detail: '390×844. Fictional tabletop shelf. The active game is a LiquidAccessoryPill, not a package type.',
+    size: Size(390, 844),
+    experience: DockExperience.game,
+    accessory: AccessoryKind.game,
+    search: true,
+    top: true,
+    trailing: true,
+  ),
+  ReviewScene(
+    fileName: '27-game-minimized.png',
+    title: 'Active game — minimized',
+    detail: '390×844. Harbor Raid, player count, and Resume sit between the circles.',
+    size: Size(390, 844),
+    experience: DockExperience.game,
+    accessory: AccessoryKind.game,
+    search: true,
+    top: true,
+    trailing: true,
+    collapsed: true,
+  ),
+  ReviewScene(
+    fileName: '28-mission-expanded.png',
+    title: 'Active mission — expanded',
+    detail: '390×844. Fictional field desk. Progress, status, and actions are application widgets on LiquidAccessoryPill.',
+    size: Size(390, 844),
+    experience: DockExperience.mission,
+    accessory: AccessoryKind.mission,
+    search: true,
+    top: true,
+    trailing: true,
+  ),
+  ReviewScene(
+    fileName: '29-mission-minimized.png',
+    title: 'Active mission — minimized',
+    detail: '390×844. Title, status, and progress remain while the navigation is a circle.',
+    size: Size(390, 844),
+    experience: DockExperience.mission,
+    accessory: AccessoryKind.mission,
+    search: true,
+    top: true,
+    trailing: true,
+    collapsed: true,
+  ),
+  ReviewScene(
+    fileName: '30-custom-pill.png',
+    title: 'Custom pill content',
+    detail: '1280×800. A builder reads the presentation width. It is not a title and subtitle.',
+    size: Size(1280, 800),
+    accessory: AccessoryKind.custom,
+    search: true,
+    top: true,
+    trailing: true,
+  ),
+  ReviewScene(
+    fileName: '31-bare-widget.png',
+    title: 'Custom widget without a pill',
+    detail: '1280×800. The top slot is an ordinary widget. The package does not require a pill.',
+    size: Size(1280, 800),
+    accessory: AccessoryKind.bare,
+    top: true,
+    trailing: true,
+    collapsed: true,
+  ),
+  ReviewScene(
+    fileName: '32-media-light.png',
+    title: 'Media — light theme',
+    detail: '390×844. Light glass, Now Playing, resting search.',
+    size: Size(390, 844),
+    dark: false,
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+  ),
+  ReviewScene(
+    fileName: '33-opaque-media.png',
+    title: 'Opaque media fallback',
+    detail: '390×844. Opaque fill, blur forced off, Now Playing and search still present.',
+    size: Size(390, 844),
+    opaque: true,
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
   ),
 ];
 

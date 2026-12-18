@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_dock/liquid_dock.dart';
 import 'package:liquid_dock_example/main.dart';
 
 // Widget tests paint text with the Ahem font, so the golden files show boxes
@@ -26,5 +27,55 @@ void main() {
     expect(padding.padding, isA<EdgeInsets>());
     expect((padding.padding as EdgeInsets).bottom, greaterThan(48));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the media game and mission pages are reachable', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const LiquidDockExampleApp());
+    await tester.pump();
+
+    await tester.tap(find.text('Media'));
+    await tester.pumpAndSettle();
+    expect(find.text('Listening room'), findsOneWidget);
+    expect(find.text('Evening session'), findsWidgets);
+    expect(find.text('Find a recording'), findsNothing);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(LiquidSearchPill),
+        matching: find.bySemanticsLabel('Search'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Find a recording'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    final slot = tester.getSize(
+      find.byKey(const Key('liquid-dock-trailing-slot')),
+    );
+    expect(slot.width, greaterThan(120), reason: 'trailing slot $slot');
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(LiquidSearchPill),
+        matching: find.bySemanticsLabel('Dismiss search'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Game'));
+    await tester.pumpAndSettle();
+    expect(find.text('Harbor Raid'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Mission'));
+    await tester.pumpAndSettle();
+    expect(find.text('North pier survey'), findsWidgets);
+    expect(find.text('In progress'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Lab'));
+    await tester.pumpAndSettle();
+    expect(find.text('Panel 0'), findsOneWidget);
   });
 }
