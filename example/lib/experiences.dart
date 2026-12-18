@@ -269,6 +269,8 @@ class MediaAccessory extends StatelessWidget {
     this.artworkAdaptive = false,
     this.showAdd = true,
     this.showRewind = false,
+    this.tightCorners = false,
+    this.largeActions = false,
   });
 
   /// Whether the control shows pause.
@@ -292,6 +294,12 @@ class MediaAccessory extends StatelessWidget {
   /// Whether the rewind action is configured.
   final bool showRewind;
 
+  /// Uses a 6-pixel top radius instead of the library default.
+  final bool tightCorners;
+
+  /// Uses the larger end of the action-size range.
+  final bool largeActions;
+
   @override
   Widget build(BuildContext context) {
     final actionColor = artworkAdaptive
@@ -302,16 +310,21 @@ class MediaAccessory extends StatelessWidget {
       subtitle: track.subtitle,
       playing: playing,
       onPlayPause: onPlayPause,
-      playIconSize: 34,
+      playIconSize: largeActions ? 36 : 34,
       artwork: CoverArt(seed: track.seed, kind: CoverKind.album),
       artworkStyle: artworkAdaptive ? track.artwork : null,
-      style: LiquidAccessoryStyle(titleColor: ink),
+      style: LiquidAccessoryStyle(
+        titleColor: ink,
+        borderRadius: tightCorners
+            ? const BorderRadius.vertical(top: Radius.circular(6))
+            : null,
+      ),
       accessoryActions: [
         if (showRewind)
           LiquidAccessoryAction(
             icon: Icon(Icons.replay, color: actionColor),
             label: 'Rewind',
-            iconSize: 28,
+            iconSize: largeActions ? 32 : 28,
             color: actionColor,
             onPressed: () {},
           ),
@@ -319,7 +332,7 @@ class MediaAccessory extends StatelessWidget {
           LiquidAccessoryAction(
             icon: Icon(Icons.add, color: actionColor),
             label: 'Add',
-            iconSize: 26,
+            iconSize: largeActions ? 28 : 26,
             color: actionColor,
             showWhenMinimized: false,
             onPressed: () {},

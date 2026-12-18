@@ -51,6 +51,9 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   bool _artworkAdaptive = true;
   bool _addAction = true;
   bool _rewindAction = false;
+  bool _tightCorners = false;
+  bool _largeActions = false;
+  bool _customDismiss = false;
   int _track = 0;
   bool _missionPaused = false;
   double _missionProgress = 0.62;
@@ -307,6 +310,9 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
             clearance: LiquidDockClearance.includeSafeInset,
             hideClusterWhenKeyboardOpen: _hidePreviousOnKeyboard,
             hideTopAccessoryWhenKeyboardOpen: _hideOnKeyboard,
+            keyboardDismissIcon: _customDismiss
+                ? Icon(Icons.keyboard_hide, color: _ink, size: 24)
+                : null,
             items: _items,
             topAccessory: _topAccessory(context),
             trailing: _trailing ? _trailingChild() : null,
@@ -749,6 +755,25 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
               onSelected: (_) => setState(() => _rewindAction = !_rewindAction),
             ),
             ChoiceChip(
+              label: const Text('Tight corners'),
+              selected: _tightCorners,
+              onSelected: plain
+                  ? (_) => setState(() => _tightCorners = !_tightCorners)
+                  : null,
+            ),
+            ChoiceChip(
+              label: const Text('Larger actions'),
+              selected: _largeActions,
+              onSelected: (_) => setState(() => _largeActions = !_largeActions),
+            ),
+            ChoiceChip(
+              label: const Text('Custom dismiss icon'),
+              selected: _customDismiss,
+              onSelected: plain
+                  ? null
+                  : (_) => setState(() => _customDismiss = !_customDismiss),
+            ),
+            ChoiceChip(
               label: const Text('Custom'),
               selected: _customTrailing,
               onSelected: (_) =>
@@ -879,6 +904,9 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _artworkAdaptive = true;
       _addAction = true;
       _rewindAction = false;
+      _tightCorners = false;
+      _largeActions = false;
+      _customDismiss = false;
       _track = 0;
       _showIndicator = false;
       _reference = false;
@@ -939,6 +967,8 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         artworkAdaptive: _artworkAdaptive && _style == LiquidDockStyle.plain,
         showAdd: _addAction,
         showRewind: _rewindAction,
+        tightCorners: _tightCorners,
+        largeActions: _largeActions,
         ink: _ink,
         onPlayPause: () => setState(() => _playing = !_playing),
       ),
