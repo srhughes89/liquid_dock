@@ -488,15 +488,7 @@ class LiquidAccessoryPill extends StatelessWidget {
         ? LiquidAccessoryProgressView(
             progress: resolvedProgress,
             color: progressColor,
-            diameter: math.min(
-              resolvedProgress.extent ?? 32,
-              math.max(
-                18.0,
-                presentation.maxHeight.isFinite
-                    ? presentation.maxHeight * 0.62
-                    : 32,
-              ),
-            ),
+            diameter: _ringDiameter(presentation, resolvedProgress, padding),
             reduceMotion:
                 presentation.reduceMotion ||
                 (MediaQuery.maybeDisableAnimationsOf(context) ?? false),
@@ -554,6 +546,22 @@ class LiquidAccessoryPill extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  double _ringDiameter(
+    LiquidAccessoryPresentation presentation,
+    LiquidAccessoryProgress progress,
+    EdgeInsets padding,
+  ) {
+    final requested = progress.extent ?? 32;
+    if (!presentation.maxHeight.isFinite) {
+      return requested;
+    }
+    final available = math.max(0.0, presentation.maxHeight - padding.vertical);
+    if (available <= 0) {
+      return requested;
+    }
+    return math.min(requested, available);
   }
 
   EdgeInsets _fittedPadding(EdgeInsets padding, BoxConstraints constraints) {

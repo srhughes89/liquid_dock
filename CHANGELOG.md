@@ -36,6 +36,7 @@ Unpublished.
 - `LiquidDockItem.id` keeps the selected destination when a new list reorders it. The minimized selection indicator is visible unless `compactIndicator` is `hidden`.
 - `LiquidMediaPill.placePrimaryLast` puts caller actions before play and pause. The keyboard dismiss glyph draws key marks and a downward chevron.
 - The keyboard dismiss glyph uses `labelColor` or `keyboardDismissColor`, not the navigation selection color.
+- A circular progress indicator fills its slot, so the arc and the track are painted. Center text no longer appears without the ring.
 - `LiquidAccessoryProgress` draws a tracked horizontal bar or a circular indicator with optional center text, including indeterminate progress. `progress` remains the horizontal shorthand.
 - `LiquidDockSlot` exposes style, minimization, keyboard visibility, reduced motion, size, and theme. `LiquidDockAccessory` chooses whether the dock paints the slot surface.
 - Nullable `copyWith` fields can be cleared by passing null. Omitting the argument keeps the current value.

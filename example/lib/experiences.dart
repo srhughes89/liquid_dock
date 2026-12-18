@@ -21,7 +21,6 @@ class ExperiencePage extends StatelessWidget {
     required this.scroll,
     required this.clearance,
     required this.onScroll,
-    required this.ink,
     this.destination = 'home',
     this.savedTitles = const {},
     this.showQueryField = false,
@@ -61,9 +60,6 @@ class ExperiencePage extends StatelessWidget {
   /// Forwards scroll offset and delta to the dock controller.
   final void Function(double offset, double delta) onScroll;
 
-  /// Foreground color.
-  final Color ink;
-
   /// Application notice, such as a mission the pill opened.
   final String? notice;
 
@@ -91,8 +87,8 @@ class ExperiencePage extends StatelessWidget {
           children: [
             Text(
               _heading,
-              style: TextStyle(
-                color: ink,
+              style: const TextStyle(
+                color: _pageInk,
                 fontSize: 28,
                 fontWeight: FontWeight.w700,
               ),
@@ -101,7 +97,7 @@ class ExperiencePage extends StatelessWidget {
             Text(
               _lede,
               style: TextStyle(
-                color: ink.withValues(alpha: 0.72),
+                color: _pageInk.withValues(alpha: 0.72),
                 fontSize: 14,
               ),
             ),
@@ -110,8 +106,10 @@ class ExperiencePage extends StatelessWidget {
               TextField(
                 controller: queryController,
                 focusNode: queryFocus,
-                style: TextStyle(color: ink),
+                style: const TextStyle(color: _pageInk),
+                cursorColor: _pageInk,
                 decoration: InputDecoration(
+                  hintStyle: TextStyle(color: _pageInk.withValues(alpha: 0.6)),
                   hintText: switch (experience) {
                     DockExperience.media => 'Find a recording',
                     DockExperience.game => 'Find a game',
@@ -191,6 +189,9 @@ class ExperiencePage extends StatelessWidget {
       DockExperience.lab => '',
     };
   }
+
+  /// Page grounds stay dark. Their text does not follow the dock theme.
+  static const Color _pageInk = Color(0xFFF7F4EF);
 
   Color get _ground {
     return switch (experience) {
@@ -1517,11 +1518,21 @@ class CartAccessory extends StatelessWidget {
             key: const Key('cart-body'),
             behavior: HitTestBehavior.opaque,
             onTap: onOpen,
-            child: Text(
-              minimized ? '$count' : '$count items in the cart',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: ink, fontWeight: FontWeight.w600),
+            child: Row(
+              children: [
+                if (minimized) ...[
+                  Icon(Icons.shopping_cart_outlined, color: ink, size: 18),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    minimized ? '$count' : '$count items in the cart',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: ink, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

@@ -489,7 +489,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
             queryFocus: _pageSearchFocus,
             scroll: _scroll,
             clearance: _clearance,
-            ink: _ink,
             notice: _notice,
             actions: _experienceActions(),
             onScroll: (offset, delta) {

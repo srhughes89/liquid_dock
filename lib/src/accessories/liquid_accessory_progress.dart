@@ -232,6 +232,7 @@ class _CircularProgress extends StatelessWidget {
                   track: track,
                   stroke: stroke,
                 ),
+                child: const SizedBox.expand(),
               );
             },
           );
@@ -240,7 +241,7 @@ class _CircularProgress extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          ring,
+          Positioned.fill(child: ring),
           if (progress.label != null)
             Padding(
               padding: EdgeInsets.all(stroke + 1),
@@ -392,6 +393,7 @@ class _IndeterminateRingState extends State<_IndeterminateRing>
             stroke: widget.stroke,
             rotation: widget.reduceMotion ? 0 : _motion.value * math.pi * 2,
           ),
+          child: const SizedBox.expand(),
         );
       },
     );
