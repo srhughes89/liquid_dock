@@ -137,7 +137,7 @@ void main() {
       tester.getSize(find.byKey(const Key('liquid-dock-trailing-slot'))).width,
       greaterThan(240),
     );
-    expect(find.text('Now playing'), findsOneWidget);
+    expect(find.text('Now playing', skipOffstage: false), findsOneWidget);
     final dismiss = tester.getSize(find.bySemanticsLabel('Dismiss keyboard'));
     expect(dismiss.width, greaterThanOrEqualTo(44));
     await tester.tap(find.bySemanticsLabel('Dismiss keyboard'));
@@ -145,6 +145,7 @@ void main() {
     await tester.pump();
     expect(controller.trailingSelected, isTrue);
     expect(find.text('harbor'), findsOneWidget);
+    expect(find.text('Now playing'), findsOneWidget);
     expect(find.text('H'), findsOneWidget);
     expect(focus.hasFocus, isFalse);
   });
