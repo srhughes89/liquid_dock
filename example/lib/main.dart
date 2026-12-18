@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:liquid_dock/liquid_dock.dart';
 
+import 'build_info.dart';
 import 'experiences.dart';
 import 'review_capture.dart';
 
@@ -221,13 +222,13 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
                   : wide
                   ? Row(
                       children: [
-                        SizedBox(width: 320, child: _controls()),
+                        SizedBox(width: 320, child: _controls(context)),
                         Expanded(child: stage),
                       ],
                     )
                   : Column(
                       children: [
-                        SizedBox(height: 300, child: _controls()),
+                        SizedBox(height: 300, child: _controls(context)),
                         Expanded(child: stage),
                       ],
                     ),
@@ -422,7 +423,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     );
   }
 
-  Widget _controls() {
+  Widget _controls(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
@@ -440,7 +441,19 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
           'Content clearance ${_clearance.round()} px from onMetrics',
           style: TextStyle(color: _ink.withValues(alpha: 0.78), fontSize: 13),
         ),
-        const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => const PlaygroundBuildScreen(),
+                ),
+              );
+            },
+            child: const Text('Build info'),
+          ),
+        ),
         Wrap(
           spacing: 8,
           runSpacing: 8,

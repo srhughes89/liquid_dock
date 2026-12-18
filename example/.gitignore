@@ -44,5 +44,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Sideload packages. Release APKs are built under /build and are not source.
+*.apk
+*.aab
+
 # Widget Preview related
 .widget_preview/
