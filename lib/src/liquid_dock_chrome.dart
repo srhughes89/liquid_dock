@@ -5,7 +5,11 @@ import 'liquid_dock_configuration.dart';
 /// Tells a slot which renderer is active.
 class LiquidDockChrome extends InheritedWidget {
   /// Creates a chrome description.
-  const LiquidDockChrome({super.key, required this.style, required super.child});
+  const LiquidDockChrome({
+    super.key,
+    required this.style,
+    required super.child,
+  });
 
   /// Renderer currently painting the dock.
   final LiquidDockStyle style;
