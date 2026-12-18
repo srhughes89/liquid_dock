@@ -123,9 +123,7 @@ Future<({int arc, int track})> _ringPixels(
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(const Key('ring-plate')),
   );
-  final snapshot = await tester.runAsync(
-    () => boundary.toImage(pixelRatio: 3),
-  );
+  final snapshot = await tester.runAsync(() => boundary.toImage(pixelRatio: 3));
   final image = snapshot!;
   final data = await tester.runAsync(
     () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
