@@ -22,12 +22,32 @@ class ExperiencePage extends StatelessWidget {
     required this.clearance,
     required this.onScroll,
     required this.ink,
+    this.destination = 'home',
+    this.savedTitles = const {},
+    this.showQueryField = false,
+    this.queryController,
+    this.queryFocus,
     this.notice,
     this.actions = const [],
   });
 
   /// Which catalog to show.
   final DockExperience experience;
+
+  /// Destination id owned by the example. The dock does not name pages.
+  final String destination;
+
+  /// Recordings the example has marked saved.
+  final Set<String> savedTitles;
+
+  /// Whether this page draws its own query field.
+  final bool showQueryField;
+
+  /// Field used by the page when [showQueryField] is true.
+  final TextEditingController? queryController;
+
+  /// Focus node for the page query field.
+  final FocusNode? queryFocus;
 
   /// Application-owned filter. The dock does not search.
   final String query;
@@ -85,6 +105,22 @@ class ExperiencePage extends StatelessWidget {
                 fontSize: 14,
               ),
             ),
+            if (showQueryField && queryController != null) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: queryController,
+                focusNode: queryFocus,
+                style: TextStyle(color: ink),
+                decoration: InputDecoration(
+                  hintText: switch (experience) {
+                    DockExperience.media => 'Find a recording',
+                    DockExperience.game => 'Find a game',
+                    DockExperience.mission => 'Find a mission',
+                    DockExperience.lab => 'Search',
+                  },
+                ),
+              ),
+            ],
             if (actions.isNotEmpty) ...[
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: actions),
@@ -110,19 +146,48 @@ class ExperiencePage extends StatelessWidget {
 
   String get _heading {
     return switch (experience) {
-      DockExperience.media => 'Listening room',
-      DockExperience.game => 'Game shelf',
-      DockExperience.mission => 'Field desk',
+      DockExperience.media => switch (destination) {
+        'library' => 'Library',
+        'radio' => 'Radio',
+        'search' => 'Search recordings',
+        _ => 'Listening room',
+      },
+      DockExperience.game => switch (destination) {
+        'table' => 'Table',
+        'friends' => 'Friends',
+        'search' => 'Search games',
+        _ => 'Game shelf',
+      },
+      DockExperience.mission => switch (destination) {
+        'projects' => 'Projects',
+        'archive' => 'Archive',
+        'search' => 'Search missions',
+        _ => 'Field desk',
+      },
       DockExperience.lab => 'Lab',
     };
   }
 
   String get _lede {
     return switch (experience) {
-      DockExperience.media => 'A quiet shelf of fictional sessions.',
-      DockExperience.game => 'Covers and the one game still on the table.',
-      DockExperience.mission =>
-        'Projects in motion. Nothing here is a real job.',
+      DockExperience.media => switch (destination) {
+        'library' => 'Recordings saved on this device.',
+        'radio' => 'Fictional stations. Nothing is broadcasting.',
+        'search' => 'Filter the fictional catalog.',
+        _ => 'A quiet shelf of fictional sessions.',
+      },
+      DockExperience.game => switch (destination) {
+        'table' => 'The session on the table and the ones just finished.',
+        'friends' => 'People who might sit down. None of them are real.',
+        'search' => 'Filter the fictional shelf.',
+        _ => 'Covers and the one game still on the table.',
+      },
+      DockExperience.mission => switch (destination) {
+        'projects' => 'Work still open.',
+        'archive' => 'Missions marked finished.',
+        'search' => 'Filter the fictional desk.',
+        _ => 'Projects in motion. Nothing here is a real job.',
+      },
       DockExperience.lab => '',
     };
   }
@@ -155,17 +220,60 @@ class ExperiencePage extends StatelessWidget {
   }
 
   List<Widget> _media(bool Function(_Entry) matches) {
-    final tracks = _tracks.where(matches).toList();
+    final tracks = switch (destination) {
+      'library' => _tracks.where((entry) => savedTitles.contains(entry.title)),
+      'radio' => _stations,
+      _ => _tracks,
+    }.where(matches).toList();
+    if (destination == 'radio') {
+      return [
+        const _SectionLabel('Stations'),
+        for (final entry in tracks) _MediaRow(entry: entry),
+        if (tracks.isEmpty) const _EmptyFilter(label: 'No stations match.'),
+      ];
+    }
+    if (destination == 'library') {
+      return [
+        const _SectionLabel('Saved'),
+        for (final entry in tracks) _MediaRow(entry: entry),
+        if (tracks.isEmpty)
+          const _EmptyFilter(label: 'Nothing saved yet. Add a recording.'),
+      ];
+    }
     return [
       if (tracks.isNotEmpty) _FeaturedAlbum(entry: tracks.first),
       const SizedBox(height: 22),
-      const _SectionLabel('Recently played'),
+      _SectionLabel(destination == 'search' ? 'Catalog' : 'Recently played'),
       for (final entry in tracks) _MediaRow(entry: entry),
       if (tracks.isEmpty) const _EmptyFilter(label: 'No recordings match.'),
     ];
   }
 
   List<Widget> _games(bool Function(_Entry) matches) {
+    if (destination == 'friends') {
+      final people = _friends.where(matches).toList();
+      return [
+        const _SectionLabel('Around the table'),
+        for (final entry in people) _GameCard(entry: entry),
+        if (people.isEmpty) const _EmptyFilter(label: 'No one matches.'),
+      ];
+    }
+    if (destination == 'table') {
+      final sessions = _gameEntries
+          .where((entry) => entry.group == 'table')
+          .where(matches)
+          .toList();
+      return [
+        const _SectionLabel('Active'),
+        for (final entry in sessions.where((entry) => entry.progress > 0))
+          _GameCard(entry: entry, featured: true),
+        const SizedBox(height: 18),
+        const _SectionLabel('Recent'),
+        for (final entry in sessions.where((entry) => entry.progress == 0))
+          _GameCard(entry: entry),
+        if (sessions.isEmpty) const _EmptyFilter(label: 'No sessions match.'),
+      ];
+    }
     final games = _gameEntries.where(matches).toList();
     return [
       const _SectionLabel('On the table'),
@@ -179,19 +287,25 @@ class ExperiencePage extends StatelessWidget {
   }
 
   List<Widget> _missions(bool Function(_Entry) matches) {
-    final tasks = _taskEntries.where(matches).toList();
+    final group = switch (destination) {
+      'projects' => 'wing',
+      'archive' => 'close',
+      'search' => '',
+      _ => 'pier',
+    };
+    final tasks = _taskEntries
+        .where((entry) => group.isEmpty || entry.group == group)
+        .where(matches)
+        .toList();
+    final label = switch (destination) {
+      'projects' => 'West wing',
+      'archive' => 'Finished',
+      'search' => 'All missions',
+      _ => 'North pier',
+    };
     return [
-      const _SectionLabel('North pier'),
-      for (final entry in tasks.where((entry) => entry.group == 'pier'))
-        _TaskRow(entry: entry),
-      const SizedBox(height: 18),
-      const _SectionLabel('West wing'),
-      for (final entry in tasks.where((entry) => entry.group == 'wing'))
-        _TaskRow(entry: entry),
-      const SizedBox(height: 18),
-      const _SectionLabel('Closing the season'),
-      for (final entry in tasks.where((entry) => entry.group == 'close'))
-        _TaskRow(entry: entry),
+      _SectionLabel(label),
+      for (final entry in tasks) _TaskRow(entry: entry),
       if (tasks.isEmpty) const _EmptyFilter(label: 'No missions match.'),
     ];
   }
@@ -271,6 +385,11 @@ class MediaAccessory extends StatelessWidget {
     this.showRewind = false,
     this.tightCorners = false,
     this.largeActions = false,
+    this.saved = false,
+    this.placePrimaryLast = true,
+    this.onAdd,
+    this.onRewind,
+    this.onOpen,
   });
 
   /// Whether the control shows pause.
@@ -300,6 +419,21 @@ class MediaAccessory extends StatelessWidget {
   /// Uses the larger end of the action-size range.
   final bool largeActions;
 
+  /// Whether the current recording is in the saved set.
+  final bool saved;
+
+  /// Puts rewind and add before play.
+  final bool placePrimaryLast;
+
+  /// Toggles the saved mark.
+  final VoidCallback? onAdd;
+
+  /// Moves the simulated position backward.
+  final VoidCallback? onRewind;
+
+  /// Opens the player demonstration.
+  final VoidCallback? onOpen;
+
   @override
   Widget build(BuildContext context) {
     final actionColor = artworkAdaptive
@@ -311,6 +445,8 @@ class MediaAccessory extends StatelessWidget {
       playing: playing,
       onPlayPause: onPlayPause,
       playIconSize: largeActions ? 36 : 34,
+      placePrimaryLast: placePrimaryLast,
+      onPressed: onOpen,
       artwork: CoverArt(seed: track.seed, kind: CoverKind.album),
       artworkStyle: artworkAdaptive ? track.artwork : null,
       style: LiquidAccessoryStyle(
@@ -323,19 +459,19 @@ class MediaAccessory extends StatelessWidget {
         if (showRewind)
           LiquidAccessoryAction(
             icon: Icon(Icons.replay, color: actionColor),
-            label: 'Rewind',
+            label: 'Rewind 30 seconds',
             iconSize: largeActions ? 32 : 28,
             color: actionColor,
-            onPressed: () {},
+            onPressed: onRewind,
           ),
         if (showAdd)
           LiquidAccessoryAction(
-            icon: Icon(Icons.add, color: actionColor),
-            label: 'Add',
+            icon: Icon(saved ? Icons.check : Icons.add, color: actionColor),
+            label: saved ? 'Remove from library' : 'Add to library',
             iconSize: largeActions ? 28 : 26,
             color: actionColor,
             showWhenMinimized: false,
-            onPressed: () {},
+            onPressed: onAdd,
           ),
       ],
     );
@@ -345,10 +481,18 @@ class MediaAccessory extends StatelessWidget {
 /// Active game built with [LiquidAccessoryPill].
 class GameAccessory extends StatelessWidget {
   /// Creates the game demonstration accessory.
-  const GameAccessory({super.key, required this.onResume, required this.ink});
+  const GameAccessory({
+    super.key,
+    required this.onResume,
+    required this.ink,
+    this.onOpen,
+  });
 
   /// Application resume action.
   final VoidCallback onResume;
+
+  /// Opens the scoreboard. Falls back to [onResume].
+  final VoidCallback? onOpen;
 
   /// Foreground color.
   final Color ink;
@@ -358,7 +502,7 @@ class GameAccessory extends StatelessWidget {
     return LiquidAccessoryPill(
       title: 'Harbor Raid',
       subtitle: '4 players · Round 3',
-      onPressed: onResume,
+      onPressed: onOpen ?? onResume,
       semanticLabel: 'Harbor Raid, 4 players, round 3. Resume game.',
       style: LiquidAccessoryStyle(titleColor: ink),
       artwork: const SizedBox(
@@ -448,6 +592,7 @@ class MissionAccessory extends StatelessWidget {
           children: [
             Text(
               'North pier survey',
+              key: const Key('mission-accessory-title'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -885,6 +1030,30 @@ class _Entry {
   final double progress;
 }
 
+const _stations = <_Entry>[
+  _Entry(
+    title: 'Morning harbor',
+    detail: 'Fictional station · quiet talk',
+    seed: 31,
+  ),
+  _Entry(
+    title: 'North band',
+    detail: 'Fictional station · ensembles',
+    seed: 32,
+  ),
+  _Entry(
+    title: 'Lantern FM',
+    detail: 'Fictional station · late sets',
+    seed: 33,
+  ),
+];
+
+const _friends = <_Entry>[
+  _Entry(title: 'Ada North', detail: 'Usually brings the score pad', seed: 41),
+  _Entry(title: 'Jules Ferry', detail: 'Prefers the short games', seed: 42),
+  _Entry(title: 'Mina Calder', detail: 'Keeps the round timer', seed: 43),
+];
+
 const _tracks = <_Entry>[
   _Entry(
     title: 'Evening session',
@@ -943,6 +1112,8 @@ const _gameEntries = <_Entry>[
     title: 'Harbor Raid',
     detail: '4 players · cooperative · round 3 of 6',
     seed: 11,
+    group: 'table',
+    progress: 1,
   ),
   _Entry(
     title: 'Paper Kingdom',
@@ -953,6 +1124,7 @@ const _gameEntries = <_Entry>[
     title: 'Lantern Route',
     detail: 'Solo · route building · half played',
     seed: 13,
+    group: 'table',
   ),
   _Entry(
     title: 'Glass Orchard',
@@ -1038,3 +1210,177 @@ const _taskEntries = <_Entry>[
     progress: 0.1,
   ),
 ];
+
+/// Full-player demonstration. Playback stays in the example.
+class RecordingPlayerPage extends StatelessWidget {
+  /// Creates the player page.
+  const RecordingPlayerPage({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.playing,
+    required this.saved,
+    required this.positionLabel,
+    required this.seed,
+    required this.onPlay,
+    required this.onSave,
+    required this.onRewind,
+    required this.onForward,
+  });
+
+  /// Recording title.
+  final String title;
+
+  /// Recording subtitle.
+  final String subtitle;
+
+  /// Whether the control shows pause.
+  final bool playing;
+
+  /// Whether the recording is saved.
+  final bool saved;
+
+  /// Simulated position, already formatted.
+  final String positionLabel;
+
+  /// Cover seed.
+  final int seed;
+
+  /// Toggles playback.
+  final VoidCallback onPlay;
+
+  /// Toggles the saved mark.
+  final VoidCallback onSave;
+
+  /// Moves backward 30 seconds.
+  final VoidCallback onRewind;
+
+  /// Moves forward 30 seconds.
+  final VoidCallback onForward;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Now playing')),
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          SizedBox(
+            height: 180,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: CoverArt(seed: seed, kind: CoverKind.album),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(subtitle),
+          const SizedBox(height: 16),
+          Text('Position $positionLabel'),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            children: [
+              FilledButton(
+                onPressed: onRewind,
+                child: const Text('Rewind 30 seconds'),
+              ),
+              FilledButton(
+                onPressed: onPlay,
+                child: Text(playing ? 'Pause' : 'Play'),
+              ),
+              FilledButton(
+                onPressed: onForward,
+                child: const Text('Forward 30 seconds'),
+              ),
+              FilledButton(
+                onPressed: onSave,
+                child: Text(saved ? 'Remove from library' : 'Add to library'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Scoreboard for the active fictional game.
+class GameTablePage extends StatelessWidget {
+  /// Creates the game page.
+  const GameTablePage({super.key, required this.resumed});
+
+  /// Whether resume was the control that opened the page.
+  final bool resumed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Harbor Raid')),
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          Text(
+            resumed ? 'Resumed Harbor Raid' : 'Harbor Raid scoreboard',
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          const Text('Round 3 of 6. The scores are fictional.'),
+          const SizedBox(height: 16),
+          const Text('Ada North · 12'),
+          const Text('Jules Ferry · 9'),
+          const Text('Mina Calder · 11'),
+          const Text('You · 8'),
+        ],
+      ),
+    );
+  }
+}
+
+/// Detail page for the active fictional mission.
+class MissionDetailPage extends StatelessWidget {
+  /// Creates the mission page.
+  const MissionDetailPage({
+    super.key,
+    required this.paused,
+    required this.progress,
+    required this.onPause,
+  });
+
+  /// Whether the mission is paused.
+  final bool paused;
+
+  /// 0–1 progress.
+  final double progress;
+
+  /// Toggles pause.
+  final VoidCallback onPause;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (progress * 100).round();
+    return Scaffold(
+      appBar: AppBar(title: const Text('North pier survey')),
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          Text(
+            paused ? 'Paused' : 'In progress',
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Text('$percent percent. The survey is fictional.'),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: onPause,
+            child: Text(paused ? 'Resume mission' : 'Pause mission'),
+          ),
+        ],
+      ),
+    );
+  }
+}

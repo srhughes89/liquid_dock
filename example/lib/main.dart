@@ -44,17 +44,24 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   bool _hideOnKeyboard = true;
   bool _autofocusSearch = true;
   bool _hidePreviousOnKeyboard = true;
-  bool _showIndicator = false;
+  bool _showIndicator = true;
+  bool _liquidSearchTrailing = true;
   DockExperience _experience = DockExperience.media;
   AccessoryKind _accessory = AccessoryKind.media;
   bool _playing = false;
   bool _artworkAdaptive = true;
   bool _addAction = true;
-  bool _rewindAction = false;
+  bool _rewindAction = true;
   bool _tightCorners = false;
   bool _largeActions = false;
   bool _customDismiss = false;
   int _track = 0;
+  int _positionSeconds = 135;
+  final Set<String> _saved = <String>{};
+  final ValueNotifier<int> _demoRevision = ValueNotifier<int>(0);
+  String _pageId = 'home';
+  String _returnId = 'home';
+  final Map<String, double> _scrollOffsets = {};
   bool _missionPaused = false;
   double _missionProgress = 0.62;
   String? _notice;
@@ -62,6 +69,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   double _opacity = 0;
   final TextEditingController _searchText = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
+  final FocusNode _pageSearchFocus = FocusNode();
   bool _showControls = true;
   bool _settingsOpen = false;
   bool _reference = false;
@@ -111,6 +119,8 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     _scroll.dispose();
     _searchText.dispose();
     _searchFocus.dispose();
+    _pageSearchFocus.dispose();
+    _demoRevision.dispose();
     super.dispose();
   }
 
@@ -147,6 +157,176 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     );
   }
 
+  bool get _searchInRow {
+    if (_experience == DockExperience.lab) {
+      return false;
+    }
+    if (_style == LiquidDockStyle.plain) {
+      return _search;
+    }
+    return _search && !_liquidSearchTrailing;
+  }
+
+  bool get _usesTrailingSearch {
+    if (_customTrailing) {
+      return false;
+    }
+    if (_experience == DockExperience.lab) {
+      return _trailing && _search;
+    }
+    return _trailing &&
+        _search &&
+        _style != LiquidDockStyle.plain &&
+        _liquidSearchTrailing;
+  }
+
+  String? _logicalId() {
+    if (_experience == DockExperience.lab) {
+      return null;
+    }
+    if (_usesTrailingSearch && _controller.trailingSelected) {
+      return 'search';
+    }
+    final items = _items;
+    if (items.isEmpty) {
+      return null;
+    }
+    final index = _controller.selectedIndex.clamp(0, items.length - 1);
+    return items[index].id as String?;
+  }
+
+  void _activate(String id) {
+    if (_experience == DockExperience.lab) {
+      return;
+    }
+    final items = _items;
+    final index = items.indexWhere((item) => item.id == id);
+    if (index >= 0) {
+      _controller.bindItemCount(items.length);
+      _controller.selectItem(index);
+      return;
+    }
+    if (id == 'search' && _usesTrailingSearch) {
+      final fallback = items.indexWhere((item) => item.id == _returnId);
+      _controller.retainIndex(
+        fallback >= 0 ? fallback : 0,
+        itemCount: items.length,
+      );
+      _controller.selectTrailing(expanded: true);
+    }
+  }
+
+  void _syncPage() {
+    if (_experience == DockExperience.lab) {
+      return;
+    }
+    final id = _logicalId();
+    if (id == null || id == _pageId) {
+      return;
+    }
+    if (_scroll.hasClients) {
+      _scrollOffsets[_pageId] = _scroll.offset;
+    }
+    if (id == 'search' && _pageId != 'search') {
+      _returnId = _pageId;
+    }
+    _pageId = id;
+    if (id == 'search' && _searchInRow && _autofocusSearch) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _pageSearchFocus.requestFocus();
+        }
+      });
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) {
+        return;
+      }
+      final max = _scroll.position.maxScrollExtent;
+      final target = (_scrollOffsets[id] ?? 0).clamp(0, max).toDouble();
+      _scroll.jumpTo(target);
+    });
+  }
+
+  void _leaveSearch() {
+    _searchText.clear();
+    _searchFocus.unfocus();
+    _pageSearchFocus.unfocus();
+    final target = _returnId == 'search' ? 'home' : _returnId;
+    _activate(target);
+    setState(_syncPage);
+  }
+
+  List<_Destination> get _destinations {
+    _Destination item(
+      String id,
+      String label,
+      IconData icon,
+      IconData selected,
+    ) {
+      return _Destination(id, label, icon, selected);
+    }
+
+    final search = item('search', 'Search', Icons.search, Icons.search);
+    final includeSearch = _search;
+    return switch (_experience) {
+      DockExperience.media => _ordered(
+        home: item('home', 'Home', Icons.home_outlined, Icons.home),
+        second: item(
+          'library',
+          'Library',
+          Icons.library_music_outlined,
+          Icons.library_music,
+        ),
+        third: item('radio', 'Radio', Icons.radio_outlined, Icons.radio),
+        search: includeSearch ? search : null,
+      ),
+      DockExperience.game => _ordered(
+        home: item('home', 'Shelf', Icons.grid_view_outlined, Icons.grid_view),
+        second: item(
+          'table',
+          'Table',
+          Icons.table_restaurant_outlined,
+          Icons.table_restaurant,
+        ),
+        third: item('friends', 'Friends', Icons.group_outlined, Icons.group),
+        search: includeSearch ? search : null,
+      ),
+      DockExperience.mission => _ordered(
+        home: item('home', 'Inbox', Icons.inbox_outlined, Icons.inbox),
+        second: item(
+          'projects',
+          'Projects',
+          Icons.folder_outlined,
+          Icons.folder,
+        ),
+        third: item(
+          'archive',
+          'Archive',
+          Icons.inventory_2_outlined,
+          Icons.inventory_2,
+        ),
+        search: includeSearch ? search : null,
+      ),
+      DockExperience.lab => const <_Destination>[],
+    };
+  }
+
+  List<_Destination> _ordered({
+    required _Destination home,
+    required _Destination second,
+    required _Destination third,
+    required _Destination? search,
+  }) {
+    if (_style == LiquidDockStyle.plain) {
+      return [home, ?search, second, third];
+    }
+    if (_liquidSearchTrailing || search == null) {
+      return [home, second, third];
+    }
+    return [home, second, search, third];
+  }
+
   List<String> get _experienceLabels {
     return switch (_experience) {
       DockExperience.media => const [
@@ -175,6 +355,17 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   }
 
   List<LiquidDockItem> get _items {
+    if (_experience != DockExperience.lab) {
+      return [
+        for (final destination in _destinations)
+          LiquidDockItem(
+            id: destination.id,
+            label: destination.label,
+            icon: Icon(destination.icon),
+            selectedIcon: Icon(destination.selectedIcon),
+          ),
+      ];
+    }
     final labels = _experienceLabels;
     return [
       for (var index = 0; index < _count; index++)
@@ -221,37 +412,45 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFF121418),
       ),
-      home: Scaffold(
-        resizeToAvoidBottomInset: false,
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= 840;
-            final stage = _stage(context);
-            return SafeArea(
-              bottom: false,
-              child: Stack(
-                children: [
-                  Column(
-                    children: [
-                      if (_showControls) _header(context),
-                      Expanded(child: stage),
-                    ],
-                  ),
-                  if (_settingsOpen)
-                    Positioned(
-                      top: 0,
-                      bottom: 0,
-                      right: 0,
-                      width: wide ? 420 : constraints.maxWidth,
-                      child: ColoredBox(
-                        color: Theme.of(context).colorScheme.surface,
-                        child: _controls(context),
-                      ),
+      home: PopScope(
+        canPop: _experience == DockExperience.lab || _logicalId() != 'search',
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) {
+            _leaveSearch();
+          }
+        },
+        child: Scaffold(
+          resizeToAvoidBottomInset: false,
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 840;
+              final stage = _stage(context);
+              return SafeArea(
+                bottom: false,
+                child: Stack(
+                  children: [
+                    Column(
+                      children: [
+                        if (_showControls) _header(context),
+                        Expanded(child: stage),
+                      ],
                     ),
-                ],
-              ),
-            );
-          },
+                    if (_settingsOpen)
+                      Positioned(
+                        top: 0,
+                        bottom: 0,
+                        right: 0,
+                        width: wide ? 420 : constraints.maxWidth,
+                        child: ColoredBox(
+                          color: Theme.of(context).colorScheme.surface,
+                          child: _controls(context),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -277,7 +476,12 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         else
           ExperiencePage(
             experience: _experience,
+            destination: _pageId,
+            savedTitles: _saved,
             query: _searchText.text,
+            showQueryField: _pageId == 'search' && _searchInRow,
+            queryController: _searchText,
+            queryFocus: _pageSearchFocus,
             scroll: _scroll,
             clearance: _clearance,
             ink: _ink,
@@ -314,8 +518,9 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
                 ? Icon(Icons.keyboard_hide, color: _ink, size: 24)
                 : null,
             items: _items,
+            onChanged: (_) => setState(_syncPage),
             topAccessory: _topAccessory(context),
-            trailing: _trailing ? _trailingChild() : null,
+            trailing: _dockTrailing(),
             onMetrics: (metrics) {
               if (metrics.contentClearance != _clearance) {
                 setState(() => _clearance = metrics.contentClearance);
@@ -536,7 +741,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       DockExperience.media => [
         ActionChip(
           label: Text(_playing ? 'Pause playback' : 'Play'),
-          onPressed: () => setState(() => _playing = !_playing),
+          onPressed: _togglePlay,
         ),
         ActionChip(
           label: const Text('Next recording'),
@@ -626,12 +831,24 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
             ChoiceChip(
               label: const Text('Liquid'),
               selected: _style == LiquidDockStyle.glass,
-              onSelected: (_) => setState(() => _style = LiquidDockStyle.glass),
+              onSelected: (_) {
+                final logical = _logicalId();
+                setState(() => _style = LiquidDockStyle.glass);
+                if (logical != null) {
+                  _activate(logical);
+                }
+              },
             ),
             ChoiceChip(
               label: const Text('Plain'),
               selected: _style == LiquidDockStyle.plain,
-              onSelected: (_) => setState(() => _style = LiquidDockStyle.plain),
+              onSelected: (_) {
+                final logical = _logicalId();
+                setState(() => _style = LiquidDockStyle.plain);
+                if (logical != null) {
+                  _activate(logical);
+                }
+              },
             ),
             ChoiceChip(
               label: const Text('Dark'),
@@ -696,7 +913,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         ),
         const _Section('Accessories'),
         const Text(
-          'Search can focus as soon as it is selected, or wait for a second tap. The keyboard can hide the previous destination and the accessory without clearing the query.',
+          'Plain keeps Search after Home. Liquid can leave Search as a trailing control or place it in the row. Search can focus as soon as it is selected, or wait for a second tap. The keyboard can hide the previous destination and the accessory without clearing the query. Android Back leaves Search and keeps the previous destination.',
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -716,7 +933,39 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
             ChoiceChip(
               label: const Text('Search'),
               selected: _search,
-              onSelected: (_) => setState(() => _search = !_search),
+              onSelected: (_) {
+                final logical = _logicalId();
+                setState(() => _search = !_search);
+                if (logical != null) {
+                  _activate(logical == 'search' && !_search ? 'home' : logical);
+                }
+              },
+            ),
+            ChoiceChip(
+              label: const Text('Search trails'),
+              selected: _liquidSearchTrailing,
+              onSelected: plain
+                  ? null
+                  : (_) {
+                      final logical = _logicalId();
+                      setState(() => _liquidSearchTrailing = true);
+                      if (logical != null) {
+                        _activate(logical);
+                      }
+                    },
+            ),
+            ChoiceChip(
+              label: const Text('Search in the row'),
+              selected: !_liquidSearchTrailing,
+              onSelected: plain
+                  ? null
+                  : (_) {
+                      final logical = _logicalId();
+                      setState(() => _liquidSearchTrailing = false);
+                      if (logical != null) {
+                        _activate(logical);
+                      }
+                    },
             ),
             ChoiceChip(
               label: const Text('Autofocus search'),
@@ -903,12 +1152,13 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _hidePreviousOnKeyboard = true;
       _artworkAdaptive = true;
       _addAction = true;
-      _rewindAction = false;
+      _rewindAction = true;
       _tightCorners = false;
       _largeActions = false;
       _customDismiss = false;
       _track = 0;
-      _showIndicator = false;
+      _showIndicator = true;
+      _liquidSearchTrailing = true;
       _reference = false;
       _align = 1;
       _count = 3;
@@ -926,6 +1176,8 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     setState(() {
       _experience = experience;
       _notice = null;
+      _pageId = 'home';
+      _returnId = 'home';
       _searchText.clear();
       _accessory = switch (experience) {
         DockExperience.media => AccessoryKind.media,
@@ -934,6 +1186,9 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         DockExperience.lab => _accessory,
       };
     });
+    _controller.bindItemCount(_items.length);
+    _controller.selectItem(0);
+    _controller.clearTrailing();
     _lastOffset = 0;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
@@ -950,6 +1205,135 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       AccessoryKind.custom => 'Custom pill',
       AccessoryKind.bare => 'Bare widget',
     };
+  }
+
+  Widget? _dockTrailing() {
+    if (_experience == DockExperience.lab) {
+      return _trailing ? _trailingChild() : null;
+    }
+    if (!_usesTrailingSearch) {
+      return null;
+    }
+    return _trailingChild();
+  }
+
+  void _bumpDemo() {
+    _demoRevision.value++;
+  }
+
+  String get _positionLabel {
+    final minutes = _positionSeconds ~/ 60;
+    final seconds = (_positionSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  void _togglePlay() {
+    setState(() {
+      _playing = !_playing;
+      _notice = _playing ? 'Playing' : 'Paused';
+    });
+    _bumpDemo();
+  }
+
+  void _toggleSaved() {
+    final title = demoTracks[_track].title;
+    setState(() {
+      if (_saved.contains(title)) {
+        _saved.remove(title);
+        _notice = 'Removed $title';
+      } else {
+        _saved.add(title);
+        _notice = 'Saved $title';
+      }
+    });
+    _bumpDemo();
+  }
+
+  void _rewind() {
+    setState(() {
+      _positionSeconds = (_positionSeconds - 30).clamp(0, 3600);
+      _notice = 'Position $_positionLabel';
+    });
+    _bumpDemo();
+  }
+
+  void _forward() {
+    setState(() {
+      _positionSeconds = (_positionSeconds + 30).clamp(0, 3600);
+      _notice = 'Position $_positionLabel';
+    });
+    _bumpDemo();
+  }
+
+  void _toggleMission() {
+    setState(() {
+      _missionPaused = !_missionPaused;
+      if (!_missionPaused) {
+        _missionProgress = (_missionProgress + 0.1).clamp(0, 1);
+      }
+      _notice = _missionPaused ? 'Mission paused' : 'Mission resumed';
+    });
+    _bumpDemo();
+  }
+
+  void _openPlayer(BuildContext context) {
+    final track = demoTracks[_track];
+    setState(() => _notice = 'Opened ${track.title}');
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) {
+          return ValueListenableBuilder<int>(
+            valueListenable: _demoRevision,
+            builder: (context, _, _) {
+              final current = demoTracks[_track];
+              return RecordingPlayerPage(
+                title: current.title,
+                subtitle: current.subtitle,
+                playing: _playing,
+                saved: _saved.contains(current.title),
+                positionLabel: _positionLabel,
+                seed: current.seed,
+                onPlay: _togglePlay,
+                onSave: _toggleSaved,
+                onRewind: _rewind,
+                onForward: _forward,
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  void _openGame(BuildContext context, {required bool resumed}) {
+    setState(
+      () => _notice = resumed ? 'Resumed Harbor Raid' : 'Opened Harbor Raid',
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => GameTablePage(resumed: resumed),
+      ),
+    );
+  }
+
+  void _openMission(BuildContext context) {
+    setState(() => _notice = 'Opened North pier survey');
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) {
+          return ValueListenableBuilder<int>(
+            valueListenable: _demoRevision,
+            builder: (context, _, _) {
+              return MissionDetailPage(
+                paused: _missionPaused,
+                progress: _missionProgress,
+                onPause: _toggleMission,
+              );
+            },
+          );
+        },
+      ),
+    );
   }
 
   Widget? _topAccessory(BuildContext context) {
@@ -969,21 +1353,24 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         showRewind: _rewindAction,
         tightCorners: _tightCorners,
         largeActions: _largeActions,
+        saved: _saved.contains(demoTracks[_track].title),
         ink: _ink,
-        onPlayPause: () => setState(() => _playing = !_playing),
+        onPlayPause: _togglePlay,
+        onAdd: _toggleSaved,
+        onRewind: _rewind,
+        onOpen: () => _openPlayer(context),
       ),
-      AccessoryKind.game => GameAccessory(ink: _ink, onResume: () {}),
+      AccessoryKind.game => GameAccessory(
+        ink: _ink,
+        onResume: () => _openGame(context, resumed: true),
+        onOpen: () => _openGame(context, resumed: false),
+      ),
       AccessoryKind.mission => MissionAccessory(
         progress: _missionProgress,
         paused: _missionPaused,
         ink: _ink,
-        onOpen: () => setState(() => _notice = 'Opened North pier survey'),
-        onPause: () => setState(() {
-          _missionPaused = !_missionPaused;
-          if (!_missionPaused) {
-            _missionProgress = (_missionProgress + 0.1).clamp(0, 1);
-          }
-        }),
+        onOpen: () => _openMission(context),
+        onPause: _toggleMission,
       ),
       AccessoryKind.custom => CustomPillAccessory(ink: _ink),
       AccessoryKind.bare => _CustomAccessory(color: _ink),
@@ -1419,6 +1806,15 @@ class _CustomAccessory extends StatelessWidget {
       child: Text('Custom', style: TextStyle(color: color)),
     );
   }
+}
+
+class _Destination {
+  const _Destination(this.id, this.label, this.icon, this.selectedIcon);
+
+  final String id;
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
 }
 
 class _TrailingAccessory extends StatelessWidget {

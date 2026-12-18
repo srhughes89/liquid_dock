@@ -18,7 +18,7 @@ There are no game, mission, cart, or download types in the package. The example 
 | No trailing widget | The top accessory still spans the dock when expanded. When minimized, it uses the space that remains beside the destination circle | — |
 | No top widget | The row is only destinations and the trailing slot | Unchanged |
 
-`LiquidDockTheme.compactGap` insets the minimized middle accessory from the circles on either side. The default is 8. `LiquidDockTheme.compactIndicator` is `hidden` by default, so a minimized destination is one circle. Set it to `visible` to draw the expanded indicator inside that circle. The expanded indicator geometry does not change.
+`LiquidDockTheme.compactGap` insets the minimized middle accessory from the circles on either side. The default is 8. `LiquidDockTheme.compactIndicator` is `visible` by default, so a minimized destination draws the expanded indicator inside its circle. Set it to `hidden` for a uniform circle. The expanded indicator geometry does not change.
 
 Positioning does not read playback, search text, or any other application state. Hiding an accessory is done by passing null.
 

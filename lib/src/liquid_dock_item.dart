@@ -13,7 +13,15 @@ class LiquidDockItem {
     required this.icon,
     this.selectedIcon,
     this.semanticLabel,
+    this.id,
   });
+
+  /// Stable identity across differently ordered lists.
+  ///
+  /// When a dock rebuilds with a new list, a selected item that has an [id]
+  /// stays selected by that value instead of by its old index. Null keeps the
+  /// existing index behavior. The dock does not treat any id as search.
+  final Object? id;
 
   /// Visible label. Also used for semantics when [semanticLabel] is null.
   final String label;

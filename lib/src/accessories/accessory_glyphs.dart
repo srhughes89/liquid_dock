@@ -112,28 +112,60 @@ class _GlyphPainter extends CustomPainter {
           fill,
         );
       case _GlyphKind.keyboard:
+        final body = RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            size.width * 0.06,
+            size.height * 0.08,
+            size.width * 0.88,
+            size.height * 0.5,
+          ),
+          Radius.circular(size.shortestSide * 0.08),
+        );
+        canvas.drawRRect(body, paint);
+        final key = Paint()
+          ..color = color
+          ..style = PaintingStyle.fill;
+        final keyH = size.height * 0.07;
+        final keyR = Radius.circular(keyH / 2);
+        for (var row = 0; row < 2; row++) {
+          final count = row == 0 ? 4 : 3;
+          final span = size.width * 0.68;
+          final keyW = span / (count * 1.6);
+          final gap = (span - keyW * count) / (count - 1);
+          final left = (size.width - span) / 2;
+          final top = size.height * (row == 0 ? 0.18 : 0.32);
+          for (var index = 0; index < count; index++) {
+            canvas.drawRRect(
+              RRect.fromRectAndRadius(
+                Rect.fromLTWH(left + index * (keyW + gap), top, keyW, keyH),
+                keyR,
+              ),
+              key,
+            );
+          }
+        }
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromLTWH(
-              size.width * 0.08,
-              size.height * 0.1,
-              size.width * 0.84,
-              size.height * 0.48,
+              size.width * 0.28,
+              size.height * 0.44,
+              size.width * 0.44,
+              keyH,
             ),
-            Radius.circular(size.shortestSide * 0.08),
+            keyR,
           ),
-          paint,
+          key,
         );
         final mid = size.width * 0.5;
-        final tip = Offset(mid, size.height * 0.9);
+        final tip = Offset(mid, size.height * 0.92);
         canvas.drawLine(
-          Offset(size.width * 0.28, size.height * 0.72),
+          Offset(size.width * 0.3, size.height * 0.72),
           tip,
           paint,
         );
         canvas.drawLine(
           tip,
-          Offset(size.width * 0.72, size.height * 0.72),
+          Offset(size.width * 0.7, size.height * 0.72),
           paint,
         );
     }

@@ -268,13 +268,7 @@ class LiquidAccessoryPill extends StatelessWidget {
           button: onPressed != null,
           label: semanticLabel ?? title,
           onTap: onPressed,
-          child: onPressed == null
-              ? content
-              : GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onPressed,
-                  child: content,
-                ),
+          child: content,
         );
         final painted = _surface(context, resolved, labeled);
         final plain =
@@ -441,13 +435,26 @@ class LiquidAccessoryPill extends StatelessWidget {
       );
     }
 
+    final bodyChildren = <Widget>[
+      if (lead != null) ...[side(lead), SizedBox(width: gap)],
+      Expanded(child: text),
+    ];
+    final pressed = onPressed;
+    final bodyTap = pressed == null
+        ? Row(children: bodyChildren)
+        : GestureDetector(
+            key: const Key('liquid-dock-accessory-body'),
+            behavior: HitTestBehavior.opaque,
+            onTap: pressed,
+            child: Row(children: bodyChildren),
+          );
+
     return Stack(
       alignment: Alignment.bottomCenter,
       children: [
         Row(
           children: [
-            if (lead != null) ...[side(lead), SizedBox(width: gap)],
-            Expanded(child: text),
+            Expanded(child: bodyTap),
             for (final action in trailingActions) ...[
               SizedBox(width: gap),
               side(action),

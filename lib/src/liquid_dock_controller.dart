@@ -252,6 +252,32 @@ class LiquidDockController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Moves the retained destination without clearing a trailing selection.
+  ///
+  /// Use this when the same destination changes index. [itemCount] updates the
+  /// destination count in the same step, so a longer list is not clamped
+  /// before the new index is applied.
+  void retainIndex(int index, {int? itemCount}) {
+    _ensureActive();
+    final count = itemCount ?? this.itemCount;
+    if (count < 2 || count > 5) {
+      throw ArgumentError.value(
+        count,
+        'itemCount',
+        'Liquid Dock supports 2 to 5 destinations',
+      );
+    }
+    if (index < 0 || index >= count) {
+      throw RangeError.index(index, [], 'index');
+    }
+    final changed = this.itemCount != count || _selectedIndex != index;
+    this.itemCount = count;
+    _selectedIndex = index;
+    if (changed) {
+      notifyListeners();
+    }
+  }
+
   /// Selects a destination and clears the trailing accessory.
   void selectItem(int index) {
     _ensureActive();

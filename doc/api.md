@@ -100,7 +100,9 @@ Changing `style` does not reset `selectedIndex` or `scrollCollapsed`. Collapse, 
 
 Pass `selectedColor` to match a product palette. The indicator color stays independent of that foreground. Slot widths animate in pixels and each frame is scaled into the current row, so a parent resize or a slot appearing mid-transition cannot leave a child wider than the row.
 
-`compactIndicator` defaults to `hidden`, so a minimized destination is a single circle. `visible` draws the same indicator inside that circle. The expanded indicator is unchanged. `compactGap` insets the minimized middle accessory from the neighboring circles. The default is 8.
+`compactIndicator` defaults to `visible`, so a minimized destination draws the same indicator used while expanded. `hidden` leaves that circle uniform. The expanded indicator is unchanged. `compactGap` insets the minimized middle accessory from the neighboring circles. The default is 8.
+
+`LiquidDockItem.id` is optional. When it is set, replacing the destination list keeps the selected item by that value instead of by index. Items without an id keep the previous index behavior. The dock does not assign a meaning to any id.
 
 `referenceDark()` stays public. It is an optional saturated-blue preset (`selectedColor` `0xFF187DBF`, fill opacity 0.58). It is not a brand default and not required. `dark()` and `light()` remain the general-purpose presets.
 

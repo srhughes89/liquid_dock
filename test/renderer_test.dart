@@ -96,13 +96,28 @@ void main() {
         LiquidDock(
           items: items,
           controller: controller,
-          theme: const LiquidDockTheme.dark(),
+          theme: const LiquidDockTheme.dark().copyWith(
+            compactIndicator: LiquidDockCompactIndicator.hidden,
+          ),
         ),
       ),
     );
     expect(
       find.byKey(const Key('liquid-dock-selection-indicator')),
       findsNothing,
+    );
+    await tester.pumpWidget(
+      frame(
+        LiquidDock(
+          items: items,
+          controller: controller,
+          theme: const LiquidDockTheme.dark(),
+        ),
+      ),
+    );
+    expect(
+      find.byKey(const Key('liquid-dock-selection-indicator')),
+      findsOneWidget,
     );
     await tester.pumpWidget(
       frame(

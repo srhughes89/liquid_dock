@@ -15,7 +15,7 @@ Unpublished.
 - Foundation `LiquidDock` surface, semantics, keyboard activation, and an example shell.
 - The example insets readable content with `onMetrics` and still lets color scroll under the glass.
 - `LiquidAccessoryPill`, `LiquidMediaPill`, and `LiquidSearchPill` are optional. Any widget can still occupy a slot.
-- A minimized destination hides its inner indicator unless `compactIndicator` is `visible`. `compactGap` separates that circle from the middle accessory.
+- A minimized destination can hide its inner indicator with `compactIndicator: hidden`. `compactGap` separates that circle from the middle accessory.
 - `referenceDark()` remains a public optional preset. It is not the default.
 - The selection indicator is a neutral near-full-height pill. Selected color is separate and is not a product blue in the public defaults. `LiquidDockTheme.referenceDark` carries that blue for apps that want it.
 - `compactWhenSelected` keeps a compact destination beside expanded trailing content. `unchanged` still hides the cluster.
@@ -33,3 +33,5 @@ Unpublished.
 - A Plain accessory uses an opaque top-rounded surface. `LiquidArtworkStyle` can replace that surface. Liquid mode ignores it.
 - `LiquidAccessoryAction` carries an icon, callback, size, and separate visibility for Plain, expanded Liquid, and minimized Liquid.
 - An expanded search field keeps the same outer bounds when text or the clear button appears. The keyboard dismiss control draws a keyboard glyph.
+- `LiquidDockItem.id` keeps the selected destination when a new list reorders it. The minimized selection indicator is visible unless `compactIndicator` is `hidden`.
+- `LiquidMediaPill.placePrimaryLast` puts caller actions before play and pause. The keyboard dismiss glyph draws key marks and a downward chevron.

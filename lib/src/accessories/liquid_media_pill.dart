@@ -29,6 +29,7 @@ class LiquidMediaPill extends StatelessWidget {
     this.controls,
     this.accessoryActions = const <LiquidAccessoryAction>[],
     this.playIconSize = 34,
+    this.placePrimaryLast = false,
     this.artworkStyle,
     this.artworkExtent = 36,
     this.artworkRadius = 8,
@@ -63,6 +64,12 @@ class LiquidMediaPill extends StatelessWidget {
 
   /// Painted size of the play and pause glyph.
   final double playIconSize;
+
+  /// Places play and pause after [accessoryActions].
+  ///
+  /// False keeps play first, which is the historical order. True lets the
+  /// caller put rewind or add on the leading side of the primary control.
+  final bool placePrimaryLast;
 
   /// Artwork colors. Plain mode uses them. Liquid mode ignores them.
   final LiquidArtworkStyle? artworkStyle;
@@ -117,7 +124,9 @@ class LiquidMediaPill extends StatelessWidget {
       artworkStyle: artworkStyle,
       semanticLabel: subtitle == null ? title : '$title, $subtitle',
       accessoryActions: controls == null
-          ? <LiquidAccessoryAction>[play, ...accessoryActions]
+          ? (placePrimaryLast
+                ? <LiquidAccessoryAction>[...accessoryActions, play]
+                : <LiquidAccessoryAction>[play, ...accessoryActions])
           : const <LiquidAccessoryAction>[],
       actions: controls ?? const <Widget>[],
     );

@@ -64,7 +64,7 @@ void main() {
     );
     expect(slot.width, greaterThan(120), reason: 'trailing slot $slot');
 
-    await tester.tap(find.byIcon(Icons.home_outlined));
+    await tester.tap(find.bySemanticsLabel('Home').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Games'));
     await tester.pumpAndSettle();
@@ -80,11 +80,11 @@ void main() {
       find.bySemanticsLabel(RegExp('North pier survey. In progress')),
       findsOneWidget,
     );
-    await tester.tap(
-      find.bySemanticsLabel(RegExp('North pier survey. In progress')),
-    );
-    await tester.pump();
-    expect(find.text('Opened North pier survey'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('mission-accessory-title')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('The survey is fictional.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Lab'));

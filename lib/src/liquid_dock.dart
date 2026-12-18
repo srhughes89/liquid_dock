@@ -147,6 +147,11 @@ class _LiquidDockScope extends InheritedWidget {
 class _LiquidDockState extends State<LiquidDock> {
   LiquidDockController? _owned;
   LiquidDockMetrics? _lastMetrics;
+  int? _indexAtBuild;
+  Object? _idAtBuild;
+  bool _applyingIdentity = false;
+  bool _deferNotification = false;
+  bool _deferredNotification = false;
 
   LiquidDockController get _controller => widget.controller ?? _owned!;
 
@@ -173,6 +178,7 @@ class _LiquidDockState extends State<LiquidDock> {
   @override
   void didUpdateWidget(LiquidDock oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _deferNotification = true;
     if (oldWidget.controller != widget.controller) {
       final previousIndex = _controller.selectedIndex;
       final previousCollapsed = _controller.scrollCollapsed;
@@ -211,6 +217,42 @@ class _LiquidDockState extends State<LiquidDock> {
         widget.style == LiquidDockStyle.plain,
       );
     }
+    _realignIdentity();
+    _deferNotification = false;
+    if (_deferredNotification) {
+      _deferredNotification = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        setState(() {});
+        widget.onChanged?.call(_controller.selection);
+      });
+    }
+  }
+
+  /// Keeps the selected destination when a new list reorders items that have
+  /// ids. An index change made by the application since the last build wins.
+  void _realignIdentity() {
+    final previousIndex = _indexAtBuild;
+    final id = _idAtBuild;
+    if (previousIndex == null || id == null) {
+      return;
+    }
+    if (_controller.selectedIndex != previousIndex) {
+      return;
+    }
+    final next = widget.items.indexWhere((item) => item.id == id);
+    if (next < 0) {
+      return;
+    }
+    if (next == _controller.selectedIndex &&
+        widget.items.length == _controller.itemCount) {
+      return;
+    }
+    _applyingIdentity = true;
+    _controller.retainIndex(next, itemCount: widget.items.length);
+    _applyingIdentity = false;
   }
 
   @override
@@ -244,7 +286,11 @@ class _LiquidDockState extends State<LiquidDock> {
   }
 
   void _handleController() {
-    if (!mounted) {
+    if (!mounted || _applyingIdentity) {
+      return;
+    }
+    if (_deferNotification) {
+      _deferredNotification = true;
       return;
     }
     setState(() {});
@@ -253,6 +299,10 @@ class _LiquidDockState extends State<LiquidDock> {
 
   @override
   Widget build(BuildContext context) {
+    _indexAtBuild = _controller.selectedIndex;
+    _idAtBuild = _controller.selectedIndex < widget.items.length
+        ? widget.items[_controller.selectedIndex].id
+        : null;
     final brightness =
         MediaQuery.maybePlatformBrightnessOf(context) ?? Brightness.light;
     final theme = widget.theme ?? LiquidDockTheme.forBrightness(brightness);

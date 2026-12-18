@@ -75,7 +75,7 @@ class LiquidDockTheme {
     this.indicatorHeight = 80,
     this.indicatorRadius = 28,
     this.indicatorInset = 4,
-    this.compactIndicator = LiquidDockCompactIndicator.hidden,
+    this.compactIndicator = LiquidDockCompactIndicator.visible,
     this.compactGap = 8,
     this.minimizeCurve = Curves.easeOutCubic,
     this.indicatorCurve = Curves.easeOutCubic,
@@ -226,7 +226,9 @@ class LiquidDockTheme {
 
   /// Indicator treatment for a minimized destination circle.
   ///
-  /// [LiquidDockCompactIndicator.hidden] is a uniform circle. The expanded
+  /// [LiquidDockCompactIndicator.visible] draws the expanded indicator inside
+  /// the minimized circle. [LiquidDockCompactIndicator.hidden] leaves that
+  /// circle uniform. The expanded
   /// indicator is unchanged.
   final LiquidDockCompactIndicator compactIndicator;
 
