@@ -59,7 +59,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   bool _settingsOpen = false;
   bool _reference = false;
   bool _libraryContent = false;
-  bool _centerDock = true;
+  int _align = 1;
   int _count = 3;
   double _maxWidth = 0;
   double _blur = 28;
@@ -130,9 +130,11 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       horizontalMargin: plain ? 0 : base.horizontalMargin,
       bottomGap: plain ? 0 : base.bottomGap,
       maxWidth: _maxWidth <= 0 ? null : _maxWidth,
-      dockAlignment: _centerDock
-          ? Alignment.bottomCenter
-          : Alignment.bottomLeft,
+      dockAlignment: switch (_align) {
+        0 => Alignment.bottomLeft,
+        2 => Alignment.bottomRight,
+        _ => Alignment.bottomCenter,
+      },
       indicatorDuration: Duration(milliseconds: _indicatorMs.round()),
       minimizeDuration: Duration(milliseconds: _minimizeMs.round()),
     );
@@ -597,33 +599,13 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         ),
         const _Section('Appearance'),
         const Text(
-          'Liquid is the floating dock. Plain is a full-width traditional bar and does not minimize.',
+          'Liquid is the floating dock. Plain is a full-width traditional bar and does not minimize. Dark and Opaque change the surface. Reference uses the saturated preset.',
         ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            ChoiceChip(
-              label: const Text('Lab'),
-              selected: _experience == DockExperience.lab,
-              onSelected: (_) => _selectExperience(DockExperience.lab),
-            ),
-            ChoiceChip(
-              label: const Text('Media'),
-              selected: _experience == DockExperience.media,
-              onSelected: (_) => _selectExperience(DockExperience.media),
-            ),
-            ChoiceChip(
-              label: const Text('Game'),
-              selected: _experience == DockExperience.game,
-              onSelected: (_) => _selectExperience(DockExperience.game),
-            ),
-            ChoiceChip(
-              label: const Text('Mission'),
-              selected: _experience == DockExperience.mission,
-              onSelected: (_) => _selectExperience(DockExperience.mission),
-            ),
             ChoiceChip(
               label: const Text('Liquid'),
               selected: _style == LiquidDockStyle.glass,
@@ -633,17 +615,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
               label: const Text('Plain'),
               selected: _style == LiquidDockStyle.plain,
               onSelected: (_) => setState(() => _style = LiquidDockStyle.plain),
-            ),
-            ChoiceChip(
-              label: const Text('Minimize'),
-              selected: _minimize == LiquidDockMinimize.onScrollDown,
-              onSelected: plain
-                  ? null
-                  : (_) => setState(() {
-                      _minimize = _minimize == LiquidDockMinimize.onScrollDown
-                          ? LiquidDockMinimize.disabled
-                          : LiquidDockMinimize.onScrollDown;
-                    }),
             ),
             ChoiceChip(
               label: const Text('Dark'),
@@ -660,19 +631,61 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
               selected: _reference,
               onSelected: (_) => setState(() => _reference = !_reference),
             ),
+          ],
+        ),
+        const _Section('Navigation'),
+        const Text(
+          'Automatic minimization, alignment, and maximum width apply to Liquid. Plain ignores them and keeps the preference for when you switch back.',
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
             ChoiceChip(
-              label: const Text('Library'),
-              selected: _libraryContent,
-              onSelected: (_) =>
-                  setState(() => _libraryContent = !_libraryContent),
+              label: const Text('Minimize'),
+              selected: _minimize == LiquidDockMinimize.onScrollDown,
+              onSelected: plain
+                  ? null
+                  : (_) => setState(() {
+                      _minimize = _minimize == LiquidDockMinimize.onScrollDown
+                          ? LiquidDockMinimize.disabled
+                          : LiquidDockMinimize.onScrollDown;
+                    }),
+            ),
+            ChoiceChip(
+              label: const Text('Left'),
+              selected: _align == 0,
+              onSelected: plain ? null : (_) => setState(() => _align = 0),
             ),
             ChoiceChip(
               label: const Text('Center'),
-              selected: _centerDock,
+              selected: _align == 1,
+              onSelected: plain ? null : (_) => setState(() => _align = 1),
+            ),
+            ChoiceChip(
+              label: const Text('Right'),
+              selected: _align == 2,
+              onSelected: plain ? null : (_) => setState(() => _align = 2),
+            ),
+            ChoiceChip(
+              label: const Text('Minimized indicator'),
+              selected: _showIndicator,
               onSelected: plain
                   ? null
-                  : (_) => setState(() => _centerDock = !_centerDock),
+                  : (_) => setState(() => _showIndicator = !_showIndicator),
             ),
+          ],
+        ),
+        const _Section('Accessories'),
+        const Text(
+          'Search can focus as soon as it is selected, or wait for a second tap. The keyboard can hide the previous destination and the accessory without clearing the query.',
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
             ChoiceChip(
               label: const Text('Top'),
               selected: _top,
@@ -687,13 +700,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
               label: const Text('Search'),
               selected: _search,
               onSelected: (_) => setState(() => _search = !_search),
-            ),
-            ChoiceChip(
-              label: const Text('Minimized indicator'),
-              selected: _showIndicator,
-              onSelected: plain
-                  ? null
-                  : (_) => setState(() => _showIndicator = !_showIndicator),
             ),
             ChoiceChip(
               label: const Text('Autofocus search'),
@@ -731,15 +737,23 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
               ),
           ],
         ),
-        const _Section('Navigation'),
-        const Text(
-          'Automatic minimization and dock width apply to Liquid. Plain ignores them and keeps the preference for when you switch back.',
-        ),
-        const _Section('Accessories'),
-        const Text(
-          'Search, the adaptive accessory, and keyboard behavior. Playback and mission progress stay on their demonstrations.',
-        ),
         const _Section('Advanced'),
+        const Text(
+          'Surface blur, opacity, corner radius, indicator timing, and accessory spacing. Plain disables blur, opacity, and width.',
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ChoiceChip(
+              label: const Text('Library'),
+              selected: _libraryContent,
+              onSelected: (_) =>
+                  setState(() => _libraryContent = !_libraryContent),
+            ),
+          ],
+        ),
         Text(
           _maxWidth <= 0
               ? 'Dock width: full'
@@ -836,7 +850,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _hidePreviousOnKeyboard = true;
       _showIndicator = false;
       _reference = false;
-      _centerDock = true;
+      _align = 1;
       _count = 3;
       _maxWidth = 0;
       _blur = 28;
@@ -972,7 +986,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _reference = scene.reference;
       _libraryContent = scene.libraryContent;
       _maxWidth = scene.maxWidth;
-      _centerDock = true;
+      _align = 1;
       _blur = 28;
       _radius = 28;
       _indicatorMs = 300;
