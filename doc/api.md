@@ -99,3 +99,37 @@ Changing `style` does not reset `selectedIndex` or `scrollCollapsed`. Collapse, 
 `LiquidDockMinimize.disabled` ignores scroll. `collapse()` can still collapse the dock, and later scroll events do not expand that collapse.
 
 Pass `selectedColor` to match a product palette. The indicator color stays independent of that foreground. Slot widths animate in pixels and each frame is scaled into the current row, so a parent resize or a slot appearing mid-transition cannot leave a child wider than the row.
+
+`compactIndicator` defaults to `hidden`, so a minimized destination is a single circle. `visible` draws the same indicator inside that circle. The expanded indicator is unchanged. `compactGap` insets the minimized middle accessory from the neighboring circles. The default is 8.
+
+`referenceDark()` stays public. It is an optional saturated-blue preset (`selectedColor` `0xFF187DBF`, fill opacity 0.58). It is not a brand default and not required. `dark()` and `light()` remain the general-purpose presets.
+
+## Accessories
+
+`LiquidAccessoryPill`, `LiquidMediaPill`, and `LiquidSearchPill` are optional. Any widget can occupy either slot. See `doc/accessories.md` for the layout matrix, controller ownership, and focus rules.
+
+```dart
+LiquidDock(
+  controller: controller,
+  items: items,
+  topAccessory: LiquidMediaPill(
+    title: 'Evening session',
+    subtitle: 'North hall',
+    playing: playing,
+    onPlayPause: togglePlayback,
+  ),
+  trailing: LiquidSearchPill(
+    textController: searchText,
+    focusNode: searchFocus,
+    hint: 'Find a recording',
+    onChanged: (value) {},
+    onSubmitted: (value) {},
+  ),
+)
+```
+
+A game or mission accessory is an `LiquidAccessoryPill` the application builds. The package does not define those types.
+
+Search does not change `selectedIndex`. `LiquidSearchPillState.dismiss` restores the previous destination. Omit `textController` or `focusNode` and the pill owns that object. Supply one and the application owns it.
+
+The dock ignores the keyboard inset. The application lifts the dock, and decides whether a top accessory stays visible while the keyboard is open.

@@ -331,7 +331,13 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
       final leading = widget.direction == TextDirection.rtl
           ? frame.slots.trailing
           : frame.slots.cluster;
-      return Rect.fromLTWH(leading, frame.band, frame.slots.gap, frame.row);
+      final inset = _min(widget.theme.compactGap, frame.slots.gap / 2);
+      return Rect.fromLTWH(
+        leading + inset,
+        frame.band,
+        _max(0, frame.slots.gap - inset * 2),
+        frame.row,
+      );
     }
     final plate = _max(0, frame.band - widget.theme.topAccessoryGap);
     return Rect.fromLTWH(0, 0, maxWidth, plate);

@@ -63,6 +63,18 @@ enum LiquidDockLabelVisibility {
   iconsOnly,
 }
 
+/// Whether the selection indicator is painted inside a minimized circle.
+///
+/// Expanded navigation always uses the indicator. This setting changes only
+/// the compact destination circle.
+enum LiquidDockCompactIndicator {
+  /// Paint the indicator inside the minimized circle.
+  visible,
+
+  /// Leave the minimized circle uniform, with no inner indicator.
+  hidden,
+}
+
 /// Who accounts for the bottom safe inset.
 enum LiquidDockClearance {
   /// The dock box excludes the bottom safe inset.

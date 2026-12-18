@@ -1,0 +1,114 @@
+import 'package:flutter/widgets.dart';
+
+/// Small glyphs drawn without a Material icon font.
+class AccessoryGlyph extends StatelessWidget {
+  /// Magnifying glass.
+  const AccessoryGlyph.search({super.key, required this.color, this.size = 22})
+    : _kind = _GlyphKind.search;
+
+  /// Close mark.
+  const AccessoryGlyph.clear({super.key, required this.color, this.size = 16})
+    : _kind = _GlyphKind.clear;
+
+  /// Play triangle.
+  const AccessoryGlyph.play({super.key, required this.color, this.size = 18})
+    : _kind = _GlyphKind.play;
+
+  /// Pause bars.
+  const AccessoryGlyph.pause({super.key, required this.color, this.size = 18})
+    : _kind = _GlyphKind.pause;
+
+  final _GlyphKind _kind;
+
+  /// Glyph color.
+  final Color color;
+
+  /// Square extent.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _GlyphPainter(kind: _kind, color: color),
+    );
+  }
+}
+
+enum _GlyphKind { search, clear, play, pause }
+
+class _GlyphPainter extends CustomPainter {
+  _GlyphPainter({required this.kind, required this.color});
+
+  final _GlyphKind kind;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.shortestSide * 0.1
+      ..strokeCap = StrokeCap.round;
+    switch (kind) {
+      case _GlyphKind.search:
+        final radius = size.shortestSide * 0.28;
+        final center = Offset(size.width * 0.42, size.height * 0.42);
+        canvas.drawCircle(center, radius, paint);
+        canvas.drawLine(
+          center + Offset(radius * 0.7, radius * 0.7),
+          Offset(size.width * 0.82, size.height * 0.82),
+          paint,
+        );
+      case _GlyphKind.clear:
+        final inset = size.shortestSide * 0.22;
+        canvas.drawLine(
+          Offset(inset, inset),
+          Offset(size.width - inset, size.height - inset),
+          paint,
+        );
+        canvas.drawLine(
+          Offset(size.width - inset, inset),
+          Offset(inset, size.height - inset),
+          paint,
+        );
+      case _GlyphKind.play:
+        final fill = Paint()..color = color;
+        final path = Path()
+          ..moveTo(size.width * 0.32, size.height * 0.18)
+          ..lineTo(size.width * 0.82, size.height * 0.5)
+          ..lineTo(size.width * 0.32, size.height * 0.82)
+          ..close();
+        canvas.drawPath(path, fill);
+      case _GlyphKind.pause:
+        final fill = Paint()..color = color;
+        final bar = size.width * 0.18;
+        final gap = size.width * 0.16;
+        final left = size.width * 0.28;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(left, size.height * 0.18, bar, size.height * 0.64),
+            Radius.circular(bar / 2),
+          ),
+          fill,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(
+              left + bar + gap,
+              size.height * 0.18,
+              bar,
+              size.height * 0.64,
+            ),
+            Radius.circular(bar / 2),
+          ),
+          fill,
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlyphPainter oldDelegate) {
+    return oldDelegate.kind != kind || oldDelegate.color != color;
+  }
+}

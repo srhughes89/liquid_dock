@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'liquid_dock_configuration.dart';
+
 /// Visual and dimensional tokens for a dock.
 ///
 /// Both renderers read these tokens. A zero blur sigma, or [opaque], skips
@@ -23,6 +25,8 @@ class LiquidDockTheme {
     this.indicatorHeight = 80,
     this.indicatorRadius = 28,
     this.indicatorInset = 4,
+    this.compactIndicator = LiquidDockCompactIndicator.hidden,
+    this.compactGap = 8,
     this.minimizeCurve = Curves.easeOutCubic,
     this.indicatorCurve = Curves.easeOutCubic,
     this.fillOpacity = 0.86,
@@ -163,6 +167,16 @@ class LiquidDockTheme {
 
   /// Space between the indicator and the cluster edge.
   final double indicatorInset;
+
+  /// Indicator treatment for a minimized destination circle.
+  ///
+  /// [LiquidDockCompactIndicator.hidden] is a uniform circle. The expanded
+  /// indicator is unchanged.
+  final LiquidDockCompactIndicator compactIndicator;
+
+  /// Space between a minimized circle and the accessory sitting between the
+  /// controls. Zero lets that accessory meet the circles.
+  final double compactGap;
 
   /// Curve for collapse and expand.
   final Curve minimizeCurve;
@@ -314,6 +328,8 @@ class LiquidDockTheme {
     double? indicatorHeight,
     double? indicatorRadius,
     double? indicatorInset,
+    LiquidDockCompactIndicator? compactIndicator,
+    double? compactGap,
     Curve? minimizeCurve,
     Curve? indicatorCurve,
     Color? labelColor,
@@ -358,6 +374,8 @@ class LiquidDockTheme {
       indicatorHeight: indicatorHeight ?? this.indicatorHeight,
       indicatorRadius: indicatorRadius ?? this.indicatorRadius,
       indicatorInset: indicatorInset ?? this.indicatorInset,
+      compactIndicator: compactIndicator ?? this.compactIndicator,
+      compactGap: compactGap ?? this.compactGap,
       minimizeCurve: minimizeCurve ?? this.minimizeCurve,
       indicatorCurve: indicatorCurve ?? this.indicatorCurve,
       labelColor: labelColor ?? this.labelColor,

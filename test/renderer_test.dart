@@ -60,6 +60,50 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a minimized circle can hide the inner indicator', (
+    tester,
+  ) async {
+    final controller = LiquidDockController(
+      itemCount: 3,
+      initiallyCollapsed: true,
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      frame(
+        LiquidDock(
+          items: items,
+          controller: controller,
+          theme: const LiquidDockTheme.dark(),
+        ),
+      ),
+    );
+    expect(
+      find.byKey(const Key('liquid-dock-selection-indicator')),
+      findsNothing,
+    );
+    await tester.pumpWidget(
+      frame(
+        LiquidDock(
+          items: items,
+          controller: controller,
+          theme: const LiquidDockTheme.dark().copyWith(
+            compactIndicator: LiquidDockCompactIndicator.visible,
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.byKey(const Key('liquid-dock-selection-indicator')),
+      findsOneWidget,
+    );
+    controller.expand();
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('liquid-dock-selection-indicator')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the selection indicator nearly fills the cluster', (
     tester,
   ) async {

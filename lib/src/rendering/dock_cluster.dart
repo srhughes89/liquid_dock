@@ -74,7 +74,10 @@ class DockCluster extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (selectedSlot >= 0 && !controller.trailingSelected)
+          if (selectedSlot >= 0 &&
+              !controller.trailingSelected &&
+              !(presentation == LiquidDockClusterPresentation.compact &&
+                  theme.compactIndicator == LiquidDockCompactIndicator.hidden))
             _Indicator(
               slot: selectedSlot,
               count: indexes.length,

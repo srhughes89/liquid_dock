@@ -32,6 +32,15 @@ library;
 export 'src/liquid_dock.dart'
     show LiquidDock, LiquidDockPlainBuilder, LiquidDockPlainScope;
 export 'src/rendering/dock_row.dart' show LiquidDockSlot;
+export 'src/accessories/liquid_accessory_pill.dart'
+    show
+        LiquidAccessoryBuilder,
+        LiquidAccessoryPill,
+        LiquidAccessoryPresentation,
+        LiquidAccessoryStyle;
+export 'src/accessories/liquid_media_pill.dart' show LiquidMediaPill;
+export 'src/accessories/liquid_search_pill.dart'
+    show LiquidSearchPill, LiquidSearchPillState;
 export 'src/liquid_dock_configuration.dart';
 export 'src/liquid_dock_controller.dart';
 export 'src/liquid_dock_item.dart';

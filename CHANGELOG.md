@@ -14,7 +14,9 @@ Unpublished.
 - `LiquidDockController` with per-instance ownership, scroll minimization, and trailing selection.
 - Foundation `LiquidDock` surface, semantics, keyboard activation, and an example shell.
 - The example insets readable content with `onMetrics` and still lets color scroll under the glass.
-- Search and Now Playing widgets are not in this version.
+- `LiquidAccessoryPill`, `LiquidMediaPill`, and `LiquidSearchPill` are optional. Any widget can still occupy a slot.
+- A minimized destination hides its inner indicator unless `compactIndicator` is `visible`. `compactGap` separates that circle from the middle accessory.
+- `referenceDark()` remains a public optional preset. It is not the default.
 - The selection indicator is a neutral near-full-height pill. Selected color is separate and is not a product blue in the public defaults. `LiquidDockTheme.referenceDark` carries that blue for apps that want it.
 - `compactWhenSelected` keeps a compact destination beside expanded trailing content. `unchanged` still hides the cluster.
 - A liquid top accessory moves into the minimized row. Plain mode keeps it above the bar. Reported extent omits the top slot only while the accessory is inside the row.

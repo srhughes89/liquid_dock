@@ -1,8 +1,8 @@
 # Liquid Dock
 
-Liquid Dock is a Flutter bottom dock with a frosted-glass presentation, a plain presentation, scroll minimization, and two accessory slots.
+Liquid Dock is a general-purpose Flutter bottom dock. It paints a frosted or plain bar, minimizes on scroll, and places two accessory slots. The application owns the data, the search, and any playback.
 
-Version 0.0.1 is the unpublished package foundation. It owns navigation state, layout metrics, and a solid surface. The glass renderer, Search pill, and media pill are later milestones.
+Version 0.0.1 is unpublished. Search, media, and the generic accessory pill are in the library. Integrating them into a product is a later milestone.
 
 ## Install
 
@@ -30,14 +30,11 @@ Widget buildDock() {
       LiquidDockItem(label: 'Library', icon: Text('L')),
       LiquidDockItem(label: 'Create', icon: Text('C')),
     ],
-    trailing: Text('Action'),
-    onTrailingPressed: () {
-      if (controller.trailingSelected) {
-        controller.clearTrailing();
-      } else {
-        controller.selectTrailing(expanded: true);
-      }
-    },
+    topAccessory: const LiquidAccessoryPill(
+      title: 'Active task',
+      subtitle: 'Step 2 of 4',
+    ),
+    trailing: const LiquidSearchPill(hint: 'Search'),
   );
 }
 ```
@@ -48,11 +45,14 @@ The application owns routing, persistence, search, and playback. Pass a scroll n
 
 - Navigation items, selection, and an independent trailing selection.
 - Scroll minimization that can be disabled without blocking a manual collapse.
-- One trailing slot and one top slot.
-- Glass and plain styles. The glass style is a solid theme fill until the renderer lands.
-- Light, dark, and opaque theme presets.
+- One trailing slot and one top slot. A liquid top accessory moves between the minimized controls.
+- Glass and plain styles, including an opaque fallback.
+- Light, dark, and opaque theme presets. `referenceDark()` is an optional saturated-blue preset, not the default.
+- `LiquidAccessoryPill`, `LiquidMediaPill`, and `LiquidSearchPill`. Custom widgets need none of them.
 - Metrics for safe area, large text, and content clearance.
 - Keyboard activation, semantics, RTL ordering, and reduced-motion durations.
+
+The example app includes the technical lab plus fictional media, tabletop, and mission demonstrations. See `doc/accessories.md` and `doc/api.md`.
 
 ## What it does not include
 

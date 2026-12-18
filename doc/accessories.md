@@ -1,0 +1,85 @@
+# Accessories
+
+Liquid Dock places two optional slots. The library owns where they sit, how they resize, and how they animate. The application owns the widgets, the data, and whether a slot is present.
+
+`LiquidAccessoryPill` is the general-purpose pill. `LiquidMediaPill` is a media layout built on that pill. `LiquidSearchPill` is a trailing search field. An application can ignore all three and pass any widget.
+
+There are no game, mission, cart, or download types in the package. The example builds those with `LiquidAccessoryPill`.
+
+## Layout
+
+| Navigation | Top accessory | Trailing accessory |
+| --- | --- | --- |
+| Expanded liquid row | Above the row, the width of the dock, still tappable | Compact control at the end of the row |
+| Minimized liquid row | In the gap between the destination circle and the trailing control, vertically centered with them | Compact circle, unless its content is expanded |
+| Expanded trailing content | Stays in its current band | Grows beside the previous destination. `compactWhenSelected` keeps that destination as a circle. `unchanged` hides the cluster and gives the trailing content the whole row |
+| Plain row | Stays above the bar, including while the cluster is compact | Compact or expanded on the bar |
+| Minimization disabled | Follows the expanded rules until `collapse()` is called | Same |
+| No trailing widget | The top accessory still spans the dock when expanded. When minimized, it uses the space that remains beside the destination circle | — |
+| No top widget | The row is only destinations and the trailing slot | Unchanged |
+
+`LiquidDockTheme.compactGap` insets the minimized middle accessory from the circles on either side. The default is 8. `LiquidDockTheme.compactIndicator` is `hidden` by default, so a minimized destination is one circle. Set it to `visible` to draw the expanded indicator inside that circle. The expanded indicator geometry does not change.
+
+Positioning does not read playback, search text, or any other application state. Hiding an accessory is done by passing null.
+
+## Search
+
+`LiquidSearchPill` belongs in the trailing slot. It is not a destination index. `selectedIndex` stays on the previous item while search is open. `dismiss()` calls `clearTrailing()`, which restores that item.
+
+The resting control is a circle. Tapping it, or calling `LiquidSearchPillState.open()`, selects the trailing slot expanded and then requests focus. The field sits beside the previous destination. `expandFullyOnFocus` (default false) switches the trailing layout to `unchanged` while the field is focused and restores the previous layout when focus leaves.
+
+Pass `textController` and `focusNode` when the application should own them. The pill creates and disposes whichever you omit. Do not dispose a controller the pill created. The pill does not dispose one you passed in.
+
+`onChanged` and `onSubmitted` report text. They do not filter, search, or route. The clear button empties the field and keeps it focused. The dismiss button restores the previous destination and unfocuses.
+
+The dock does not add the keyboard inset to its height. Lift the dock from the scaffold when the keyboard should sit below it. A focused search does not hide the top accessory. Some products remove a Now Playing bar while the keyboard is open. That is an application choice: pass a null top accessory from the app while `viewInsets.bottom > 0`. The example exposes that as "Keyboard hides accessory", off by default.
+
+Labels, icons, hint, and colors are constructor arguments. The resting control's semantic label defaults to "Search". The field is a text field. Clear and dismiss are buttons. The layout follows the ambient text direction.
+
+## Media
+
+`LiquidMediaPill` shows optional artwork, a title, a subtitle, and a play/pause button. `playing` and `onPlayPause` are application state. The pill does not own a player.
+
+The subtitle stays when the dock minimizes if the slot is wide enough (at least 88) and tall enough for both lines after text scaling. A narrow slot drops the subtitle instead of overflowing. Minimizing is not, by itself, a reason to drop it.
+
+`controls` replaces the default play button when the application draws its own.
+
+## Generic pill
+
+```dart
+LiquidAccessoryPill(
+  title: 'North pier survey',
+  subtitle: 'In progress',
+  progress: 0.62,
+  onPressed: openMission,
+  actions: [pauseButton],
+)
+```
+
+`leading`, `artwork`, `title`, `subtitle`, `child`, `builder`, `actions`, and `progress` are all optional. `builder` receives a `LiquidAccessoryPresentation` with `compact`, `betweenControls`, `maxWidth`, and `maxHeight`, so custom content can change with the slot. A `child` or `builder` replaces the title column.
+
+A null `LiquidAccessoryStyle` leaves the pill transparent and the dock plate shows through. Set `fillColor`, `blurSigma`, or `borderColor` when the pill should paint its own surface, including outside a dock.
+
+## Combinations
+
+| Configuration | What the dock shows |
+| --- | --- |
+| Both slots null | Destinations only |
+| Search only | Trailing search. No top band |
+| Generic, media, or custom top only | Top slot. No trailing circle |
+| Search and a top accessory | Both. Search does not remove the top accessory |
+| Search selected | Previous destination stays selected. Trailing content expands |
+| Search focused, keyboard open | Same layout, unless the app passes a null accessory or lifts the dock |
+| Search dismissed | Previous destination restored. Field unfocused |
+| Expanded navigation | Top accessory above the row |
+| Minimized navigation | Top accessory between the circles |
+| Minimization disabled | Expanded layout until `collapse()` |
+| Plain navigation | Top accessory stays above the bar |
+| Opaque theme or zero blur | Solid fill, no backdrop filter |
+| Theme changed at runtime | Slots and selection stay. Paint updates |
+
+## Accessibility
+
+Destinations expose a selected state. Search exposes a button, then a text field, plus clear and dismiss buttons. Accessory actions and the media play control are buttons with labels. Default colors are the theme's selected and unselected colors, which stay apart from the page in both light and dark presets. The indicator is a separate neutral fill.
+
+Touch targets for search and media actions are 36 pixels when the slot has the room. On a frame where the slot is still the compact circle, the search field drops its buttons rather than overflow. Content that is on screen stays in the semantics tree during the transition.
