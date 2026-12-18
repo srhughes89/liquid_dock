@@ -634,9 +634,7 @@ class SettingsPanel extends StatelessWidget {
             label: data.maxWidth <= 0
                 ? 'Dock width: full'
                 : 'Dock width: ${data.maxWidth.round()} px',
-            description: data.plain
-                ? 'Plain is always full width. $plainNote'
-                : 'Maximum width of the floating dock. Full uses the theme default.',
+            description: data.plain ? 'Plain is always full width. $plainNote' : 'Maximum width of the floating dock. Full uses the theme default.',
             value: data.maxWidth,
             min: 0,
             max: 640,
