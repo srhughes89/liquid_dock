@@ -625,7 +625,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
               onSelected: (_) => _selectExperience(DockExperience.mission),
             ),
             ChoiceChip(
-              label: const Text('Glass'),
+              label: const Text('Liquid'),
               selected: _style == LiquidDockStyle.glass,
               onSelected: (_) => setState(() => _style = LiquidDockStyle.glass),
             ),
