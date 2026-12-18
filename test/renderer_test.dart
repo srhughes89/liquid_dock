@@ -298,4 +298,60 @@ void main() {
     expect(controller.scrollCollapsed, isFalse);
     controller.dispose();
   });
+
+  testWidgets('surface overrides keep independent blur', (tester) async {
+    await tester.pumpWidget(
+      frame(
+        LiquidDock(
+          items: items,
+          topAccessory: const Text('Top'),
+          trailing: const Text('Action'),
+          theme: const LiquidDockTheme.dark().copyWith(
+            clusterSurface: LiquidDockSurface(blurSigma: 50, fillOpacity: 0.86),
+            trailingSurface: LiquidDockSurface(
+              blurSigma: 30,
+              fillOpacity: 0.78,
+            ),
+            topSurface: LiquidDockSurface(plated: false),
+          ),
+        ),
+      ),
+    );
+
+    final filters = tester.widgetList<BackdropFilter>(
+      find.byType(BackdropFilter),
+    );
+    final sigmas = filters.map((filter) => filter.filter.toString()).toList();
+    expect(sigmas.where((sigma) => sigma.contains('50')), isNotEmpty);
+    expect(sigmas.where((sigma) => sigma.contains('30')), isNotEmpty);
+    expect(filters.length, 2);
+    expect(find.text('Top'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('indicator duration is a theme setting', (tester) async {
+    final controller = LiquidDockController(itemCount: 3);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      frame(
+        LiquidDock(
+          controller: controller,
+          items: items,
+          theme: const LiquidDockTheme.dark().copyWith(
+            indicatorDuration: Duration(milliseconds: 100),
+          ),
+        ),
+      ),
+    );
+    final start = tester.getTopLeft(
+      find.byKey(const Key('liquid-dock-selection-indicator')),
+    );
+    controller.selectItem(1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final settled = tester.getTopLeft(
+      find.byKey(const Key('liquid-dock-selection-indicator')),
+    );
+    expect(settled.dx, greaterThan(start.dx + 20));
+  });
 }

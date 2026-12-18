@@ -312,6 +312,7 @@ class _FoundationSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final presentation = controller.clusterPresentation;
     final direction = Directionality.of(context);
+    final clusterSurface = theme.clusterSurface;
     final cluster = style == LiquidDockStyle.plain && plainBuilder != null
         ? plainBuilder!(
             context,
@@ -329,10 +330,17 @@ class _FoundationSurface extends StatelessWidget {
             theme: theme,
             metrics: metrics,
             labelVisibility: labelVisibility,
-            sigma: style == LiquidDockStyle.glass ? theme.blurSigma : 0,
-            fill: style == LiquidDockStyle.plain
-                ? theme.fillColor.withValues(alpha: 1)
-                : theme.resolvedFill,
+            sigma: style == LiquidDockStyle.glass
+                ? clusterSurface?.blurSigma ?? theme.blurSigma
+                : 0,
+            fill:
+                clusterSurface?.fillFor(theme) ??
+                (style == LiquidDockStyle.plain
+                    ? theme.fillColor.withValues(alpha: 1)
+                    : theme.resolvedFill),
+            borderColor: clusterSurface?.borderColor,
+            borderWidth: clusterSurface?.borderWidth,
+            shadowBlur: clusterSurface?.shadowBlur,
             motion: motion,
           );
     final liquid = style != LiquidDockStyle.plain;
@@ -341,7 +349,8 @@ class _FoundationSurface extends StatelessWidget {
         : _AccessoryPlate(
             style: style,
             theme: theme,
-            sigma: theme.trailingBlurSigma,
+            surface: theme.trailingSurface,
+            sigma: theme.trailingSurface?.blurSigma ?? theme.trailingBlurSigma,
             child: Semantics(
               selected: controller.trailingSelected,
               container: true,
@@ -353,7 +362,8 @@ class _FoundationSurface extends StatelessWidget {
         : _AccessoryPlate(
             style: style,
             theme: theme,
-            sigma: theme.topAccessoryBlurSigma,
+            surface: theme.topSurface,
+            sigma: theme.topSurface?.blurSigma ?? theme.topAccessoryBlurSigma,
             child: topAccessory!,
           );
     return Semantics(
@@ -403,22 +413,30 @@ class _AccessoryPlate extends StatelessWidget {
   const _AccessoryPlate({
     required this.style,
     required this.theme,
+    required this.surface,
     required this.sigma,
     required this.child,
   });
 
   final LiquidDockStyle style;
   final LiquidDockTheme theme;
+  final LiquidDockSurface? surface;
   final double sigma;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    if (surface != null && !surface!.plated) return child;
     final glass = style == LiquidDockStyle.glass;
     return DockPlate(
       theme: theme,
       sigma: glass && !theme.opaque ? sigma : 0,
-      color: glass ? theme.resolvedFill : theme.fillColor.withValues(alpha: 1),
+      color:
+          surface?.fillFor(theme) ??
+          (glass ? theme.resolvedFill : theme.fillColor.withValues(alpha: 1)),
+      borderColor: surface?.borderColor,
+      borderWidth: surface?.borderWidth,
+      shadowBlur: surface?.shadowBlur,
       child: child,
     );
   }

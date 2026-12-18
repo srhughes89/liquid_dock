@@ -2,6 +2,54 @@ import 'package:flutter/widgets.dart';
 
 import 'liquid_dock_configuration.dart';
 
+/// Optional paint overrides for one dock surface.
+///
+/// Null fields inherit the shared [LiquidDockTheme]. Ordinary docks leave
+/// every surface null and keep one fill, one blur family, and one border.
+/// [plated] false shows the slot child without a dock plate, which is how an
+/// accessory that already paints its own glass avoids a second surface.
+@immutable
+class LiquidDockSurface {
+  /// Creates a surface override.
+  const LiquidDockSurface({
+    this.fillColor,
+    this.fillOpacity,
+    this.blurSigma,
+    this.borderColor,
+    this.borderWidth,
+    this.shadowBlur,
+    this.plated = true,
+  });
+
+  /// Fill color before opacity. Null uses [LiquidDockTheme.fillColor].
+  final Color? fillColor;
+
+  /// Fill opacity. Null uses [LiquidDockTheme.fillOpacity].
+  final double? fillOpacity;
+
+  /// Backdrop blur. Null uses the surface's theme sigma.
+  final double? blurSigma;
+
+  /// Border color. Null uses [LiquidDockTheme.borderColor].
+  final Color? borderColor;
+
+  /// Border width. Null uses [LiquidDockTheme.borderWidth].
+  final double? borderWidth;
+
+  /// Shadow blur. Null uses [LiquidDockTheme.shadowBlur]. Zero removes it.
+  final double? shadowBlur;
+
+  /// Whether this slot draws a dock plate around its child.
+  final bool plated;
+
+  /// Fill painted for this surface.
+  Color fillFor(LiquidDockTheme theme) {
+    final color = fillColor ?? theme.fillColor;
+    if (theme.opaque) return color.withValues(alpha: 1);
+    return color.withValues(alpha: fillOpacity ?? theme.fillOpacity);
+  }
+}
+
 /// Visual and dimensional tokens for a dock.
 ///
 /// Both renderers read these tokens. A zero blur sigma, or [opaque], skips
@@ -54,6 +102,9 @@ class LiquidDockTheme {
     this.minimizeDuration = const Duration(milliseconds: 100),
     this.indicatorDuration = const Duration(milliseconds: 300),
     this.opaque = false,
+    this.clusterSurface,
+    this.trailingSurface,
+    this.topSurface,
   });
 
   /// Dark appearance using the approved reference colors.
@@ -277,6 +328,15 @@ class LiquidDockTheme {
   /// Whether blur should be skipped.
   final bool opaque;
 
+  /// Navigation cluster overrides. Null uses the shared theme.
+  final LiquidDockSurface? clusterSurface;
+
+  /// Trailing slot overrides. Null uses [trailingBlurSigma] and the shared fill.
+  final LiquidDockSurface? trailingSurface;
+
+  /// Top slot overrides. Null uses [topAccessoryBlurSigma] and the shared fill.
+  final LiquidDockSurface? topSurface;
+
   /// Fill actually painted by the foundation surface.
   Color get resolvedFill =>
       fillColor.withValues(alpha: opaque ? 1 : fillOpacity);
@@ -357,6 +417,9 @@ class LiquidDockTheme {
     Duration? minimizeDuration,
     Duration? indicatorDuration,
     bool? opaque,
+    LiquidDockSurface? clusterSurface,
+    LiquidDockSurface? trailingSurface,
+    LiquidDockSurface? topSurface,
   }) {
     return LiquidDockTheme(
       brightness: brightness ?? this.brightness,
@@ -404,6 +467,9 @@ class LiquidDockTheme {
       minimizeDuration: minimizeDuration ?? this.minimizeDuration,
       indicatorDuration: indicatorDuration ?? this.indicatorDuration,
       opaque: opaque ?? this.opaque,
+      clusterSurface: clusterSurface ?? this.clusterSurface,
+      trailingSurface: trailingSurface ?? this.trailingSurface,
+      topSurface: topSurface ?? this.topSurface,
     );
   }
 }

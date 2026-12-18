@@ -17,6 +17,8 @@ class DockPlate extends StatelessWidget {
     required this.color,
     required this.child,
     this.borderColor,
+    this.borderWidth,
+    this.shadowBlur,
   });
 
   /// Tokens for radius, border, and shadow.
@@ -31,6 +33,12 @@ class DockPlate extends StatelessWidget {
   /// Border color. Falls back to the theme border.
   final Color? borderColor;
 
+  /// Border width. Falls back to the theme width.
+  final double? borderWidth;
+
+  /// Shadow blur. Falls back to the theme shadow. Zero removes it.
+  final double? shadowBlur;
+
   /// Cluster or accessory content.
   final Widget child;
 
@@ -39,14 +47,15 @@ class DockPlate extends StatelessWidget {
     final radius = BorderRadius.circular(theme.radius);
     final border = Border.all(
       color: borderColor ?? theme.borderColor,
-      width: theme.borderWidth,
+      width: borderWidth ?? theme.borderWidth,
     );
-    final shadows = theme.shadowBlur <= 0
+    final shadow = shadowBlur ?? theme.shadowBlur;
+    final shadows = shadow <= 0
         ? const <BoxShadow>[]
         : <BoxShadow>[
             BoxShadow(
               color: theme.shadowColor,
-              blurRadius: theme.shadowBlur,
+              blurRadius: shadow,
               offset: theme.shadowOffset,
             ),
           ];

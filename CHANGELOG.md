@@ -24,4 +24,5 @@ Unpublished.
 - Slot widths are fitted to the row on every frame, including while a slot is inserted or the parent narrows.
 - An expanded trailing slot keeps a wide field on the plain bar as well as on glass.
 - Expanded search clear and dismiss controls use a 44 logical pixel target when the slot is at least that tall. Narrower slots keep the control inside the slot.
+- `LiquidDockSurface` can override fill, blur, border, and shadow on the cluster, trailing slot, or top slot. A shared theme still styles an ordinary dock. `plated: false` leaves an accessory's own surface unwrapped.
 - Accessory actions stay separate accessibility nodes from the pill body.

@@ -22,6 +22,9 @@ class DockCluster extends StatelessWidget {
     required this.sigma,
     required this.fill,
     required this.motion,
+    this.borderColor,
+    this.borderWidth,
+    this.shadowBlur,
   });
 
   /// Destinations in order.
@@ -44,6 +47,15 @@ class DockCluster extends StatelessWidget {
 
   /// Fill painted on the plate.
   final Color fill;
+
+  /// Border color override. Null uses the theme.
+  final Color? borderColor;
+
+  /// Border width override. Null uses the theme.
+  final double? borderWidth;
+
+  /// Shadow blur override. Null uses the theme.
+  final double? shadowBlur;
 
   /// Indicator duration after reduced motion is applied.
   final LiquidDockMotion motion;
@@ -71,6 +83,9 @@ class DockCluster extends StatelessWidget {
       theme: theme,
       sigma: sigma,
       color: fill,
+      borderColor: borderColor,
+      borderWidth: borderWidth,
+      shadowBlur: shadowBlur,
       child: Stack(
         fit: StackFit.expand,
         children: [
