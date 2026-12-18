@@ -149,6 +149,8 @@ void main() {
     );
     await tester.tap(find.bySemanticsLabel('Search'));
     await tester.pumpAndSettle();
+    focus.requestFocus();
+    await tester.pump();
     expect(
       controller.clusterPresentation,
       LiquidDockClusterPresentation.hidden,
@@ -244,14 +246,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText), 'harbor');
     await tester.pump();
+    final clear = tester.getSize(find.bySemanticsLabel('Clear search'));
+    expect(clear.width, greaterThanOrEqualTo(44));
+    expect(clear.height, greaterThanOrEqualTo(44));
     await tester.tap(find.bySemanticsLabel('Clear search'));
     await tester.pump();
     expect(find.text('harbor'), findsNothing);
     expect(find.text('Find something'), findsOneWidget);
     expect(controller.trailingExpanded, isTrue);
-    final dismiss = tester.getSize(find.bySemanticsLabel('Dismiss search'));
-    expect(dismiss.width, greaterThanOrEqualTo(44));
-    expect(dismiss.height, greaterThanOrEqualTo(44));
+    expect(find.bySemanticsLabel('Clear search'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

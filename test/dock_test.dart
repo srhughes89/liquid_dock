@@ -176,11 +176,23 @@ void main() {
     await pump(LiquidDockStyle.glass, LiquidDockMinimize.onScrollDown);
     controller.selectItem(1);
     await tester.pump();
-    controller.handleScroll(40, 10);
-    await pump(LiquidDockStyle.plain, LiquidDockMinimize.disabled);
+    controller.collapse();
+    expect(controller.scrollCollapsed, isTrue);
+    await pump(LiquidDockStyle.plain, LiquidDockMinimize.onScrollDown);
     expect(controller.selectedIndex, 1);
-    expect(controller.scrollCollapsed, isFalse);
-    expect(find.bySemanticsLabel('Plain dock'), findsOneWidget);
+    expect(controller.minimize, LiquidDockMinimize.onScrollDown);
+    expect(controller.scrollCollapsed, isTrue);
+    expect(controller.minimizationSuspended, isTrue);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Library'), findsOneWidget);
+    expect(find.text('Create'), findsOneWidget);
+    controller.collapse();
+    controller.handleScroll(80, 12);
+    expect(controller.scrollCollapsed, isTrue);
+    await pump(LiquidDockStyle.glass, LiquidDockMinimize.onScrollDown);
+    expect(controller.minimizationSuspended, isFalse);
+    expect(controller.scrollCollapsed, isTrue);
+    expect(controller.minimize, LiquidDockMinimize.onScrollDown);
     controller.dispose();
   });
 

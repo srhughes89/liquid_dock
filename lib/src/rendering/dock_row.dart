@@ -41,6 +41,8 @@ class DockSlots {
     required this.cluster,
     required this.gap,
     required this.trailing,
+    this.endGap = 0,
+    this.end = 0,
   });
 
   /// Navigation cluster width.
@@ -52,8 +54,14 @@ class DockSlots {
   /// Trailing slot width.
   final double trailing;
 
-  /// Sum of the three widths.
-  double get sum => cluster + gap + trailing;
+  /// Space between the trailing slot and [end].
+  final double endGap;
+
+  /// Keyboard-dismiss control width. Zero hides it.
+  final double end;
+
+  /// Sum of the widths.
+  double get sum => cluster + gap + trailing + endGap + end;
 
   /// Empty slots.
   static const zero = DockSlots(cluster: 0, gap: 0, trailing: 0);
@@ -71,6 +79,8 @@ class DockSlots {
       cluster: cluster * scale,
       gap: gap * scale,
       trailing: trailing * scale,
+      endGap: endGap * scale,
+      end: end * scale,
     );
   }
 
@@ -80,6 +90,8 @@ class DockSlots {
       cluster: a.cluster + (b.cluster - a.cluster) * t,
       gap: a.gap + (b.gap - a.gap) * t,
       trailing: a.trailing + (b.trailing - a.trailing) * t,
+      endGap: a.endGap + (b.endGap - a.endGap) * t,
+      end: a.end + (b.end - a.end) * t,
     );
   }
 
@@ -87,7 +99,9 @@ class DockSlots {
   bool closeTo(DockSlots other) {
     return (cluster - other.cluster).abs() < 0.5 &&
         (gap - other.gap).abs() < 0.5 &&
-        (trailing - other.trailing).abs() < 0.5;
+        (trailing - other.trailing).abs() < 0.5 &&
+        (endGap - other.endGap).abs() < 0.5 &&
+        (end - other.end).abs() < 0.5;
   }
 
   /// Resolves the settled widths for the current row.
@@ -105,9 +119,22 @@ class DockSlots {
     required LiquidDockClusterPresentation presentation,
     required LiquidDockTheme theme,
     required LiquidDockMetrics metrics,
+    bool keyboardSplit = false,
+    double keyboardDismissExtent = 0,
   }) {
     if (!maxWidth.isFinite || maxWidth <= 0) {
       return zero;
+    }
+    if (keyboardSplit && hasTrailing && keyboardDismissExtent > 0) {
+      final end = _min(keyboardDismissExtent, maxWidth);
+      final endGap = _min(12, _max(0, maxWidth - end));
+      return DockSlots(
+        cluster: 0,
+        gap: 0,
+        trailing: _max(0, maxWidth - end - endGap),
+        endGap: endGap,
+        end: end,
+      );
     }
     final compact = presentation == LiquidDockClusterPresentation.compact;
     final diameter = _min(metrics.clusterExtent, maxWidth);
@@ -175,6 +202,9 @@ class DockRow extends StatefulWidget {
     required this.theme,
     required this.metrics,
     required this.motion,
+    this.topHidden = false,
+    this.end,
+    this.keyboardDismissExtent = 0,
   });
 
   /// Navigation cluster.
@@ -207,6 +237,15 @@ class DockRow extends StatefulWidget {
 
   /// Durations after reduced motion.
   final LiquidDockMotion motion;
+
+  /// Keeps [top] mounted while its band height is zero.
+  final bool topHidden;
+
+  /// Separate control after the trailing slot, used to dismiss the keyboard.
+  final Widget? end;
+
+  /// Width of [end] while the keyboard split is active.
+  final double keyboardDismissExtent;
 
   /// Key for the row. Tests measure its children.
   static const rowKey = Key('liquid-dock-row');
@@ -266,6 +305,7 @@ class _DockFrame {
 
 class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
   late final AnimationController _motion;
+  final GlobalKey _topKey = GlobalKey();
   _DockFrame _from = _DockFrame.zero;
   _DockFrame _to = _DockFrame.zero;
   Rect _fromRect = Rect.zero;
@@ -297,6 +337,7 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
 
   bool get _between {
     return widget.top != null &&
+        !widget.topHidden &&
         widget.liquid &&
         widget.presentation == LiquidDockClusterPresentation.compact &&
         !widget.trailingExpanded;
@@ -313,8 +354,10 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
         presentation: widget.presentation,
         theme: widget.theme,
         metrics: widget.metrics,
+        keyboardSplit: widget.end != null,
+        keyboardDismissExtent: widget.keyboardDismissExtent,
       ),
-      band: widget.metrics.topSlotExtent,
+      band: widget.topHidden ? 0 : widget.metrics.topSlotExtent,
       row: widget.metrics.clusterExtent,
       between: _between,
     );
@@ -447,6 +490,10 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
                         width: slots.trailing,
                         child: widget.trailing ?? const SizedBox.shrink(),
                       ),
+                      if (slots.end > 0) ...[
+                        SizedBox(width: slots.endGap),
+                        SizedBox(width: slots.end, child: widget.end),
+                      ],
                     ],
                   ),
                 ),
@@ -458,10 +505,20 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
                     height: rect.height,
                     child: ClipRect(
                       child: LiquidDockSlot(
+                        key: _topKey,
                         compact: frame.between || betweenNow,
                         betweenControls: betweenNow,
                         child: widget.top!,
                       ),
+                    ),
+                  ),
+                if (widget.top != null && (rect.width <= 0 || rect.height <= 0))
+                  Offstage(
+                    child: LiquidDockSlot(
+                      key: _topKey,
+                      compact: false,
+                      betweenControls: false,
+                      child: widget.top!,
                     ),
                   ),
               ],

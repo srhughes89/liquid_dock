@@ -25,8 +25,10 @@
 /// )
 /// ```
 ///
-/// Glass and plain styles share [LiquidDockMetrics], the controller, and the
-/// accessory slots. Switching styles does not reset the selected destination.
+/// Glass is the floating dock. Plain is a full-width traditional bar that does
+/// not minimize. Both share the controller and the accessory slots. Switching
+/// styles does not reset the selected destination or the minimization
+/// preference.
 library;
 
 export 'src/liquid_dock.dart'
@@ -41,6 +43,7 @@ export 'src/accessories/liquid_accessory_pill.dart'
 export 'src/accessories/liquid_media_pill.dart' show LiquidMediaPill;
 export 'src/accessories/liquid_search_pill.dart'
     show LiquidSearchPill, LiquidSearchPillState;
+export 'src/liquid_dock_chrome.dart';
 export 'src/liquid_dock_configuration.dart';
 export 'src/liquid_dock_controller.dart';
 export 'src/liquid_dock_item.dart';

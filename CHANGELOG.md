@@ -25,4 +25,7 @@ Unpublished.
 - An expanded trailing slot keeps a wide field on the plain bar as well as on glass.
 - Expanded search clear and dismiss controls use a 44 logical pixel target when the slot is at least that tall. Narrower slots keep the control inside the slot.
 - `LiquidDockSurface` can override fill, blur, border, and shadow on the cluster, trailing slot, or top slot. A shared theme still styles an ordinary dock. `plated: false` leaves an accessory's own surface unwrapped.
+- Plain mode is a full-width traditional bar. It does not minimize, float, or draw a selection circle. Switching to Plain suspends minimization without changing the minimization preference or the stored collapsed state.
+- The selection indicator accepts a gradient in addition to a solid color. The default duration remains 300 ms with `easeOutCubic`. Navigation resize stays on `minimizeDuration`, which defaults to 100 ms.
+- Search keeps inactive, selected, focused, and dismissed presentations distinct. Clearing text does not leave Search. The keyboard dismiss control does not clear the query. `autofocusOnSelect` requests focus when the field is mounted.
 - Accessory actions stay separate accessibility nodes from the pill body.

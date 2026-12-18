@@ -69,7 +69,9 @@ class LiquidDockTheme {
     this.shadowBlur = 16,
     this.shadowOffset = const Offset(0, 6),
     this.indicatorColor,
+    this.indicatorGradient,
     this.indicatorBorderColor,
+    this.indicatorBorderWidth,
     this.indicatorHeight = 80,
     this.indicatorRadius = 28,
     this.indicatorInset = 4,
@@ -105,6 +107,8 @@ class LiquidDockTheme {
     this.clusterSurface,
     this.trailingSurface,
     this.topSurface,
+    this.plainBackground,
+    this.plainBackgroundOpacity = 1,
   });
 
   /// Dark appearance using the approved reference colors.
@@ -236,11 +240,37 @@ class LiquidDockTheme {
   final Curve indicatorCurve;
 
   /// Fill painted for the selection indicator.
+  ///
+  /// Ignored when [indicatorGradient] is set.
   Color get resolvedIndicatorColor =>
       indicatorColor ??
       (brightness == Brightness.dark
           ? const Color(0x38FFFFFF)
           : const Color(0x99FFFFFF));
+
+  /// Optional gradient painted instead of [resolvedIndicatorColor].
+  final Gradient? indicatorGradient;
+
+  /// Border width of the selection indicator.
+  ///
+  /// Null uses [borderWidth].
+  final double? indicatorBorderWidth;
+
+  /// Width painted around the selection indicator.
+  double get resolvedIndicatorBorderWidth =>
+      indicatorBorderWidth ?? borderWidth;
+
+  /// Fill of the traditional bar. Null uses [fillColor].
+  final Color? plainBackground;
+
+  /// Opacity of [plainBackground], or of [fillColor] when that is null.
+  final double plainBackgroundOpacity;
+
+  /// Resolved traditional-bar fill.
+  Color get resolvedPlainBackground {
+    final color = plainBackground ?? fillColor;
+    return color.withValues(alpha: plainBackgroundOpacity);
+  }
 
   /// Border painted around the selection indicator.
   Color get resolvedIndicatorBorder =>
@@ -384,7 +414,9 @@ class LiquidDockTheme {
     double? shadowBlur,
     Offset? shadowOffset,
     Color? indicatorColor,
+    Gradient? indicatorGradient,
     Color? indicatorBorderColor,
+    double? indicatorBorderWidth,
     double? indicatorHeight,
     double? indicatorRadius,
     double? indicatorInset,
@@ -420,6 +452,8 @@ class LiquidDockTheme {
     LiquidDockSurface? clusterSurface,
     LiquidDockSurface? trailingSurface,
     LiquidDockSurface? topSurface,
+    Color? plainBackground,
+    double? plainBackgroundOpacity,
   }) {
     return LiquidDockTheme(
       brightness: brightness ?? this.brightness,
@@ -433,7 +467,9 @@ class LiquidDockTheme {
       shadowBlur: shadowBlur ?? this.shadowBlur,
       shadowOffset: shadowOffset ?? this.shadowOffset,
       indicatorColor: indicatorColor ?? this.indicatorColor,
+      indicatorGradient: indicatorGradient ?? this.indicatorGradient,
       indicatorBorderColor: indicatorBorderColor ?? this.indicatorBorderColor,
+      indicatorBorderWidth: indicatorBorderWidth ?? this.indicatorBorderWidth,
       indicatorHeight: indicatorHeight ?? this.indicatorHeight,
       indicatorRadius: indicatorRadius ?? this.indicatorRadius,
       indicatorInset: indicatorInset ?? this.indicatorInset,
@@ -470,6 +506,9 @@ class LiquidDockTheme {
       clusterSurface: clusterSurface ?? this.clusterSurface,
       trailingSurface: trailingSurface ?? this.trailingSurface,
       topSurface: topSurface ?? this.topSurface,
+      plainBackground: plainBackground ?? this.plainBackground,
+      plainBackgroundOpacity:
+          plainBackgroundOpacity ?? this.plainBackgroundOpacity,
     );
   }
 }

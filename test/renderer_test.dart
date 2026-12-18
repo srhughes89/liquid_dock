@@ -39,10 +39,9 @@ void main() {
     );
     controller.selectTrailing(expanded: true);
     await tester.pumpAndSettle();
-    final slot = tester.getSize(
-      find.byKey(const Key('liquid-dock-trailing-slot')),
-    );
-    expect(slot.width, greaterThan(120));
+    expect(find.byKey(const Key('liquid-dock-trailing-slot')), findsNothing);
+    expect(find.text('Search field'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

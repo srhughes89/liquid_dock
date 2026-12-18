@@ -1,13 +1,13 @@
 /// Which renderer should paint the dock.
-///
-/// Both styles share the layout contract in this version. The glass and plain
-/// renderers are scheduled for a later milestone. The foundation surface
-/// paints a solid fill so geometry and interaction can be tested first.
 enum LiquidDockStyle {
-  /// Frosted dock. The foundation surface reserves this value.
+  /// Frosted floating dock. It can minimize and keep a trailing search pill.
   glass,
 
-  /// Traditional dock that uses the same items and accessory slots.
+  /// Full-width traditional bar.
+  ///
+  /// Destinations are even, icons sit above labels, and the bar does not
+  /// minimize. A trailing widget is another destination cell, not a floating
+  /// pill. Switching to this style does not change [LiquidDockMinimize].
   plain,
 }
 

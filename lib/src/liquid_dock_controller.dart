@@ -147,6 +147,7 @@ class LiquidDockController extends ChangeNotifier {
   bool _trailingSelected = false;
   bool _trailingExpanded = false;
   bool _scrollCollapsed;
+  bool _minimizationSuspended = false;
   LiquidDockMinimize _minimize;
   LiquidDockTrailingLayout _trailingLayout;
   DateTime _ignoreScrollUntil = DateTime.fromMillisecondsSinceEpoch(0);
@@ -167,7 +168,15 @@ class LiquidDockController extends ChangeNotifier {
   bool get trailingExpanded => _trailingExpanded;
 
   /// Whether the dock was collapsed by scroll or by [collapse].
+  ///
+  /// Plain mode can suspend minimization without clearing this value, so
+  /// returning to Liquid restores the same collapsed state.
   bool get scrollCollapsed => _scrollCollapsed;
+
+  /// Whether Plain mode is ignoring scroll and manual minimization.
+  ///
+  /// This does not change [minimize].
+  bool get minimizationSuspended => _minimizationSuspended;
 
   /// Scroll minimization mode.
   LiquidDockMinimize get minimize => _minimize;
@@ -291,9 +300,27 @@ class LiquidDockController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Suspends or resumes minimization without changing [minimize].
+  ///
+  /// While suspended, [collapse], [expand], and [handleScroll] do nothing.
+  /// [scrollCollapsed] keeps its previous value.
+  void setMinimizationSuspended(bool value) {
+    _ensureActive();
+    if (_minimizationSuspended == value) {
+      return;
+    }
+    _minimizationSuspended = value;
+    notifyListeners();
+  }
+
   /// Clears scroll collapse and ignores a new scroll collapse for the expand lock.
+  ///
+  /// Does nothing while minimization is suspended.
   void expand() {
     _ensureActive();
+    if (_minimizationSuspended) {
+      return;
+    }
     _scrollCollapsed = false;
     final until = _clock().add(scrollPolicy.expandLock);
     _ignoreScrollUntil = until;
@@ -307,6 +334,9 @@ class LiquidDockController extends ChangeNotifier {
   /// events do not clear that collapse while minimization is disabled.
   void collapse() {
     _ensureActive();
+    if (_minimizationSuspended) {
+      return;
+    }
     _scrollCollapsed = true;
     notifyListeners();
   }
@@ -342,7 +372,7 @@ class LiquidDockController extends ChangeNotifier {
   /// disabled, during a selection or expand lock, or when [delta] is at least
   /// [LiquidDockScrollPolicy.flingIgnoreDelta].
   void handleScroll(double offset, double delta) {
-    if (_disposed) {
+    if (_disposed || _minimizationSuspended) {
       return;
     }
     if (_minimize == LiquidDockMinimize.disabled) {

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'liquid_dock_chrome.dart';
 import 'liquid_dock_configuration.dart';
 import 'liquid_dock_controller.dart';
 import 'liquid_dock_item.dart';
@@ -9,6 +10,7 @@ import 'liquid_dock_theme.dart';
 import 'rendering/dock_cluster.dart';
 import 'rendering/dock_plate.dart';
 import 'rendering/dock_row.dart';
+import 'rendering/traditional_bar.dart';
 
 /// A bottom dock with one trailing slot and one top accessory slot.
 ///
@@ -32,6 +34,9 @@ class LiquidDock extends StatefulWidget {
     this.labelVisibility = LiquidDockLabelVisibility.whenExpanded,
     this.clearance = LiquidDockClearance.reportSafeInset,
     this.scrollPolicy = const LiquidDockScrollPolicy(),
+    this.hideClusterWhenKeyboardOpen = true,
+    this.hideTopAccessoryWhenKeyboardOpen = false,
+    this.keyboardDismissLabel = 'Dismiss keyboard',
     this.onChanged,
     this.onMetrics,
   });
@@ -84,6 +89,19 @@ class LiquidDock extends StatefulWidget {
   ///
   /// Ignored when [controller] is supplied.
   final LiquidDockScrollPolicy scrollPolicy;
+
+  /// Hides the previous destination while the software keyboard is open.
+  ///
+  /// The destination returns when the keyboard closes. Search stays selected.
+  final bool hideClusterWhenKeyboardOpen;
+
+  /// Hides the top accessory while the software keyboard is open.
+  ///
+  /// The accessory stays mounted, so its state is kept.
+  final bool hideTopAccessoryWhenKeyboardOpen;
+
+  /// Spoken label for the control that closes the software keyboard.
+  final String keyboardDismissLabel;
 
   /// Called after controller state changes.
   final ValueChanged<LiquidDockSelection>? onChanged;
@@ -142,6 +160,7 @@ class _LiquidDockState extends State<LiquidDock> {
         scrollPolicy: widget.scrollPolicy,
       );
     }
+    _controller.setMinimizationSuspended(widget.style == LiquidDockStyle.plain);
     _bind(_controller);
     _applyConfiguration(force: true);
   }
@@ -181,6 +200,11 @@ class _LiquidDockState extends State<LiquidDock> {
     }
     if (oldWidget.trailingLayout != widget.trailingLayout) {
       _controller.setTrailingLayout(widget.trailingLayout);
+    }
+    if (oldWidget.style != widget.style) {
+      _controller.setMinimizationSuspended(
+        widget.style == LiquidDockStyle.plain,
+      );
     }
   }
 
@@ -230,16 +254,27 @@ class _LiquidDockState extends State<LiquidDock> {
     final textScaler =
         MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final safeInset = MediaQuery.maybePaddingOf(context)?.bottom ?? 0;
+    final plain = widget.style == LiquidDockStyle.plain;
+    final keyboardOpen =
+        (MediaQuery.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
+    final hideTop =
+        keyboardOpen &&
+        widget.hideTopAccessoryWhenKeyboardOpen &&
+        widget.topAccessory != null;
     final topBetween =
         widget.topAccessory != null &&
-        widget.style != LiquidDockStyle.plain &&
+        !plain &&
+        !hideTop &&
         _controller.clusterPresentation ==
             LiquidDockClusterPresentation.compact &&
         !_controller.trailingExpanded;
     final metrics = LiquidDockMetrics.resolve(
       theme: theme,
-      presentation: _controller.clusterPresentation,
-      topAccessoryVisible: widget.topAccessory != null && !topBetween,
+      presentation: plain
+          ? LiquidDockClusterPresentation.expanded
+          : _controller.clusterPresentation,
+      topAccessoryVisible:
+          widget.topAccessory != null && !topBetween && !hideTop,
       bottomSafeInset: safeInset,
       clearance: widget.clearance,
       textScaler: textScaler,
@@ -266,10 +301,17 @@ class _LiquidDockState extends State<LiquidDock> {
       topAccessory: widget.topAccessory,
       plainBuilder: widget.plainBuilder,
       labelVisibility: widget.labelVisibility,
+      keyboardOpen: keyboardOpen,
+      hideTop: hideTop,
+      hideClusterWhenKeyboardOpen: widget.hideClusterWhenKeyboardOpen,
+      keyboardDismissLabel: widget.keyboardDismissLabel,
     );
     return _LiquidDockScope(
       controller: _controller,
-      child: _DockTheme(theme: theme, child: surface),
+      child: LiquidDockChrome(
+        style: widget.style,
+        child: _DockTheme(theme: theme, child: surface),
+      ),
     );
   }
 }
@@ -295,6 +337,10 @@ class _FoundationSurface extends StatelessWidget {
     required this.topAccessory,
     required this.plainBuilder,
     required this.labelVisibility,
+    required this.keyboardOpen,
+    required this.hideTop,
+    required this.hideClusterWhenKeyboardOpen,
+    required this.keyboardDismissLabel,
   });
 
   final List<LiquidDockItem> items;
@@ -307,43 +353,124 @@ class _FoundationSurface extends StatelessWidget {
   final Widget? topAccessory;
   final LiquidDockPlainBuilder? plainBuilder;
   final LiquidDockLabelVisibility labelVisibility;
+  final bool keyboardOpen;
+  final bool hideTop;
+  final bool hideClusterWhenKeyboardOpen;
+  final String keyboardDismissLabel;
 
   @override
   Widget build(BuildContext context) {
+    final plain = style == LiquidDockStyle.plain;
     final presentation = controller.clusterPresentation;
     final direction = Directionality.of(context);
-    final clusterSurface = theme.clusterSurface;
-    final cluster = style == LiquidDockStyle.plain && plainBuilder != null
-        ? plainBuilder!(
-            context,
-            LiquidDockPlainScope(
-              items: items,
-              selection: controller.selection,
-              presentation: presentation,
-              motion: motion,
-              onItemSelected: controller.selectItem,
-            ),
-          )
-        : DockCluster(
+    final keyboardSplit =
+        !plain &&
+        keyboardOpen &&
+        hideClusterWhenKeyboardOpen &&
+        controller.trailingSelected &&
+        controller.trailingExpanded &&
+        trailing != null;
+    final dismissExtent = theme.minTouchTarget.clamp(
+      44.0,
+      metrics.clusterExtent <= 0 ? 44.0 : metrics.clusterExtent,
+    );
+    final body = plain
+        ? TraditionalBar(
             items: items,
             controller: controller,
             theme: theme,
             metrics: metrics,
             labelVisibility: labelVisibility,
-            sigma: style == LiquidDockStyle.glass
-                ? clusterSurface?.blurSigma ?? theme.blurSigma
-                : 0,
-            fill:
-                clusterSurface?.fillFor(theme) ??
-                (style == LiquidDockStyle.plain
-                    ? theme.fillColor.withValues(alpha: 1)
-                    : theme.resolvedFill),
-            borderColor: clusterSurface?.borderColor,
-            borderWidth: clusterSurface?.borderWidth,
-            shadowBlur: clusterSurface?.shadowBlur,
-            motion: motion,
+            background: theme.resolvedPlainBackground,
+            trailing: trailing,
+            top: null,
+            destinations: plainBuilder == null
+                ? null
+                : plainBuilder!(
+                    context,
+                    LiquidDockPlainScope(
+                      items: items,
+                      selection: controller.selection,
+                      presentation: LiquidDockClusterPresentation.expanded,
+                      motion: motion,
+                      onItemSelected: controller.selectItem,
+                    ),
+                  ),
+          )
+        : _liquidBody(
+            context,
+            presentation,
+            direction,
+            keyboardSplit,
+            dismissExtent,
           );
-    final liquid = style != LiquidDockStyle.plain;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: plain ? 'Plain dock' : 'Liquid dock',
+      child: Align(
+        alignment: plain ? Alignment.bottomCenter : theme.dockAlignment,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: plain
+                ? double.infinity
+                : theme.maxWidth ?? double.infinity,
+          ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              plain ? 0 : theme.horizontalMargin,
+              0,
+              plain ? 0 : theme.horizontalMargin,
+              metrics.safeInsetInBox,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (plain && topAccessory != null)
+                  ClipRect(
+                    child: SizedBox(
+                      height: hideTop ? 0 : theme.topAccessoryHeight,
+                      width: double.infinity,
+                      child: OverflowBox(
+                        alignment: Alignment.topCenter,
+                        minHeight: theme.topAccessoryHeight,
+                        maxHeight: theme.topAccessoryHeight,
+                        child: Offstage(offstage: hideTop, child: topAccessory),
+                      ),
+                    ),
+                  ),
+                body,
+                if (!plain) SizedBox(height: metrics.bottomGap),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _liquidBody(
+    BuildContext context,
+    LiquidDockClusterPresentation presentation,
+    TextDirection direction,
+    bool keyboardSplit,
+    double dismissExtent,
+  ) {
+    final clusterSurface = theme.clusterSurface;
+    final cluster = DockCluster(
+      items: items,
+      controller: controller,
+      theme: theme,
+      metrics: metrics,
+      labelVisibility: labelVisibility,
+      sigma: clusterSurface?.blurSigma ?? theme.blurSigma,
+      fill: clusterSurface?.fillFor(theme) ?? theme.resolvedFill,
+      borderColor: clusterSurface?.borderColor,
+      borderWidth: clusterSurface?.borderWidth,
+      shadowBlur: clusterSurface?.shadowBlur,
+      motion: motion,
+    );
     final trailingPlate = trailing == null
         ? null
         : _AccessoryPlate(
@@ -357,7 +484,7 @@ class _FoundationSurface extends StatelessWidget {
               child: trailing,
             ),
           );
-    final topPlate = topAccessory == null
+    final topChild = topAccessory == null
         ? null
         : _AccessoryPlate(
             style: style,
@@ -366,42 +493,75 @@ class _FoundationSurface extends StatelessWidget {
             sigma: theme.topSurface?.blurSigma ?? theme.topAccessoryBlurSigma,
             child: topAccessory!,
           );
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: style == LiquidDockStyle.glass ? 'Liquid dock' : 'Plain dock',
-      child: Align(
-        alignment: theme.dockAlignment,
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: theme.maxWidth ?? double.infinity,
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              theme.horizontalMargin,
-              0,
-              theme.horizontalMargin,
-              metrics.safeInsetInBox,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DockRow(
-                  cluster: cluster,
-                  trailing: trailingPlate,
-                  top: topPlate,
-                  presentation: presentation,
-                  trailingExpanded: controller.trailingExpanded,
-                  liquid: liquid,
-                  direction: direction,
+    return DockRow(
+      cluster: cluster,
+      trailing: trailingPlate,
+      top: topChild,
+      topHidden: hideTop,
+      end: keyboardSplit
+          ? Center(
+              child: SizedBox.square(
+                dimension: dismissExtent,
+                child: DockPlate(
                   theme: theme,
-                  metrics: metrics,
-                  motion: motion,
+                  sigma: theme.opaque
+                      ? 0
+                      : theme.trailingSurface?.blurSigma ??
+                            theme.trailingBlurSigma,
+                  color:
+                      theme.trailingSurface?.fillFor(theme) ??
+                      theme.resolvedFill,
+                  borderColor: theme.trailingSurface?.borderColor,
+                  borderWidth: theme.trailingSurface?.borderWidth,
+                  shadowBlur: theme.trailingSurface?.shadowBlur,
+                  child: _KeyboardDismiss(
+                    label: keyboardDismissLabel,
+                    color: theme.selectedColor,
+                    onPressed: () {
+                      FocusManager.instance.primaryFocus?.unfocus();
+                    },
+                  ),
                 ),
-                SizedBox(height: metrics.bottomGap),
-              ],
-            ),
+              ),
+            )
+          : null,
+      keyboardDismissExtent: keyboardSplit ? dismissExtent : 0,
+      presentation: presentation,
+      trailingExpanded: controller.trailingExpanded,
+      liquid: true,
+      direction: direction,
+      theme: theme,
+      metrics: metrics,
+      motion: motion,
+    );
+  }
+}
+
+class _KeyboardDismiss extends StatelessWidget {
+  const _KeyboardDismiss({
+    required this.label,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      container: true,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: Center(
+          child: IconTheme(
+            data: IconThemeData(color: color, size: 22),
+            child: const Text('⌄'),
           ),
         ),
       ),

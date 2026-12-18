@@ -235,13 +235,16 @@ class _IndicatorState extends State<_Indicator>
                   height: height,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: widget.theme.resolvedIndicatorColor,
+                      color: widget.theme.indicatorGradient == null
+                          ? widget.theme.resolvedIndicatorColor
+                          : null,
+                      gradient: widget.theme.indicatorGradient,
                       borderRadius: BorderRadius.circular(
                         widget.theme.indicatorRadius,
                       ),
                       border: Border.all(
                         color: widget.theme.resolvedIndicatorBorder,
-                        width: widget.theme.borderWidth,
+                        width: widget.theme.resolvedIndicatorBorderWidth,
                       ),
                     ),
                   ),

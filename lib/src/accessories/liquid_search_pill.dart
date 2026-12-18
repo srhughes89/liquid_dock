@@ -4,11 +4,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../liquid_dock.dart';
+import '../liquid_dock_chrome.dart';
 import '../liquid_dock_configuration.dart';
 import '../liquid_dock_controller.dart';
 import 'accessory_glyphs.dart';
 
 /// Search control for the dock's trailing slot.
+///
+/// Liquid mode has four presentations. Inactive is a circular trailing
+/// control. Selected, with the keyboard closed, keeps the previous
+/// destination as a circle and expands the field. Focused, with the software
+/// keyboard open, can hide that circle; a separate control dismisses the
+/// keyboard without clearing the query. Dismissing search restores the
+/// previous destination.
+///
+/// Plain mode paints Search as an ordinary destination. It does not expand
+/// into a field.
 ///
 /// Search is not a destination index. Selecting it calls
 /// [LiquidDockController.selectTrailing]. [LiquidDockController.clearTrailing]
@@ -33,6 +44,7 @@ class LiquidSearchPill extends StatefulWidget {
     this.onClear,
     this.onDismiss,
     this.expandFullyOnFocus = false,
+    this.autofocusOnSelect = false,
     this.icon,
     this.clearIcon,
     this.dismissIcon,
@@ -62,6 +74,13 @@ class LiquidSearchPill extends StatefulWidget {
 
   /// Called after dismiss restores the previous destination.
   final VoidCallback? onDismiss;
+
+  /// Whether selecting Search requests the software keyboard.
+  ///
+  /// False keeps a two-stage interaction: the first activation selects Search
+  /// and the field itself requests focus. True requests focus once the field
+  /// is mounted, without a timed delay.
+  final bool autofocusOnSelect;
 
   /// Whether focus gives the field the whole row.
   ///
@@ -105,6 +124,8 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
   FocusNode? _ownedFocus;
   LiquidDockController? _dock;
   LiquidDockTrailingLayout? _layoutBeforeFullWidth;
+  bool _focusQueued = false;
+  var _focusAttempts = 0;
 
   TextEditingController get _text => widget.textController ?? _ownedText!;
 
@@ -135,9 +156,43 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
   }
 
   void _onDock() {
+    final selected = _dock?.trailingSelected ?? false;
+    if (!selected && _focus.hasFocus) {
+      _focus.unfocus();
+    } else if (widget.autofocusOnSelect &&
+        selected &&
+        (_dock?.trailingExpanded ?? false) &&
+        !_focus.hasFocus) {
+      _requestFocusWhenMounted();
+    }
     if (mounted) {
       setState(() {});
     }
+  }
+
+  void _requestFocusWhenMounted() {
+    if (_focusQueued || _focus.hasFocus) {
+      return;
+    }
+    _focusQueued = true;
+    _focusAttempts = 0;
+    _pumpFocus();
+  }
+
+  void _pumpFocus() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focusQueued = false;
+      if (!mounted || !(_dock?.trailingSelected ?? false)) {
+        return;
+      }
+      if (_focus.context == null && _focusAttempts < 2) {
+        _focusAttempts += 1;
+        _focusQueued = true;
+        _pumpFocus();
+        return;
+      }
+      _focus.requestFocus();
+    });
   }
 
   @override
@@ -181,15 +236,17 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
     }
   }
 
-  /// Expands the trailing slot and focuses the field.
-  void open() {
+  /// Selects Search. Focus follows [autofocusOnSelect] unless [focus] is set.
+  void open({bool? focus}) {
     final dock = LiquidDock.maybeOf(context);
+    if (LiquidDockChrome.styleOf(context) == LiquidDockStyle.plain) {
+      dock?.selectTrailing();
+      return;
+    }
     dock?.selectTrailing(expanded: true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _focus.requestFocus();
-      }
-    });
+    if (focus ?? widget.autofocusOnSelect) {
+      _requestFocusWhenMounted();
+    }
   }
 
   /// Unfocuses the field and restores the previous destination.
@@ -201,10 +258,13 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
   }
 
   void _clear() {
+    final keepFocus = _focus.hasFocus;
     _text.clear();
     widget.onChanged?.call('');
     widget.onClear?.call();
-    _focus.requestFocus();
+    if (keepFocus) {
+      _focus.requestFocus();
+    }
   }
 
   void _onFocus() {
@@ -245,6 +305,33 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
         DefaultTextStyle.of(context).style.color ??
         const Color(0xFFFFFFFF);
     final icon = widget.icon ?? AccessoryGlyph.search(color: color);
+    if (LiquidDockChrome.styleOf(context) == LiquidDockStyle.plain) {
+      final selected = dock?.trailingSelected ?? false;
+      return Semantics(
+        button: true,
+        label: widget.searchLabel,
+        selected: selected,
+        container: true,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => LiquidDock.maybeOf(context)?.selectTrailing(),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox.square(dimension: 24, child: icon),
+              const SizedBox(height: 2),
+              Text(
+                widget.searchLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: color, fontSize: 11),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     if (!expanded) {
       return Semantics(
         button: true,
@@ -279,17 +366,14 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
       return const SizedBox.shrink();
     }
     final iconExtent = math.min(22.0, math.min(width, height));
-    final buttonExtent = math.min(44.0, height);
+    final hit = height >= 48 ? 48.0 : math.min(44.0, height);
     final pad = width >= 180 ? 12.0 : (width >= 120 ? 8.0 : 0.0);
     final inner = math.max(0.0, width - pad * 2);
     const fieldMin = 8.0;
-    final showDismiss = inner >= iconExtent + fieldMin + buttonExtent;
     final showClear =
-        _text.text.isNotEmpty &&
-        showDismiss &&
-        inner >= iconExtent + fieldMin + buttonExtent * 2;
-    final buttons = (showClear ? 1 : 0) + (showDismiss ? 1 : 0);
-    final fixed = iconExtent + buttonExtent * buttons;
+        _text.text.isNotEmpty && inner >= iconExtent + fieldMin + hit;
+    final buttons = showClear ? 1 : 0;
+    final fixed = iconExtent + hit * buttons;
     final gap = inner >= fixed + fieldMin + 8 * (buttons + 1) ? 8.0 : 0.0;
     final glyph = SizedBox.square(dimension: iconExtent, child: icon);
     if (inner < iconExtent) {
@@ -338,18 +422,10 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
             if (gap > 0) SizedBox(width: gap),
             _IconButton(
               label: widget.clearLabel,
-              extent: buttonExtent,
+              extent: hit,
+              visual: math.min(16.0, hit * 0.4),
               onPressed: _clear,
               child: widget.clearIcon ?? AccessoryGlyph.clear(color: color),
-            ),
-          ],
-          if (showDismiss) ...[
-            if (gap > 0) SizedBox(width: gap),
-            _IconButton(
-              label: widget.dismissLabel,
-              extent: buttonExtent,
-              onPressed: dismiss,
-              child: widget.dismissIcon ?? AccessoryGlyph.clear(color: color),
             ),
           ],
         ],
@@ -362,12 +438,14 @@ class _IconButton extends StatelessWidget {
   const _IconButton({
     required this.label,
     required this.extent,
+    required this.visual,
     required this.onPressed,
     required this.child,
   });
 
   final String label;
   final double extent;
+  final double visual;
   final VoidCallback onPressed;
   final Widget child;
 
@@ -382,7 +460,9 @@ class _IconButton extends StatelessWidget {
         child: SizedBox(
           width: extent,
           height: extent,
-          child: Center(child: child),
+          child: Center(
+            child: SizedBox.square(dimension: visual, child: child),
+          ),
         ),
       ),
     );
