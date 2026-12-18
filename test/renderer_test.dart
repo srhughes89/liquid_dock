@@ -22,6 +22,30 @@ void main() {
     );
   }
 
+  testWidgets('plain expanded trailing stays wide enough for search', (
+    tester,
+  ) async {
+    final controller = LiquidDockController(itemCount: 3);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      frame(
+        LiquidDock(
+          controller: controller,
+          items: items,
+          style: LiquidDockStyle.plain,
+          trailing: const Text('Search field'),
+        ),
+      ),
+    );
+    controller.selectTrailing(expanded: true);
+    await tester.pumpAndSettle();
+    final slot = tester.getSize(
+      find.byKey(const Key('liquid-dock-trailing-slot')),
+    );
+    expect(slot.width, greaterThan(120));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('plain rendering skips the backdrop filter', (tester) async {
     await tester.pumpWidget(
       frame(const LiquidDock(items: items, style: LiquidDockStyle.plain)),

@@ -1,7 +1,8 @@
-"""Build a self-contained LD-003 visual review HTML file.
+"""Build a self-contained LD-004R visual review HTML file.
 
 Reads still PNGs and animation frame folders produced by the macOS example
-capture, writes GIFs, and embeds both in one HTML file.
+capture, writes GIFs, and embeds both in one HTML file. Browser captures from
+the LD-004R pass are embedded from ld004r/ when those files are present.
 """
 
 import base64
@@ -11,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REVIEW = ROOT / "review"
-OUT = ROOT / "ld-004-visual-review.html"
+OUT = ROOT / "ld-004r-visual-review.html"
+BROWSER = ROOT / "ld004r"
 
 STILLS = [
     (
@@ -132,7 +134,7 @@ STILLS = [
     (
         "23-media-expanded.png",
         "Media — expanded Now Playing",
-        "390×844. Fictional listening room. Resting search and Now Playing above the expanded row.",
+        "LD-004R. 390×844. Fictional listening room with original cover art. Resting search and Now Playing above the expanded row.",
     ),
     (
         "24-media-minimized.png",
@@ -184,6 +186,49 @@ STILLS = [
         "Opaque media fallback",
         "390×844. Opaque fill, blur off, Now Playing and search still present.",
     ),
+    (
+        "34-media-scrolled.png",
+        "Media — content under the dock",
+        "LD-004R. 390×844. The catalog has scrolled. Album rows pass through the glass. Now Playing stays on the dock.",
+    ),
+]
+
+BROWSER_STILLS = [
+    (
+        "ld004r-chrome-loaded.png",
+        "Chrome — Media is the initial screen",
+        "LD-004R, new. Running Chrome build. Listening room, original cover, Now Playing, and resting search. Captured after the app finished loading.",
+    ),
+    (
+        "ld004r-wide-search-open.png",
+        "Chrome — search open beside the previous destination",
+        "LD-004R, new. Search is expanded next to Home. The field reads Find a recording. This frame is from before the plain-search width fix; the later plain capture is the settled macOS still.",
+    ),
+    (
+        "ld004r-scrolled.png",
+        "Chrome — catalog scrolling under the dock",
+        "LD-004R, new. Wheel input on the Flutter canvas scrolled the album list. Rows pass under the glass. Search stays open beside the minimized destination.",
+    ),
+    (
+        "ld004r-dismissed-minimized.png",
+        "Chrome — search dismissed, dock minimized",
+        "LD-004R, new. Dismiss restored the search circle. Scroll minimization put Now Playing between the destination circle and the search circle. Pier recording is moving under the glass.",
+    ),
+    (
+        "ld004r-resized-1100.png",
+        "Chrome — window resized",
+        "LD-004R, new. Viewport set to 1100×800. Controls stay in the side column. The catalog and the minimized Now Playing row adapt.",
+    ),
+    (
+        "ld004r-plain-settled.png",
+        "Chrome — plain theme before the trailing-width fix",
+        "LD-004R, new, historical for this pass. Plain while search was expanded and the dock was collapsed. The trailing slot stayed a circle, so the field disappeared. Glass restored it. The library now gives an expanded trailing slot the remaining width on plain as well.",
+    ),
+    (
+        "ld004r-ios-media.png",
+        "iPhone 17 Pro simulator — Media demonstration",
+        "LD-004R, new. Running example on the iPhone 17 Pro simulator, iOS 26.5, 7:56. Media is the first screen. Original cover art passes under the glass. Now Playing and the resting search circle are visible. This frame does not include the software keyboard. The Simulator application was not available to drive taps, and computer-use screen recording was not granted, so the keyboard sequence was not captured.",
+    ),
 ]
 
 ANIMATIONS = [
@@ -230,7 +275,12 @@ ANIMATIONS = [
     (
         "media-minimize",
         "Now Playing minimization and reverse",
-        "Fictional listening room. Now Playing and search collapse into the row, then expand back. Minimize duration 480 ms.",
+        "LD-004R. Fictional listening room. Now Playing and search collapse into the row, then expand back. Minimize duration 480 ms.",
+    ),
+    (
+        "catalog-scroll",
+        "Catalog scrolling under the dock",
+        "LD-004R. 390×844 listening room. The album list scrolls and the rows pass under the glass dock.",
     ),
     (
         "rapid-interrupt",
@@ -318,6 +368,7 @@ def main() -> None:
                 "31-bare",
                 "32-media",
                 "33-opaque",
+                "34-media",
             )
         ):
             continue
@@ -330,7 +381,7 @@ def main() -> None:
             <figure>
               <figcaption>
                 <h2>{html.escape(title)} — dock crop</h2>
-                <p>Bottom 240 logical pixels, shown at 2×. Placeholder artwork only.</p>
+                <p>Bottom 240 logical pixels, shown at 2×. LD-004R demonstration scenes use original cover art drawn in the example.</p>
               </figcaption>
               <img src="data:image/png;base64,{encoded}" alt="{html.escape(title)} crop">
             </figure>
@@ -354,11 +405,29 @@ def main() -> None:
             """
         )
 
+    browser = []
+    for file_name, title, detail in BROWSER_STILLS:
+        path = BROWSER / file_name
+        if not path.exists():
+            continue
+        encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+        browser.append(
+            f"""
+            <figure>
+              <figcaption>
+                <h2>{html.escape(title)}</h2>
+                <p>{html.escape(detail)}</p>
+              </figcaption>
+              <img src="data:image/png;base64,{encoded}" alt="{html.escape(title)}">
+            </figure>
+            """
+        )
+
     document = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Liquid Dock LD-004 visual review</title>
+  <title>Liquid Dock LD-004R visual review</title>
   <style>
     body {{ margin: 0; font: 16px/1.45 Georgia, serif; background: #f4f1ea; color: #161616; }}
     main {{ max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }}
@@ -371,11 +440,12 @@ def main() -> None:
 </head>
 <body>
 <main>
-  <h1>Liquid Dock — LD-004 visual review</h1>
+  <h1>Liquid Dock — LD-004R visual review</h1>
   <div class="note">
+    <p>This gallery is the LD-004R candidate. It continues from the provisionally accepted commit <code>003094b391902112921c0577edaacd50eb9427c3</code>. The macOS stills and recordings in this file were recaptured for this pass. The earlier self-contained file <code>ld-004-visual-review.html</code> is the retained LD-004 gallery. <code>17-iphone-status-bar.png</code> is an older simulator frame and is not part of this recapture.</p>
     <p>These images are captures of the running example, not mockups and not widget-test goldens. Widget-test goldens use Flutter's test font and are stored separately under <code>test/goldens/</code>. This pass is accessory and showcase behavior. It is not a claim of complete reference-application parity.</p>
-    <p>Scenes 01–16 and 22 use the general-purpose example theme: blur 28, radius 28, and the public dark or light selected color. Scenes 17–21 and the top-accessory and interrupted recordings use <code>LiquidDockTheme.referenceDark</code>: selected color <code>#187DBF</code>, fill opacity 0.58, blur 26. That preset is optional. The public dark default stays <code>#8EC8FF</code> with a neutral indicator.</p>
-    <p>Colored panels are the default stage. The reference-theme scenes use generated gradient cards and a placeholder accessory. No reference-application photos, names, or branding are in these frames.</p>
+    <p>Scenes 01–16 and 22 use the general-purpose example theme. Scenes 23–34 are the media, game, and mission demonstrations: original cover art drawn in the example, fictional titles, and enough rows to scroll under the glass. Lab remains the technical panel stage. No reference-application photos, names, or branding are in these frames.</p>
+    <p>The Chrome section is new for LD-004R. Those frames come from a running web build in Chrome. Automated canvas clicks missed the experience chips until the click landed on the chip in viewport coordinates. That miss was the browser tool's coordinate space and Flutter's semantics overlay, not a failure of the experience switch. The plain-theme frame in that section was taken before the trailing-width correction.</p>
     <p>The dock is mounted in the content slot. On wide layouts it does not run under the control column. A maximum width, when set, centers inside that slot.</p>
   </div>
   <h2>Stills</h2>
@@ -384,6 +454,8 @@ def main() -> None:
   {''.join(crops)}
   <h2>Animations</h2>
   {''.join(animations)}
+  <h2>Chrome interaction, LD-004R</h2>
+  {''.join(browser)}
 </main>
 </body>
 </html>

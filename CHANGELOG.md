@@ -22,3 +22,5 @@ Unpublished.
 - A liquid top accessory moves into the minimized row. Plain mode keeps it above the bar. Reported extent omits the top slot only while the accessory is inside the row.
 - `maxWidth` and `dockAlignment` size and place the dock inside the parent slot.
 - Slot widths are fitted to the row on every frame, including while a slot is inserted or the parent narrows.
+- An expanded trailing slot keeps a wide field on the plain bar as well as on glass.
+- Accessory actions stay separate accessibility nodes from the pill body.

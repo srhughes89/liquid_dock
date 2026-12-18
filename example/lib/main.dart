@@ -39,14 +39,15 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   bool _top = true;
   bool _trailing = true;
   bool _customTrailing = false;
-  bool _search = false;
+  bool _search = true;
   bool _hideOnKeyboard = false;
   bool _showIndicator = false;
-  DockExperience _experience = DockExperience.lab;
+  DockExperience _experience = DockExperience.media;
   AccessoryKind _accessory = AccessoryKind.media;
   bool _playing = false;
   bool _missionPaused = false;
   double _missionProgress = 0.62;
+  String? _notice;
   double _compactGap = 8;
   double _opacity = 0;
   final TextEditingController _searchText = TextEditingController();
@@ -256,6 +257,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
             scroll: _scroll,
             clearance: _clearance,
             ink: _ink,
+            notice: _notice,
             onScroll: (offset, delta) {
               _controller.handleScroll(offset, delta);
               _lastOffset = offset;
@@ -656,6 +658,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   void _selectExperience(DockExperience experience) {
     setState(() {
       _experience = experience;
+      _notice = null;
       _searchText.clear();
       if (experience == DockExperience.lab) {
         return;
@@ -707,7 +710,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         progress: _missionProgress,
         paused: _missionPaused,
         ink: _ink,
-        onOpen: () {},
+        onOpen: () => setState(() => _notice = 'Opened North pier survey'),
         onPause: () => setState(() {
           _missionPaused = !_missionPaused;
           if (!_missionPaused) {
@@ -734,6 +737,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
           DockExperience.lab => 'Search',
         },
         onChanged: (_) => setState(() {}),
+        onSubmitted: (_) => _searchFocus.unfocus(),
       );
     }
     if (_customTrailing) {
@@ -807,6 +811,15 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     if (_scroll.hasClients) {
       _scroll.jumpTo(0);
       _lastOffset = 0;
+    }
+    if (scene.scrollOffset > 0) {
+      await _settle(const Duration(milliseconds: 200));
+      if (_scroll.hasClients) {
+        final maxExtent = _scroll.position.maxScrollExtent;
+        final target = scene.scrollOffset.clamp(0, maxExtent).toDouble();
+        _scroll.jumpTo(target);
+        _lastOffset = target;
+      }
     }
     await _settle(const Duration(milliseconds: 500));
   }
@@ -1034,6 +1047,27 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       await Future<void>.delayed(const Duration(milliseconds: 900));
       _controller.expand();
     }, length: const Duration(milliseconds: 2000));
+
+    await _applyScene(
+      const ReviewScene(
+        fileName: 'unused',
+        title: '',
+        detail: '',
+        size: Size(390, 844),
+        experience: DockExperience.media,
+        accessory: AccessoryKind.media,
+        search: true,
+        top: true,
+        trailing: true,
+      ),
+    );
+    await _record('catalog-scroll', () async {
+      await _scroll.animateTo(
+        520,
+        duration: const Duration(milliseconds: 1400),
+        curve: Curves.easeInOut,
+      );
+    }, length: const Duration(milliseconds: 1800));
 
     await _applyScene(
       const ReviewScene(

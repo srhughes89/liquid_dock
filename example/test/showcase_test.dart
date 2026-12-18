@@ -16,9 +16,12 @@ void main() {
     await tester.pumpWidget(const LiquidDockExampleApp());
     await tester.pump();
     expect(find.text('Liquid Dock'), findsOneWidget);
+    expect(find.text('Listening room'), findsOneWidget);
     expect(find.text('Glass'), findsOneWidget);
     expect(find.text('Plain'), findsOneWidget);
     expect(find.text('Opaque'), findsOneWidget);
+    await tester.tap(find.text('Lab'));
+    await tester.pumpAndSettle();
     expect(find.text('Panel 0'), findsOneWidget);
     expect(find.textContaining('Content clearance'), findsOneWidget);
     final padding = tester.widget<Padding>(
@@ -72,10 +75,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('North pier survey'), findsWidgets);
     expect(find.text('In progress'), findsWidgets);
+    expect(find.bySemanticsLabel('Pause mission'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('North pier survey. In progress')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.bySemanticsLabel(RegExp('North pier survey. In progress')),
+    );
+    await tester.pump();
+    expect(find.text('Opened North pier survey'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Lab'));
     await tester.pumpAndSettle();
     expect(find.text('Panel 0'), findsOneWidget);
+  });
+
+  testWidgets('large text keeps the media and mission pages laid out', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 900);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(const LiquidDockExampleApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Listening room'), findsOneWidget);
+    expect(find.text('Evening session'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('Mission'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mission'));
+    await tester.pumpAndSettle();
+    expect(find.text('North pier survey'), findsWidgets);
+    expect(find.bySemanticsLabel('Pause mission'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

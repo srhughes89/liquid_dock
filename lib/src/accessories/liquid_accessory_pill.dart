@@ -215,6 +215,7 @@ class LiquidAccessoryPill extends StatelessWidget {
         );
         final labeled = Semantics(
           container: true,
+          explicitChildNodes: actions.isNotEmpty,
           button: onPressed != null,
           label: semanticLabel ?? title,
           onTap: onPressed,

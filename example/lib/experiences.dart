@@ -11,7 +11,7 @@ enum AccessoryKind { media, game, mission, custom, bare }
 /// Fictional media, game, and mission pages for the example.
 ///
 /// These widgets live in the example. The package does not know about
-/// tracks, games, or missions.
+/// tracks, games, or missions. Artwork is drawn in the example.
 class ExperiencePage extends StatelessWidget {
   /// Creates a scrolling demonstration.
   const ExperiencePage({
@@ -22,6 +22,7 @@ class ExperiencePage extends StatelessWidget {
     required this.clearance,
     required this.onScroll,
     required this.ink,
+    this.notice,
   });
 
   /// Which catalog to show.
@@ -42,18 +43,13 @@ class ExperiencePage extends StatelessWidget {
   /// Foreground color.
   final Color ink;
 
+  /// Application notice, such as a mission the pill opened.
+  final String? notice;
+
   @override
   Widget build(BuildContext context) {
-    final cards = _cards.where((card) {
-      final needle = query.trim().toLowerCase();
-      if (needle.isEmpty) {
-        return true;
-      }
-      return card.title.toLowerCase().contains(needle) ||
-          card.detail.toLowerCase().contains(needle);
-    }).toList();
-    return DecoratedBox(
-      decoration: BoxDecoration(color: _ground),
+    return ColoredBox(
+      color: _ground,
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
           if (notification is ScrollUpdateNotification &&
@@ -65,28 +61,40 @@ class ExperiencePage extends StatelessWidget {
           }
           return false;
         },
-        child: ListView.separated(
+        child: ListView(
           controller: scroll,
           padding: EdgeInsets.fromLTRB(16, 20, 16, clearance),
-          itemCount: cards.length + 1,
-          separatorBuilder: (context, index) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            if (index == 0) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  _heading,
-                  style: TextStyle(
-                    color: ink,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                  ),
+          children: [
+            Text(
+              _heading,
+              style: TextStyle(
+                color: ink,
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _lede,
+              style: TextStyle(
+                color: ink.withValues(alpha: 0.72),
+                fontSize: 14,
+              ),
+            ),
+            if (notice != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                notice!,
+                style: const TextStyle(
+                  color: Color(0xFFD8C3A5),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                 ),
-              );
-            }
-            final card = cards[index - 1];
-            return _CardTile(card: card, ink: ink);
-          },
+              ),
+            ],
+            const SizedBox(height: 18),
+            ..._sections(),
+          ],
         ),
       ),
     );
@@ -101,22 +109,83 @@ class ExperiencePage extends StatelessWidget {
     };
   }
 
+  String get _lede {
+    return switch (experience) {
+      DockExperience.media => 'A quiet shelf of fictional sessions.',
+      DockExperience.game => 'Covers and the one game still on the table.',
+      DockExperience.mission =>
+        'Projects in motion. Nothing here is a real job.',
+      DockExperience.lab => '',
+    };
+  }
+
   Color get _ground {
     return switch (experience) {
-      DockExperience.media => const Color(0xFF1A1412),
-      DockExperience.game => const Color(0xFF14181C),
-      DockExperience.mission => const Color(0xFF161614),
+      DockExperience.media => const Color(0xFF161311),
+      DockExperience.game => const Color(0xFF12161B),
+      DockExperience.mission => const Color(0xFF141614),
       DockExperience.lab => const Color(0xFF121418),
     };
   }
 
-  List<_Card> get _cards {
+  List<Widget> _sections() {
+    final needle = query.trim().toLowerCase();
+    bool matches(_Entry entry) {
+      if (needle.isEmpty) {
+        return true;
+      }
+      return entry.title.toLowerCase().contains(needle) ||
+          entry.detail.toLowerCase().contains(needle);
+    }
+
     return switch (experience) {
-      DockExperience.media => _tracks,
-      DockExperience.game => _games,
-      DockExperience.mission => _missions,
-      DockExperience.lab => const [],
+      DockExperience.media => _media(matches),
+      DockExperience.game => _games(matches),
+      DockExperience.mission => _missions(matches),
+      DockExperience.lab => const <Widget>[],
     };
+  }
+
+  List<Widget> _media(bool Function(_Entry) matches) {
+    final tracks = _tracks.where(matches).toList();
+    return [
+      if (tracks.isNotEmpty) _FeaturedAlbum(entry: tracks.first),
+      const SizedBox(height: 22),
+      const _SectionLabel('Recently played'),
+      for (final entry in tracks) _MediaRow(entry: entry),
+      if (tracks.isEmpty) const _EmptyFilter(label: 'No recordings match.'),
+    ];
+  }
+
+  List<Widget> _games(bool Function(_Entry) matches) {
+    final games = _gameEntries.where(matches).toList();
+    return [
+      const _SectionLabel('On the table'),
+      if (games.isNotEmpty) _GameCard(entry: games.first, featured: true),
+      const SizedBox(height: 18),
+      const _SectionLabel('Catalog'),
+      for (final entry in games.skip(games.isEmpty ? 0 : 1))
+        _GameCard(entry: entry),
+      if (games.isEmpty) const _EmptyFilter(label: 'No games match.'),
+    ];
+  }
+
+  List<Widget> _missions(bool Function(_Entry) matches) {
+    final tasks = _taskEntries.where(matches).toList();
+    return [
+      const _SectionLabel('North pier'),
+      for (final entry in tasks.where((entry) => entry.group == 'pier'))
+        _TaskRow(entry: entry),
+      const SizedBox(height: 18),
+      const _SectionLabel('West wing'),
+      for (final entry in tasks.where((entry) => entry.group == 'wing'))
+        _TaskRow(entry: entry),
+      const SizedBox(height: 18),
+      const _SectionLabel('Closing the season'),
+      for (final entry in tasks.where((entry) => entry.group == 'close'))
+        _TaskRow(entry: entry),
+      if (tasks.isEmpty) const _EmptyFilter(label: 'No missions match.'),
+    ];
   }
 }
 
@@ -146,7 +215,7 @@ class MediaAccessory extends StatelessWidget {
       subtitle: 'North hall · live',
       playing: playing,
       onPlayPause: onPlayPause,
-      artwork: const _Swatch(colors: [Color(0xFF3D6D8C), Color(0xFFC45C26)]),
+      artwork: const CoverArt(seed: 1, kind: CoverKind.album),
       style: LiquidAccessoryStyle(titleColor: ink),
     );
   }
@@ -169,14 +238,22 @@ class GameAccessory extends StatelessWidget {
       title: 'Harbor Raid',
       subtitle: '4 players · Round 3',
       onPressed: onResume,
+      semanticLabel: 'Harbor Raid, 4 players, round 3. Resume game.',
       style: LiquidAccessoryStyle(titleColor: ink),
-      artwork: const _Swatch(colors: [Color(0xFF1B3A4B), Color(0xFFD8C3A5)]),
+      artwork: const SizedBox(
+        width: 36,
+        height: 36,
+        child: CoverArt(seed: 11, kind: CoverKind.board),
+      ),
       actions: [_TextAction(label: 'Resume', color: ink, onPressed: onResume)],
     );
   }
 }
 
 /// Active mission built with [LiquidAccessoryPill].
+///
+/// The example chooses the compact layout. The package still accepts any
+/// number of trailing actions.
 class MissionAccessory extends StatelessWidget {
   /// Creates the mission demonstration accessory.
   const MissionAccessory({
@@ -205,20 +282,55 @@ class MissionAccessory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final percent = (progress * 100).round();
+    final status = paused ? 'Paused' : 'In progress';
     return LiquidAccessoryPill(
-      title: 'North pier survey',
-      subtitle: paused ? 'Paused' : 'In progress',
+      semanticLabel:
+          'North pier survey. $status. $percent percent. Open mission.',
       progress: progress,
       onPressed: onOpen,
       style: LiquidAccessoryStyle(titleColor: ink, progressColor: ink),
       actions: [
-        _TextAction(
-          label: paused ? 'Resume' : 'Pause',
+        _IconAction(
+          label: paused ? 'Resume mission' : 'Pause mission',
+          paused: paused,
           color: ink,
           onPressed: onPause,
         ),
-        _TextAction(label: 'Open', color: ink, onPressed: onOpen),
       ],
+      builder: (context, presentation) {
+        final showStatus = presentation.maxWidth >= 128;
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'North pier survey',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: ink,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                height: 1.1,
+              ),
+            ),
+            if (showStatus) ...[
+              const SizedBox(height: 2),
+              Text(
+                status,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: ink.withValues(alpha: 0.72),
+                  fontSize: 12,
+                  height: 1.1,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -248,6 +360,373 @@ class CustomPillAccessory extends StatelessWidget {
   }
 }
 
+/// Original cover mark. The seed only changes the composition.
+class CoverArt extends StatelessWidget {
+  /// Creates a cover.
+  const CoverArt({super.key, required this.seed, required this.kind});
+
+  /// Stable mix for this cover.
+  final int seed;
+
+  /// Which family of shapes to draw.
+  final CoverKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _CoverPainter(seed: seed, kind: kind),
+    );
+  }
+}
+
+/// Cover families drawn by [CoverArt].
+enum CoverKind { album, board, project }
+
+class _CoverPainter extends CustomPainter {
+  _CoverPainter({required this.seed, required this.kind});
+
+  final int seed;
+  final CoverKind kind;
+
+  static const _palette = <Color>[
+    Color(0xFF1B3A4B),
+    Color(0xFFC45C26),
+    Color(0xFF2F6B4F),
+    Color(0xFF6B3FA0),
+    Color(0xFFD8C3A5),
+    Color(0xFF123C69),
+    Color(0xFF3D2B1F),
+    Color(0xFF8C3D4A),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final base = _palette[seed % _palette.length];
+    final accent = _palette[(seed + 3) % _palette.length];
+    canvas.drawRect(Offset.zero & size, Paint()..color = base);
+    final band = Paint()..color = accent.withValues(alpha: 0.9);
+    switch (kind) {
+      case CoverKind.album:
+        canvas.drawCircle(
+          Offset(size.width * 0.72, size.height * 0.28),
+          size.shortestSide * 0.28,
+          band,
+        );
+        canvas.drawCircle(
+          Offset(size.width * 0.3, size.height * 0.7),
+          size.shortestSide * 0.18,
+          Paint()..color = const Color(0xFFF7F4EF).withValues(alpha: 0.85),
+        );
+      case CoverKind.board:
+        final path = Path()
+          ..moveTo(size.width * 0.15, size.height * 0.75)
+          ..lineTo(size.width * 0.5, size.height * 0.18)
+          ..lineTo(size.width * 0.85, size.height * 0.75)
+          ..close();
+        canvas.drawPath(path, band);
+        canvas.drawCircle(
+          Offset(size.width * 0.5, size.height * 0.62),
+          size.shortestSide * 0.08,
+          Paint()..color = const Color(0xFFF7F4EF),
+        );
+      case CoverKind.project:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(
+              size.width * 0.14,
+              size.height * 0.22,
+              size.width * 0.72,
+              size.height * 0.16,
+            ),
+            const Radius.circular(4),
+          ),
+          band,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(
+              size.width * 0.14,
+              size.height * 0.48,
+              size.width * (0.28 + (seed % 4) * 0.1),
+              size.height * 0.16,
+            ),
+            const Radius.circular(4),
+          ),
+          Paint()..color = const Color(0xFFF7F4EF).withValues(alpha: 0.9),
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CoverPainter oldDelegate) {
+    return oldDelegate.seed != seed || oldDelegate.kind != kind;
+  }
+}
+
+class _FeaturedAlbum extends StatelessWidget {
+  const _FeaturedAlbum({required this.entry});
+
+  final _Entry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionLabel('Now on the table'),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: AspectRatio(
+            aspectRatio: 1.6,
+            child: CoverArt(seed: entry.seed, kind: CoverKind.album),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          entry.title,
+          style: const TextStyle(
+            color: Color(0xFFF7F4EF),
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          entry.detail,
+          style: const TextStyle(color: Color(0xD9F7F4EF), fontSize: 14),
+        ),
+      ],
+    );
+  }
+}
+
+class _MediaRow extends StatelessWidget {
+  const _MediaRow({required this.entry});
+
+  final _Entry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              width: 64,
+              height: 64,
+              child: CoverArt(seed: entry.seed, kind: CoverKind.album),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFFF7F4EF),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  entry.detail,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xC7F7F4EF),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GameCard extends StatelessWidget {
+  const _GameCard({required this.entry, this.featured = false});
+
+  final _Entry entry;
+  final bool featured;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFF1C242C),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: featured ? 96 : 72,
+                  height: featured ? 96 : 72,
+                  child: CoverArt(seed: entry.seed, kind: CoverKind.board),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.title,
+                      style: const TextStyle(
+                        color: Color(0xFFF7F4EF),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      entry.detail,
+                      style: const TextStyle(
+                        color: Color(0xC7F7F4EF),
+                        fontSize: 13,
+                      ),
+                    ),
+                    if (featured) ...[
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Session open',
+                        style: TextStyle(
+                          color: Color(0xFFD8C3A5),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({required this.entry});
+
+  final _Entry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFF1C221C),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: CoverArt(
+                        seed: entry.seed,
+                        kind: CoverKind.project,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      entry.title,
+                      style: const TextStyle(
+                        color: Color(0xFFF7F4EF),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                entry.detail,
+                style: const TextStyle(color: Color(0xC7F7F4EF), fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: entry.progress,
+                  minHeight: 4,
+                  backgroundColor: const Color(0x33F7F4EF),
+                  color: const Color(0xFFD8C3A5),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Color(0xB3F7F4EF),
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.4,
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyFilter extends StatelessWidget {
+  const _EmptyFilter({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Text(label, style: const TextStyle(color: Color(0xC7F7F4EF))),
+    );
+  }
+}
+
 class _TextAction extends StatelessWidget {
   const _TextAction({
     required this.label,
@@ -268,7 +747,7 @@ class _TextAction extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onPressed,
         child: SizedBox(
-          height: 36,
+          height: 44,
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -284,140 +763,249 @@ class _TextAction extends StatelessWidget {
   }
 }
 
-class _Swatch extends StatelessWidget {
-  const _Swatch({required this.colors});
+class _IconAction extends StatelessWidget {
+  const _IconAction({
+    required this.label,
+    required this.paused,
+    required this.color,
+    required this.onPressed,
+  });
 
-  final List<Color> colors;
+  final String label;
+  final bool paused;
+  final Color color;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: colors,
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(
+            child: CustomPaint(
+              size: const Size.square(16),
+              painter: _MarkPainter(paused: paused, color: color),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _Card {
-  const _Card(this.title, this.detail, this.colors);
+class _MarkPainter extends CustomPainter {
+  _MarkPainter({required this.paused, required this.color});
+
+  final bool paused;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    if (paused) {
+      final path = Path()
+        ..moveTo(size.width * 0.28, size.height * 0.12)
+        ..lineTo(size.width * 0.86, size.height * 0.5)
+        ..lineTo(size.width * 0.28, size.height * 0.88)
+        ..close();
+      canvas.drawPath(path, paint);
+      return;
+    }
+    final bar = size.width * 0.22;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(size.width * 0.18, 0, bar, size.height),
+        const Radius.circular(2),
+      ),
+      paint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(size.width * 0.6, 0, bar, size.height),
+        const Radius.circular(2),
+      ),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter oldDelegate) {
+    return oldDelegate.paused != paused || oldDelegate.color != color;
+  }
+}
+
+class _Entry {
+  const _Entry({
+    required this.title,
+    required this.detail,
+    required this.seed,
+    this.group = '',
+    this.progress = 0,
+  });
 
   final String title;
   final String detail;
-  final List<Color> colors;
+  final int seed;
+  final String group;
+  final double progress;
 }
 
-class _CardTile extends StatelessWidget {
-  const _CardTile({required this.card, required this.ink});
-
-  final _Card card;
-  final Color ink;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(colors: card.colors),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              card.title,
-              style: const TextStyle(
-                color: Color(0xFFF7F4EF),
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              card.detail,
-              style: const TextStyle(color: Color(0xE6F7F4EF), fontSize: 14),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-const _tracks = <_Card>[
-  _Card('Evening session', 'North hall · live · 42 minutes', [
-    Color(0xFF1B3A4B),
-    Color(0xFF3D6D8C),
-  ]),
-  _Card('Field notes', 'West corridor interview', [
-    Color(0xFFC45C26),
-    Color(0xFF6B3FA0),
-  ]),
-  _Card('Morning reading', 'Spoken word · 18 minutes', [
-    Color(0xFF2F6B4F),
-    Color(0xFF1B3A4B),
-  ]),
-  _Card('Workshop', 'Ensemble practice · Room 3', [
-    Color(0xFF6B3FA0),
-    Color(0xFF123C69),
-  ]),
-  _Card('Archive reel', 'Transferred tape · 1964', [
-    Color(0xFF123C69),
-    Color(0xFFD8C3A5),
-  ]),
-  _Card('Lantern hour', 'Quiet set · closing', [
-    Color(0xFF3D2B1F),
-    Color(0xFFC45C26),
-  ]),
+const _tracks = <_Entry>[
+  _Entry(
+    title: 'Evening session',
+    detail: 'North hall · live recording · 42 minutes',
+    seed: 1,
+  ),
+  _Entry(
+    title: 'Field notes',
+    detail: 'West corridor interview · 26 minutes',
+    seed: 2,
+  ),
+  _Entry(
+    title: 'Morning reading',
+    detail: 'Spoken word · room 2 · 18 minutes',
+    seed: 3,
+  ),
+  _Entry(
+    title: 'Workshop',
+    detail: 'Ensemble practice · Thursday · 51 minutes',
+    seed: 4,
+  ),
+  _Entry(
+    title: 'Archive reel',
+    detail: 'Transferred tape · 1964 · 33 minutes',
+    seed: 5,
+  ),
+  _Entry(
+    title: 'Lantern hour',
+    detail: 'Quiet set · closing night · 24 minutes',
+    seed: 6,
+  ),
+  _Entry(
+    title: 'Pier recording',
+    detail: 'Wind and footsteps · 12 minutes',
+    seed: 7,
+  ),
+  _Entry(
+    title: 'Paper choir',
+    detail: 'Unreleased sketch · 9 minutes',
+    seed: 8,
+  ),
+  _Entry(
+    title: 'Glass hallway',
+    detail: 'Late rehearsal · 37 minutes',
+    seed: 9,
+  ),
+  _Entry(
+    title: 'North window',
+    detail: 'Solo piano · morning · 15 minutes',
+    seed: 10,
+  ),
 ];
 
-const _games = <_Card>[
-  _Card('Harbor Raid', '4 players · cooperative · round 3', [
-    Color(0xFF1B3A4B),
-    Color(0xFFD8C3A5),
-  ]),
-  _Card('Paper Kingdom', '2–5 players · map game', [
-    Color(0xFF6B3FA0),
-    Color(0xFFC45C26),
-  ]),
-  _Card('Lantern Route', 'Solo · route building', [
-    Color(0xFF2F6B4F),
-    Color(0xFF123C69),
-  ]),
-  _Card('Glass Orchard', '3 players · drafting', [
-    Color(0xFF3D6D8C),
-    Color(0xFF1B3A4B),
-  ]),
-  _Card('Night Market', 'Party · 6 players', [
-    Color(0xFFC45C26),
-    Color(0xFF3D2B1F),
-  ]),
+const _gameEntries = <_Entry>[
+  _Entry(
+    title: 'Harbor Raid',
+    detail: '4 players · cooperative · round 3 of 6',
+    seed: 11,
+  ),
+  _Entry(
+    title: 'Paper Kingdom',
+    detail: '2–5 players · map game · boxed',
+    seed: 12,
+  ),
+  _Entry(
+    title: 'Lantern Route',
+    detail: 'Solo · route building · half played',
+    seed: 13,
+  ),
+  _Entry(
+    title: 'Glass Orchard',
+    detail: '3 players · drafting · unopened',
+    seed: 14,
+  ),
+  _Entry(title: 'Night Market', detail: 'Party · up to 6 players', seed: 15),
+  _Entry(
+    title: 'Salt Road',
+    detail: '2 players · race · on the shelf',
+    seed: 16,
+  ),
+  _Entry(title: 'Orchard Duel', detail: '2 players · short game', seed: 17),
+  _Entry(
+    title: 'West Gate',
+    detail: '1–4 players · campaign · chapter 2',
+    seed: 18,
+  ),
 ];
 
-const _missions = <_Card>[
-  _Card('North pier survey', 'In progress · 62 percent', [
-    Color(0xFF1B3A4B),
-    Color(0xFF2F6B4F),
-  ]),
-  _Card('Archive the west wing', 'Waiting on photos', [
-    Color(0xFF6B3FA0),
-    Color(0xFF123C69),
-  ]),
-  _Card('Replace the stair lights', 'Scheduled Thursday', [
-    Color(0xFFC45C26),
-    Color(0xFFD8C3A5),
-  ]),
-  _Card('Count the lantern stock', 'Not started', [
-    Color(0xFF2F6B4F),
-    Color(0xFF1B3A4B),
-  ]),
-  _Card('Write the closing note', 'Draft', [
-    Color(0xFF3D2B1F),
-    Color(0xFF6B3FA0),
-  ]),
+const _taskEntries = <_Entry>[
+  _Entry(
+    title: 'North pier survey',
+    detail: 'In progress · 62 percent',
+    seed: 21,
+    group: 'pier',
+    progress: 0.62,
+  ),
+  _Entry(
+    title: 'Measure the tide marks',
+    detail: 'Waiting on the afternoon reading',
+    seed: 22,
+    group: 'pier',
+    progress: 0.4,
+  ),
+  _Entry(
+    title: 'Photograph the pilings',
+    detail: 'Not started',
+    seed: 23,
+    group: 'pier',
+    progress: 0.05,
+  ),
+  _Entry(
+    title: 'Archive the west wing',
+    detail: 'Waiting on photos',
+    seed: 24,
+    group: 'wing',
+    progress: 0.28,
+  ),
+  _Entry(
+    title: 'Label the stair drawings',
+    detail: 'In review',
+    seed: 25,
+    group: 'wing',
+    progress: 0.7,
+  ),
+  _Entry(
+    title: 'Replace the stair lights',
+    detail: 'Scheduled Thursday',
+    seed: 26,
+    group: 'wing',
+    progress: 0.15,
+  ),
+  _Entry(
+    title: 'Count the lantern stock',
+    detail: 'Not started',
+    seed: 27,
+    group: 'close',
+    progress: 0,
+  ),
+  _Entry(
+    title: 'Write the closing note',
+    detail: 'Draft · two paragraphs left',
+    seed: 28,
+    group: 'close',
+    progress: 0.55,
+  ),
+  _Entry(
+    title: 'Return the borrowed maps',
+    detail: 'Due Friday',
+    seed: 29,
+    group: 'close',
+    progress: 0.1,
+  ),
 ];

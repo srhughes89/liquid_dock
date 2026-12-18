@@ -94,8 +94,8 @@ class DockSlots {
   ///
   /// Liquid compact layout puts the destination and trailing circles on
   /// opposite sides. An expanded trailing accessory keeps the compact
-  /// destination and takes the remaining width. Plain layout keeps a
-  /// conventional bar instead of those circles.
+  /// destination and takes the remaining width. Plain layout uses that same
+  /// split while search is expanded, and otherwise keeps a conventional bar.
   static DockSlots resolve({
     required double maxWidth,
     required bool hasTrailing,
@@ -124,7 +124,7 @@ class DockSlots {
       }
       return DockSlots(cluster: maxWidth, gap: 0, trailing: 0);
     }
-    if (liquid && compact && trailingExpanded) {
+    if (compact && trailingExpanded) {
       final gap = _min(theme.trailingGap, _max(0, maxWidth - diameter));
       return DockSlots(
         cluster: _min(diameter, _max(0, maxWidth - gap)),

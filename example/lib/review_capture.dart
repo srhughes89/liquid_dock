@@ -36,6 +36,7 @@ class ReviewScene {
     this.experience = DockExperience.lab,
     this.accessory = AccessoryKind.media,
     this.search = false,
+    this.scrollOffset = 0,
   });
 
   /// PNG file name inside the evidence directory.
@@ -97,6 +98,10 @@ class ReviewScene {
 
   /// Whether the trailing slot is the search field.
   final bool search;
+
+  /// Vertical offset applied after the page is showing, so a still can
+  /// show content that has moved under the dock.
+  final double scrollOffset;
 }
 
 /// Stills for the LD-003 visual review. These are example configurations,
@@ -290,7 +295,7 @@ const reviewScenes = <ReviewScene>[
   ReviewScene(
     fileName: '23-media-expanded.png',
     title: 'Media — expanded Now Playing',
-    detail: '390×844. Fictional listening room. Search resting, Now Playing above the expanded row. No product branding.',
+    detail: '390×844. Fictional listening room with original cover art. Search resting, Now Playing above the expanded row.',
     size: Size(390, 844),
     experience: DockExperience.media,
     accessory: AccessoryKind.media,
@@ -361,7 +366,7 @@ const reviewScenes = <ReviewScene>[
   ReviewScene(
     fileName: '29-mission-minimized.png',
     title: 'Active mission — minimized',
-    detail: '390×844. Title, status, and progress remain while the navigation is a circle.',
+    detail: '390×844. The title and status stay visible. Pause is an icon. Tapping the body opens the mission. Progress remains.',
     size: Size(390, 844),
     experience: DockExperience.mission,
     accessory: AccessoryKind.mission,
@@ -413,6 +418,18 @@ const reviewScenes = <ReviewScene>[
     search: true,
     top: true,
     trailing: true,
+  ),
+  ReviewScene(
+    fileName: '34-media-scrolled.png',
+    title: 'Media — content under the dock',
+    detail: '390×844. The catalog has scrolled. Album rows pass through the glass. Now Playing stays on the dock.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    scrollOffset: 280,
   ),
 ];
 
