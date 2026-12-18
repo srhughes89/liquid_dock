@@ -56,9 +56,15 @@ LiquidAccessoryPill(
 )
 ```
 
-`leading`, `artwork`, `title`, `subtitle`, `child`, `builder`, `actions`, and `progress` are all optional. `builder` receives a `LiquidAccessoryPresentation` with `compact`, `betweenControls`, `maxWidth`, and `maxHeight`, so custom content can change with the slot. A `child` or `builder` replaces the title column.
+`leading`, `artwork`, `title`, `subtitle`, `child`, `builder`, `actions`, and `progress` are all optional. `builder` receives a `LiquidAccessoryPresentation` with `compact`, `betweenControls`, `maxWidth`, `maxHeight`, `style`, `keyboardVisible`, and `reduceMotion`, so custom content can change with the slot. A `child` or `builder` replaces the title column.
+
+`progress` draws a determinate horizontal bar with a track. `LiquidAccessoryProgress` can instead draw a ring, optional center text such as `62%` or `4/12`, an indeterminate indicator, and its own colors and size. The number stays application-owned. A tap on the indicator does not activate the pill body.
 
 A null `LiquidAccessoryStyle` leaves the pill transparent and the dock plate shows through. Set `fillColor`, `blurSigma`, or `borderColor` when the pill should paint its own surface, including outside a dock.
+
+## Custom widgets
+
+Three levels stay supported: a media pill, a generic pill, and any Flutter widget. A custom widget reads `LiquidDockSlot` for appearance, minimization, size, keyboard visibility, reduced motion, and theme. Wrap it in `LiquidDockAccessory` when it should use the dock's Plain or glass container. Set `useDockSurface: false` when the widget paints its own background. The dock then does not add a second surface. The widget stays mounted across the supported expand and minimize transitions.
 
 ## Combinations
 

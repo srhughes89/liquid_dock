@@ -64,6 +64,11 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   final Map<String, double> _scrollOffsets = {};
   bool _missionPaused = false;
   double _missionProgress = 0.62;
+  bool _missionCircular = true;
+  bool _missionFleet = false;
+  bool _gameLive = false;
+  bool _cartOwnSurface = false;
+  int _cartCount = 3;
   String? _notice;
   double _compactGap = 8;
   double _opacity = 0;
@@ -514,6 +519,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
             clearance: LiquidDockClearance.includeSafeInset,
             hideClusterWhenKeyboardOpen: _hidePreviousOnKeyboard,
             hideTopAccessoryWhenKeyboardOpen: _hideOnKeyboard,
+            keyboardDismissColor: _ink,
             keyboardDismissIcon: _customDismiss
                 ? Icon(Icons.keyboard_hide, color: _ink, size: 24)
                 : null,
@@ -1016,6 +1022,23 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
               onSelected: (_) => setState(() => _largeActions = !_largeActions),
             ),
             ChoiceChip(
+              label: const Text('Horizontal progress'),
+              selected: !_missionCircular,
+              onSelected: (_) =>
+                  setState(() => _missionCircular = !_missionCircular),
+            ),
+            ChoiceChip(
+              label: const Text('Several missions'),
+              selected: _missionFleet,
+              onSelected: (_) => setState(() => _missionFleet = !_missionFleet),
+            ),
+            ChoiceChip(
+              label: const Text('Cart paints surface'),
+              selected: _cartOwnSurface,
+              onSelected: (_) =>
+                  setState(() => _cartOwnSurface = !_cartOwnSurface),
+            ),
+            ChoiceChip(
               label: const Text('Custom dismiss icon'),
               selected: _customDismiss,
               onSelected: plain
@@ -1156,6 +1179,11 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _tightCorners = false;
       _largeActions = false;
       _customDismiss = false;
+      _missionCircular = true;
+      _missionFleet = false;
+      _gameLive = false;
+      _cartOwnSurface = false;
+      _cartCount = 3;
       _track = 0;
       _showIndicator = true;
       _liquidSearchTrailing = true;
@@ -1203,7 +1231,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       AccessoryKind.game => 'Active game',
       AccessoryKind.mission => 'Active mission',
       AccessoryKind.custom => 'Custom pill',
-      AccessoryKind.bare => 'Bare widget',
+      AccessoryKind.bare => 'Cart',
     };
   }
 
@@ -1305,15 +1333,63 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     );
   }
 
-  void _openGame(BuildContext context, {required bool resumed}) {
-    setState(
-      () => _notice = resumed ? 'Resumed Harbor Raid' : 'Opened Harbor Raid',
-    );
+  void _openGame(BuildContext context, {required bool resume}) {
+    if (resume) {
+      setState(() {
+        _gameLive = true;
+        _notice = 'Resumed Harbor Raid';
+      });
+    } else {
+      setState(() => _notice = 'Opened Harbor Raid');
+    }
+    final live = resume || _gameLive;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => GameTablePage(resumed: resumed),
+        builder: (context) => GameTablePage(resumed: resume, live: live),
       ),
     );
+  }
+
+  void _openMissionBoard(BuildContext context) {
+    setState(() => _notice = 'Opened active missions');
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) {
+          return MissionBoardPage(
+            missions: demoMissions,
+            onOpen: (mission) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => MissionDetailPage(
+                    title: mission.title,
+                    status: mission.status,
+                    paused: mission.status == 'Paused',
+                    progress: mission.progress,
+                    onPause: () {},
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  void _openCart(BuildContext context) {
+    setState(() => _notice = 'Opened cart');
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: const Text('Cart')),
+          body: Center(child: Text('$_cartCount items in the cart')),
+        ),
+      ),
+    );
+  }
+
+  void _reviewCart() {
+    setState(() => _notice = 'Review requested');
   }
 
   void _openMission(BuildContext context) {
@@ -1362,18 +1438,33 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       ),
       AccessoryKind.game => GameAccessory(
         ink: _ink,
-        onResume: () => _openGame(context, resumed: true),
-        onOpen: () => _openGame(context, resumed: false),
+        live: _gameLive,
+        onResume: () => _openGame(context, resume: true),
+        onOpen: () => _openGame(context, resume: false),
       ),
-      AccessoryKind.mission => MissionAccessory(
-        progress: _missionProgress,
-        paused: _missionPaused,
-        ink: _ink,
-        onOpen: () => _openMission(context),
-        onPause: _toggleMission,
-      ),
+      AccessoryKind.mission =>
+        _missionFleet
+            ? MissionFleetAccessory(
+                missions: demoMissions,
+                ink: _ink,
+                onOpen: () => _openMissionBoard(context),
+              )
+            : MissionAccessory(
+                progress: _missionProgress,
+                paused: _missionPaused,
+                circular: _missionCircular,
+                ink: _ink,
+                onOpen: () => _openMission(context),
+                onPause: _toggleMission,
+              ),
       AccessoryKind.custom => CustomPillAccessory(ink: _ink),
-      AccessoryKind.bare => _CustomAccessory(color: _ink),
+      AccessoryKind.bare => CartAccessory(
+        count: _cartCount,
+        ink: _ink,
+        ownSurface: _cartOwnSurface,
+        onOpen: () => _openCart(context),
+        onReview: _reviewCart,
+      ),
     };
   }
 

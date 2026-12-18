@@ -106,6 +106,10 @@ Pass `selectedColor` to match a product palette. The indicator color stays indep
 
 `referenceDark()` stays public. It is an optional saturated-blue preset (`selectedColor` `0xFF187DBF`, fill opacity 0.58). It is not a brand default and not required. `dark()` and `light()` remain the general-purpose presets.
 
+`keyboardDismissColor` paints the default keyboard glyph. Null uses `labelColor`, the same foreground an unset search control uses. It does not use `selectedColor`. A replacement `keyboardDismissIcon` keeps its own color.
+
+Nullable styling fields on `copyWith` — including `LiquidDockTheme.maxWidth`, indicator colors, surface overrides, `LiquidAccessoryStyle`, `LiquidDockSurface`, and `LiquidArtworkStyle` — keep the current value when the argument is omitted. Pass null to clear that field. The default argument is `liquidDockUnset`, so a clear is explicit.
+
 ## Accessories
 
 `LiquidAccessoryPill`, `LiquidMediaPill`, and `LiquidSearchPill` are optional. Any widget can occupy either slot. See `doc/accessories.md` for the layout matrix, controller ownership, and focus rules.
@@ -130,7 +134,11 @@ LiquidDock(
 )
 ```
 
-A game or mission accessory is an `LiquidAccessoryPill` the application builds. The package does not define those types.
+A game, mission, or cart accessory is an `LiquidAccessoryPill` or another widget the application builds. The package does not define those types.
+
+`progress` is a determinate horizontal bar. `progressIndicator` adds a ring, center text, indeterminate motion, colors, stroke, extent, and separate visibility for Plain, expanded Liquid, and minimized Liquid. The value and any center text belong to the application.
+
+`LiquidDockSlot` reports `style`, `minimized`, `keyboardVisible`, `reduceMotion`, `maxWidth`, `maxHeight`, and `theme`. `LiquidDockAccessory` asks the dock to paint the Plain or glass surface, or to leave the surface to the child. Omit it and Liquid slots stay plated while Plain slots stay unplated, which is how the built-in pills avoid a second background.
 
 Search does not change `selectedIndex`. `LiquidSearchPillState.dismiss` restores the previous destination. Omit `textController` or `focusNode` and the pill owns that object. Supply one and the application owns it.
 

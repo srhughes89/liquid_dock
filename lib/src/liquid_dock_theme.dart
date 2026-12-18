@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'liquid_dock_configuration.dart';
+import 'liquid_dock_unset.dart';
 
 /// Optional paint overrides for one dock surface.
 ///
@@ -41,6 +42,29 @@ class LiquidDockSurface {
 
   /// Whether this slot draws a dock plate around its child.
   final bool plated;
+
+  /// A copy with the given fields replaced.
+  ///
+  /// Omit a nullable field to keep it. Pass null to clear it.
+  LiquidDockSurface copyWith({
+    Object? fillColor = liquidDockUnset,
+    Object? fillOpacity = liquidDockUnset,
+    Object? blurSigma = liquidDockUnset,
+    Object? borderColor = liquidDockUnset,
+    Object? borderWidth = liquidDockUnset,
+    Object? shadowBlur = liquidDockUnset,
+    bool? plated,
+  }) {
+    return LiquidDockSurface(
+      fillColor: liquidDockCopy(fillColor, this.fillColor),
+      fillOpacity: liquidDockCopy(fillOpacity, this.fillOpacity),
+      blurSigma: liquidDockCopy(blurSigma, this.blurSigma),
+      borderColor: liquidDockCopy(borderColor, this.borderColor),
+      borderWidth: liquidDockCopy(borderWidth, this.borderWidth),
+      shadowBlur: liquidDockCopy(shadowBlur, this.shadowBlur),
+      plated: plated ?? this.plated,
+    );
+  }
 
   /// Fill painted for this surface.
   Color fillFor(LiquidDockTheme theme) {
@@ -411,6 +435,10 @@ class LiquidDockTheme {
       );
 
   /// Returns a copy with the given fields replaced.
+  ///
+  /// Nullable overrides such as [indicatorColor], [maxWidth], and the surface
+  /// slots keep their current value when omitted. Pass null to clear one
+  /// without changing the others.
   LiquidDockTheme copyWith({
     Brightness? brightness,
     Color? fillColor,
@@ -422,10 +450,10 @@ class LiquidDockTheme {
     Color? shadowColor,
     double? shadowBlur,
     Offset? shadowOffset,
-    Color? indicatorColor,
-    Gradient? indicatorGradient,
-    Color? indicatorBorderColor,
-    double? indicatorBorderWidth,
+    Object? indicatorColor = liquidDockUnset,
+    Object? indicatorGradient = liquidDockUnset,
+    Object? indicatorBorderColor = liquidDockUnset,
+    Object? indicatorBorderWidth = liquidDockUnset,
     double? indicatorHeight,
     double? indicatorRadius,
     double? indicatorInset,
@@ -449,7 +477,7 @@ class LiquidDockTheme {
     double? labelFontSize,
     double? labelHeight,
     FontWeight? labelWeight,
-    double? maxWidth,
+    Object? maxWidth = liquidDockUnset,
     Alignment? dockAlignment,
     double? minTouchTarget,
     double? maxTouchTarget,
@@ -459,10 +487,10 @@ class LiquidDockTheme {
     Duration? minimizeDuration,
     Duration? indicatorDuration,
     bool? opaque,
-    LiquidDockSurface? clusterSurface,
-    LiquidDockSurface? trailingSurface,
-    LiquidDockSurface? topSurface,
-    Color? plainBackground,
+    Object? clusterSurface = liquidDockUnset,
+    Object? trailingSurface = liquidDockUnset,
+    Object? topSurface = liquidDockUnset,
+    Object? plainBackground = liquidDockUnset,
     double? plainBackgroundOpacity,
   }) {
     return LiquidDockTheme(
@@ -476,10 +504,19 @@ class LiquidDockTheme {
       shadowColor: shadowColor ?? this.shadowColor,
       shadowBlur: shadowBlur ?? this.shadowBlur,
       shadowOffset: shadowOffset ?? this.shadowOffset,
-      indicatorColor: indicatorColor ?? this.indicatorColor,
-      indicatorGradient: indicatorGradient ?? this.indicatorGradient,
-      indicatorBorderColor: indicatorBorderColor ?? this.indicatorBorderColor,
-      indicatorBorderWidth: indicatorBorderWidth ?? this.indicatorBorderWidth,
+      indicatorColor: liquidDockCopy(indicatorColor, this.indicatorColor),
+      indicatorGradient: liquidDockCopy(
+        indicatorGradient,
+        this.indicatorGradient,
+      ),
+      indicatorBorderColor: liquidDockCopy(
+        indicatorBorderColor,
+        this.indicatorBorderColor,
+      ),
+      indicatorBorderWidth: liquidDockCopy(
+        indicatorBorderWidth,
+        this.indicatorBorderWidth,
+      ),
       indicatorHeight: indicatorHeight ?? this.indicatorHeight,
       indicatorRadius: indicatorRadius ?? this.indicatorRadius,
       indicatorInset: indicatorInset ?? this.indicatorInset,
@@ -503,7 +540,7 @@ class LiquidDockTheme {
       labelFontSize: labelFontSize ?? this.labelFontSize,
       labelHeight: labelHeight ?? this.labelHeight,
       labelWeight: labelWeight ?? this.labelWeight,
-      maxWidth: maxWidth ?? this.maxWidth,
+      maxWidth: liquidDockCopy(maxWidth, this.maxWidth),
       dockAlignment: dockAlignment ?? this.dockAlignment,
       minTouchTarget: minTouchTarget ?? this.minTouchTarget,
       maxTouchTarget: maxTouchTarget ?? this.maxTouchTarget,
@@ -514,10 +551,10 @@ class LiquidDockTheme {
       minimizeDuration: minimizeDuration ?? this.minimizeDuration,
       indicatorDuration: indicatorDuration ?? this.indicatorDuration,
       opaque: opaque ?? this.opaque,
-      clusterSurface: clusterSurface ?? this.clusterSurface,
-      trailingSurface: trailingSurface ?? this.trailingSurface,
-      topSurface: topSurface ?? this.topSurface,
-      plainBackground: plainBackground ?? this.plainBackground,
+      clusterSurface: liquidDockCopy(clusterSurface, this.clusterSurface),
+      trailingSurface: liquidDockCopy(trailingSurface, this.trailingSurface),
+      topSurface: liquidDockCopy(topSurface, this.topSurface),
+      plainBackground: liquidDockCopy(plainBackground, this.plainBackground),
       plainBackgroundOpacity:
           plainBackgroundOpacity ?? this.plainBackgroundOpacity,
     );

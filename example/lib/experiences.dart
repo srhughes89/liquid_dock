@@ -484,26 +484,31 @@ class GameAccessory extends StatelessWidget {
   const GameAccessory({
     super.key,
     required this.onResume,
+    required this.onOpen,
+    required this.live,
     required this.ink,
-    this.onOpen,
   });
 
-  /// Application resume action.
+  /// Marks the session active and opens the table.
   final VoidCallback onResume;
 
-  /// Opens the scoreboard. Falls back to [onResume].
-  final VoidCallback? onOpen;
+  /// Opens the scoreboard and leaves a paused session paused.
+  final VoidCallback onOpen;
+
+  /// Whether the playground session is active.
+  final bool live;
 
   /// Foreground color.
   final Color ink;
 
   @override
   Widget build(BuildContext context) {
+    final session = live ? 'Active' : 'Paused';
     return LiquidAccessoryPill(
       title: 'Harbor Raid',
-      subtitle: '4 players · Round 3',
-      onPressed: onOpen ?? onResume,
-      semanticLabel: 'Harbor Raid, 4 players, round 3. Resume game.',
+      subtitle: '$session · Round 3',
+      onPressed: onOpen,
+      semanticLabel: 'Harbor Raid, $session, round 3. Open scoreboard.',
       style: LiquidAccessoryStyle(titleColor: ink),
       artwork: const SizedBox(
         width: 36,
@@ -512,8 +517,12 @@ class GameAccessory extends StatelessWidget {
       ),
       accessoryActions: [
         LiquidAccessoryAction.primary(
-          icon: Icon(Icons.play_arrow, color: ink, size: 32),
-          label: 'Resume game',
+          icon: Icon(
+            live ? Icons.sports_esports : Icons.play_arrow,
+            color: ink,
+            size: 32,
+          ),
+          label: live ? 'Session active' : 'Resume game',
           iconSize: 32,
           color: ink,
           onPressed: onResume,
@@ -536,6 +545,7 @@ class MissionAccessory extends StatelessWidget {
     required this.onOpen,
     required this.onPause,
     required this.ink,
+    this.circular = true,
   });
 
   /// 0–1 progress owned by the example.
@@ -553,6 +563,9 @@ class MissionAccessory extends StatelessWidget {
   /// Foreground color.
   final Color ink;
 
+  /// Circular ring when true. A horizontal bar when false.
+  final bool circular;
+
   @override
   Widget build(BuildContext context) {
     final percent = (progress * 100).round();
@@ -560,7 +573,14 @@ class MissionAccessory extends StatelessWidget {
     return LiquidAccessoryPill(
       semanticLabel:
           'North pier survey. $status. $percent percent. Open mission.',
-      progress: progress,
+      progressIndicator: LiquidAccessoryProgress(
+        value: progress,
+        label: '$percent%',
+        kind: circular
+            ? LiquidAccessoryProgressKind.circular
+            : LiquidAccessoryProgressKind.horizontal,
+        color: ink,
+      ),
       onPressed: onOpen,
       style: LiquidAccessoryStyle(titleColor: ink, progressColor: ink),
       accessoryActions: [
@@ -1309,13 +1329,253 @@ class RecordingPlayerPage extends StatelessWidget {
   }
 }
 
+/// One fictional mission owned by the playground.
+class DemoMission {
+  /// Creates a mission row.
+  const DemoMission(this.title, this.status, this.progress);
+
+  /// Mission name.
+  final String title;
+
+  /// Running, Paused, or Review.
+  final String status;
+
+  /// This mission's own 0–1 progress. Not an aggregate.
+  final double progress;
+}
+
+/// Five fictional missions. None of these values is a package type.
+const demoMissions = <DemoMission>[
+  DemoMission('North pier survey', 'Running', 0.62),
+  DemoMission('Archive the west wing', 'Running', 0.41),
+  DemoMission('Measure the tide marks', 'Paused', 0.28),
+  DemoMission('Chart the lantern route', 'Review', 0.80),
+  DemoMission('Close the south lock', 'Running', 0.15),
+];
+
+/// Summary accessory for several active missions.
+class MissionFleetAccessory extends StatelessWidget {
+  /// Creates the multi-mission summary.
+  const MissionFleetAccessory({
+    super.key,
+    required this.missions,
+    required this.onOpen,
+    required this.ink,
+  });
+
+  /// Missions the playground is demonstrating.
+  final List<DemoMission> missions;
+
+  /// Opens the mission list. This is not a pause control.
+  final VoidCallback onOpen;
+
+  /// Foreground color.
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    final running = missions.where((mission) => mission.status == 'Running');
+    final paused = missions.where((mission) => mission.status == 'Paused');
+    final review = missions.where((mission) => mission.status == 'Review');
+    final summary =
+        '${running.length} running · ${paused.length} paused · ${review.length} review';
+    return LiquidAccessoryPill(
+      onPressed: onOpen,
+      semanticLabel:
+          '${missions.length} active missions. $summary. Open the list.',
+      builder: (context, presentation) {
+        final wide = presentation.maxWidth >= 160;
+        return Row(
+          children: [
+            Text(
+              '${missions.length}',
+              key: const Key('mission-fleet-count'),
+              style: TextStyle(
+                color: ink,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${missions.length} active missions',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: ink,
+                      fontWeight: FontWeight.w600,
+                      height: 1.1,
+                    ),
+                  ),
+                  if (wide)
+                    Text(
+                      summary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: ink.withValues(alpha: 0.72),
+                        fontSize: 12,
+                        height: 1.1,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (review.isNotEmpty)
+              Text(
+                'Review',
+                key: const Key('mission-review-badge'),
+                style: TextStyle(
+                  color: ink,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// List of the playground's active missions.
+class MissionBoardPage extends StatelessWidget {
+  /// Creates the mission list.
+  const MissionBoardPage({
+    super.key,
+    required this.missions,
+    required this.onOpen,
+  });
+
+  /// Missions to list.
+  final List<DemoMission> missions;
+
+  /// Opens one mission. The list does not pause the others.
+  final ValueChanged<DemoMission> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Active missions')),
+      body: ListView(
+        children: [
+          for (final mission in missions)
+            ListTile(
+              key: Key('mission-${mission.title}'),
+              title: Text(mission.title),
+              subtitle: Text(
+                '${mission.status} · ${(mission.progress * 100).round()}%',
+              ),
+              onTap: () => onOpen(mission),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cart that paints itself from the public slot description.
+class CartAccessory extends StatelessWidget {
+  /// Creates the cart demonstration.
+  const CartAccessory({
+    super.key,
+    required this.count,
+    required this.ink,
+    required this.ownSurface,
+    required this.onOpen,
+    required this.onReview,
+  });
+
+  /// Item count owned by the playground.
+  final int count;
+
+  /// Foreground color.
+  final Color ink;
+
+  /// Whether the cart paints its background instead of the dock.
+  final bool ownSurface;
+
+  /// Opens the cart summary.
+  final VoidCallback onOpen;
+
+  /// Review action. This does not open the summary.
+  final VoidCallback onReview;
+
+  @override
+  Widget build(BuildContext context) {
+    final slot = LiquidDockSlot.maybeOf(context);
+    final minimized = slot?.minimized ?? false;
+    final content = Row(
+      children: [
+        Expanded(
+          child: GestureDetector(
+            key: const Key('cart-body'),
+            behavior: HitTestBehavior.opaque,
+            onTap: onOpen,
+            child: Text(
+              minimized ? '$count' : '$count items in the cart',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: ink, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+        if (!minimized)
+          GestureDetector(
+            key: const Key('cart-review'),
+            behavior: HitTestBehavior.opaque,
+            onTap: onReview,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                'Review',
+                style: TextStyle(color: ink, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+      ],
+    );
+    final body = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: content,
+    );
+    if (!ownSurface) {
+      return LiquidDockAccessory(child: body);
+    }
+    final background =
+        slot?.theme?.resolvedPlainBackground ??
+        (slot?.style == LiquidDockStyle.plain
+            ? const Color(0xFFF4F1EA)
+            : const Color(0xFF2A2622));
+    return LiquidDockAccessory(
+      useDockSurface: false,
+      child: DecoratedBox(
+        key: const Key('cart-own-surface'),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        child: body,
+      ),
+    );
+  }
+}
+
 /// Scoreboard for the active fictional game.
 class GameTablePage extends StatelessWidget {
   /// Creates the game page.
-  const GameTablePage({super.key, required this.resumed});
+  const GameTablePage({super.key, required this.resumed, required this.live});
 
   /// Whether resume was the control that opened the page.
   final bool resumed;
+
+  /// Session state after this navigation.
+  final bool live;
 
   @override
   Widget build(BuildContext context) {
@@ -1328,6 +1588,8 @@ class GameTablePage extends StatelessWidget {
             resumed ? 'Resumed Harbor Raid' : 'Harbor Raid scoreboard',
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
           ),
+          const SizedBox(height: 8),
+          Text(live ? 'Session active' : 'Session paused'),
           const SizedBox(height: 8),
           const Text('Round 3 of 6. The scores are fictional.'),
           const SizedBox(height: 16),
@@ -1346,10 +1608,18 @@ class MissionDetailPage extends StatelessWidget {
   /// Creates the mission page.
   const MissionDetailPage({
     super.key,
+    this.title = 'North pier survey',
+    this.status,
     required this.paused,
     required this.progress,
     required this.onPause,
   });
+
+  /// Mission name.
+  final String title;
+
+  /// Status line. Null uses the pause flag.
+  final String? status;
 
   /// Whether the mission is paused.
   final bool paused;
@@ -1364,12 +1634,12 @@ class MissionDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final percent = (progress * 100).round();
     return Scaffold(
-      appBar: AppBar(title: const Text('North pier survey')),
+      appBar: AppBar(title: Text(title)),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           Text(
-            paused ? 'Paused' : 'In progress',
+            status ?? (paused ? 'Paused' : 'In progress'),
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),

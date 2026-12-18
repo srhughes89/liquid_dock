@@ -33,7 +33,13 @@ library;
 
 export 'src/liquid_dock.dart'
     show LiquidDock, LiquidDockPlainBuilder, LiquidDockPlainScope;
-export 'src/rendering/dock_row.dart' show LiquidDockSlot;
+export 'src/rendering/dock_row.dart' show LiquidDockAccessory, LiquidDockSlot;
+export 'src/accessories/liquid_accessory_progress.dart'
+    show
+        LiquidAccessoryProgress,
+        LiquidAccessoryProgressKind,
+        LiquidAccessoryProgressView;
+export 'src/liquid_dock_unset.dart' show liquidDockUnset, liquidDockCopy;
 export 'src/accessories/liquid_accessory_action.dart'
     show LiquidAccessoryAction, LiquidAccessoryActionButton;
 export 'src/accessories/liquid_accessory_pill.dart'

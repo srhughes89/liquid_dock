@@ -39,6 +39,7 @@ class LiquidDock extends StatefulWidget {
     this.hideTopAccessoryWhenKeyboardOpen = false,
     this.keyboardDismissLabel = 'Dismiss keyboard',
     this.keyboardDismissIcon,
+    this.keyboardDismissColor,
     this.onChanged,
     this.onMetrics,
   });
@@ -107,6 +108,14 @@ class LiquidDock extends StatefulWidget {
 
   /// Replaces the default keyboard-hide glyph. Null draws that glyph.
   final Widget? keyboardDismissIcon;
+
+  /// Foreground for the default keyboard-hide glyph.
+  ///
+  /// Null uses [LiquidDockTheme.labelColor], the same content foreground a
+  /// search control uses when it does not set its own color. This is not the
+  /// navigation selection color. A custom [keyboardDismissIcon] keeps whatever
+  /// color it was given.
+  final Color? keyboardDismissColor;
 
   /// Called after controller state changes.
   final ValueChanged<LiquidDockSelection>? onChanged;
@@ -364,6 +373,7 @@ class _LiquidDockState extends State<LiquidDock> {
       hideClusterWhenKeyboardOpen: widget.hideClusterWhenKeyboardOpen,
       keyboardDismissLabel: widget.keyboardDismissLabel,
       keyboardDismissIcon: widget.keyboardDismissIcon,
+      keyboardDismissColor: widget.keyboardDismissColor,
     );
     return _LiquidDockScope(
       controller: _controller,
@@ -392,6 +402,7 @@ class _FoundationSurface extends StatelessWidget {
     required this.hideClusterWhenKeyboardOpen,
     required this.keyboardDismissLabel,
     required this.keyboardDismissIcon,
+    required this.keyboardDismissColor,
   });
 
   final List<LiquidDockItem> items;
@@ -409,6 +420,7 @@ class _FoundationSurface extends StatelessWidget {
   final bool hideClusterWhenKeyboardOpen;
   final String keyboardDismissLabel;
   final Widget? keyboardDismissIcon;
+  final Color? keyboardDismissColor;
 
   @override
   Widget build(BuildContext context) {
@@ -489,7 +501,17 @@ class _FoundationSurface extends StatelessWidget {
                         alignment: Alignment.topCenter,
                         minHeight: theme.topAccessoryHeight,
                         maxHeight: theme.topAccessoryHeight,
-                        child: Offstage(offstage: hideTop, child: topAccessory),
+                        child: Offstage(
+                          offstage: hideTop,
+                          child: _hostedSlot(
+                            context,
+                            plain: true,
+                            compact: false,
+                            between: false,
+                            height: theme.topAccessoryHeight,
+                            child: topAccessory!,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -500,6 +522,46 @@ class _FoundationSurface extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _hosted(Widget child, {required bool plain}) {
+    final explicit = child is LiquidDockAccessory;
+    final plate = explicit ? child.useDockSurface : !plain;
+    if (!plate) {
+      return child;
+    }
+    if (plain) {
+      return _PlainAccessorySurface(theme: theme, child: child);
+    }
+    return _AccessoryPlate(
+      style: style,
+      theme: theme,
+      surface: theme.topSurface,
+      sigma: theme.topSurface?.blurSigma ?? theme.topAccessoryBlurSigma,
+      child: child,
+    );
+  }
+
+  Widget _hostedSlot(
+    BuildContext context, {
+    required bool plain,
+    required bool compact,
+    required bool between,
+    required double height,
+    required Widget child,
+  }) {
+    final media = MediaQuery.maybeOf(context);
+    return LiquidDockSlot(
+      compact: compact,
+      betweenControls: between,
+      style: plain ? LiquidDockStyle.plain : LiquidDockStyle.glass,
+      keyboardVisible: (media?.viewInsets.bottom ?? 0) > 0,
+      reduceMotion: media?.disableAnimations ?? false,
+      maxWidth: MediaQuery.sizeOf(context).width,
+      maxHeight: height,
+      theme: theme,
+      child: _hosted(child, plain: plain),
     );
   }
 
@@ -539,13 +601,7 @@ class _FoundationSurface extends StatelessWidget {
           );
     final topChild = topAccessory == null
         ? null
-        : _AccessoryPlate(
-            style: style,
-            theme: theme,
-            surface: theme.topSurface,
-            sigma: theme.topSurface?.blurSigma ?? theme.topAccessoryBlurSigma,
-            child: topAccessory!,
-          );
+        : _hosted(topAccessory!, plain: false);
     return DockRow(
       cluster: cluster,
       trailing: trailingPlate,
@@ -569,7 +625,7 @@ class _FoundationSurface extends StatelessWidget {
                   shadowBlur: theme.trailingSurface?.shadowBlur,
                   child: _KeyboardDismiss(
                     label: keyboardDismissLabel,
-                    color: theme.selectedColor,
+                    color: keyboardDismissColor ?? theme.labelColor,
                     icon: keyboardDismissIcon,
                     onPressed: () {
                       FocusManager.instance.primaryFocus?.unfocus();
@@ -622,6 +678,25 @@ class _KeyboardDismiss extends StatelessWidget {
   }
 }
 
+class _PlainAccessorySurface extends StatelessWidget {
+  const _PlainAccessorySurface({required this.theme, required this.child});
+
+  final LiquidDockTheme theme;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      key: const Key('liquid-dock-plain-accessory-surface'),
+      decoration: BoxDecoration(
+        color: theme.resolvedPlainBackground,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      child: child,
+    );
+  }
+}
+
 class _AccessoryPlate extends StatelessWidget {
   const _AccessoryPlate({
     required this.style,
@@ -639,9 +714,14 @@ class _AccessoryPlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (surface != null && !surface!.plated) return child;
+    final hosted = child;
+    if (surface != null && !surface!.plated) return hosted;
+    if (hosted is LiquidDockAccessory && !hosted.useDockSurface) {
+      return hosted;
+    }
     final glass = style == LiquidDockStyle.glass;
     return DockPlate(
+      key: const Key('liquid-dock-accessory-plate'),
       theme: theme,
       sigma: glass && !theme.opaque ? sigma : 0,
       color:

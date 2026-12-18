@@ -1,17 +1,28 @@
 import 'package:flutter/widgets.dart';
 
+import '../liquid_dock_configuration.dart';
 import '../liquid_dock_controller.dart';
 import '../liquid_dock_metrics.dart';
 import '../liquid_dock_motion.dart';
 import '../liquid_dock_theme.dart';
 
-/// Tells an accessory whether it is in the expanded band or the minimized row.
+/// Tells an accessory how the dock is presenting its slot.
+///
+/// Custom accessories read this instead of reaching into the dock. [maxWidth]
+/// and [maxHeight] are the slot the dock reserved, including while the
+/// accessory is temporarily offstage for a transition.
 class LiquidDockSlot extends InheritedWidget {
   /// Creates a slot description.
   const LiquidDockSlot({
     super.key,
     required this.compact,
     required this.betweenControls,
+    this.style = LiquidDockStyle.glass,
+    this.keyboardVisible = false,
+    this.reduceMotion = false,
+    this.maxWidth = double.infinity,
+    this.maxHeight = double.infinity,
+    this.theme,
     required super.child,
   });
 
@@ -21,6 +32,27 @@ class LiquidDockSlot extends InheritedWidget {
   /// Whether this accessory is sitting between the two minimized controls.
   final bool betweenControls;
 
+  /// Plain or Liquid renderer.
+  final LiquidDockStyle style;
+
+  /// Whether the software keyboard is covering the bottom of the screen.
+  final bool keyboardVisible;
+
+  /// Whether the platform asked for reduced motion.
+  final bool reduceMotion;
+
+  /// Width the dock reserved for this accessory.
+  final double maxWidth;
+
+  /// Height the dock reserved for this accessory.
+  final double maxHeight;
+
+  /// Theme painting the dock. Null when the slot is built outside one.
+  final LiquidDockTheme? theme;
+
+  /// Whether the accessory should use its minimized layout.
+  bool get minimized => compact || betweenControls;
+
   /// The slot above [context], if the dock provided one.
   static LiquidDockSlot? maybeOf(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<LiquidDockSlot>();
@@ -29,8 +61,39 @@ class LiquidDockSlot extends InheritedWidget {
   @override
   bool updateShouldNotify(LiquidDockSlot oldWidget) {
     return compact != oldWidget.compact ||
-        betweenControls != oldWidget.betweenControls;
+        betweenControls != oldWidget.betweenControls ||
+        style != oldWidget.style ||
+        keyboardVisible != oldWidget.keyboardVisible ||
+        reduceMotion != oldWidget.reduceMotion ||
+        maxWidth != oldWidget.maxWidth ||
+        maxHeight != oldWidget.maxHeight ||
+        theme != oldWidget.theme;
   }
+}
+
+/// Hosts a custom accessory and chooses who paints its background.
+///
+/// The dock plates the child when [useDockSurface] is true: glass in Liquid
+/// mode and the opaque Plain accessory container in Plain mode. Set
+/// [useDockSurface] false when the child paints its own surface, so the dock
+/// does not add a second background. Omitting this widget keeps the historical
+/// behavior: Liquid slots are plated and Plain slots are not.
+class LiquidDockAccessory extends StatelessWidget {
+  /// Creates an accessory host.
+  const LiquidDockAccessory({
+    super.key,
+    this.useDockSurface = true,
+    required this.child,
+  });
+
+  /// Whether the dock paints the slot background.
+  final bool useDockSurface;
+
+  /// Accessory content.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 /// Widths for the cluster, the middle, and the trailing slot.
@@ -312,6 +375,7 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
   Rect _toRect = Rect.zero;
   double _width = 0;
   bool _suppress = false;
+  Size _slotSize = Size.zero;
 
   @override
   void initState() {
@@ -367,6 +431,29 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
 
   _DockFrame _shown(double maxWidth) {
     return _DockFrame.lerp(_from, _to, _t).fitted(maxWidth);
+  }
+
+  LiquidDockSlot _slot({
+    Key? key,
+    required bool compact,
+    required bool between,
+    required double width,
+    required double height,
+    required Widget child,
+  }) {
+    final media = MediaQuery.maybeOf(context);
+    return LiquidDockSlot(
+      key: key,
+      compact: compact,
+      betweenControls: between,
+      style: widget.liquid ? LiquidDockStyle.glass : LiquidDockStyle.plain,
+      keyboardVisible: (media?.viewInsets.bottom ?? 0) > 0,
+      reduceMotion: media?.disableAnimations ?? false,
+      maxWidth: width > 0 ? width : widget.theme.topAccessoryHeight,
+      maxHeight: height > 0 ? height : widget.theme.topAccessoryHeight,
+      theme: widget.theme,
+      child: child,
+    );
   }
 
   Rect _placement(_DockFrame frame, double maxWidth) {
@@ -461,6 +548,9 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
         final frame = _shown(maxWidth);
         final slots = frame.slots;
         final rect = widget.top == null ? Rect.zero : _shownRect(maxWidth);
+        if (rect.width > 0 && rect.height > 0) {
+          _slotSize = rect.size;
+        }
         final betweenNow = _to.between && _t > 0;
         return FocusTraversalGroup(
           policy: ReadingOrderTraversalPolicy(),
@@ -504,20 +594,24 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
                     width: rect.width,
                     height: rect.height,
                     child: ClipRect(
-                      child: LiquidDockSlot(
+                      child: _slot(
                         key: _topKey,
                         compact: frame.between || betweenNow,
-                        betweenControls: betweenNow,
+                        between: betweenNow,
+                        width: rect.width,
+                        height: rect.height,
                         child: widget.top!,
                       ),
                     ),
                   ),
                 if (widget.top != null && (rect.width <= 0 || rect.height <= 0))
                   Offstage(
-                    child: LiquidDockSlot(
+                    child: _slot(
                       key: _topKey,
                       compact: false,
-                      betweenControls: false,
+                      between: false,
+                      width: _slotSize.width,
+                      height: _slotSize.height,
                       child: widget.top!,
                     ),
                   ),

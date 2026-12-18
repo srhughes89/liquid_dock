@@ -7,6 +7,7 @@ import '../liquid_dock.dart';
 import '../liquid_dock_chrome.dart';
 import '../liquid_dock_configuration.dart';
 import '../liquid_dock_controller.dart';
+import '../liquid_dock_theme.dart';
 import 'accessory_glyphs.dart';
 
 /// Search control for the dock's trailing slot.
@@ -302,6 +303,7 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
     final expanded = dock?.trailingExpanded ?? _focus.hasFocus;
     final color =
         widget.foregroundColor ??
+        LiquidDockThemeHost.maybeOf(context)?.labelColor ??
         DefaultTextStyle.of(context).style.color ??
         const Color(0xFFFFFFFF);
     final icon = widget.icon ?? AccessoryGlyph.search(color: color);

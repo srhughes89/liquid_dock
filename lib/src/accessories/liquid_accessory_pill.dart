@@ -6,8 +6,10 @@ import 'package:flutter/widgets.dart';
 import '../liquid_dock_chrome.dart';
 import '../liquid_dock_configuration.dart';
 import '../liquid_dock_theme.dart';
+import '../liquid_dock_unset.dart';
 import '../rendering/dock_row.dart';
 import 'liquid_accessory_action.dart';
+import 'liquid_accessory_progress.dart';
 import 'liquid_artwork_style.dart';
 
 /// How much room an accessory has, and whether the dock is minimized.
@@ -19,6 +21,9 @@ class LiquidAccessoryPresentation {
     required this.betweenControls,
     required this.maxWidth,
     required this.maxHeight,
+    this.style = LiquidDockStyle.glass,
+    this.keyboardVisible = false,
+    this.reduceMotion = false,
   });
 
   /// Whether the navigation cluster is compact.
@@ -32,6 +37,15 @@ class LiquidAccessoryPresentation {
 
   /// Height offered to the pill.
   final double maxHeight;
+
+  /// Plain or Liquid renderer.
+  final LiquidDockStyle style;
+
+  /// Whether the software keyboard is open.
+  final bool keyboardVisible;
+
+  /// Whether the platform asked for reduced motion.
+  final bool reduceMotion;
 }
 
 /// Builds accessory content from the current presentation.
@@ -132,11 +146,14 @@ class LiquidAccessoryStyle {
   final double shadowBlur;
 
   /// A copy with the given fields replaced.
+  ///
+  /// Omit a nullable field to keep it. Pass null to clear it. The sentinel
+  /// [liquidDockUnset] is the default, so an omitted argument is not a clear.
   LiquidAccessoryStyle copyWith({
-    Color? fillColor,
+    Object? fillColor = liquidDockUnset,
     double? fillOpacity,
     double? blurSigma,
-    Color? borderColor,
+    Object? borderColor = liquidDockUnset,
     double? borderWidth,
     double? radius,
     EdgeInsets? padding,
@@ -144,21 +161,21 @@ class LiquidAccessoryStyle {
     double? titleSize,
     double? subtitleSize,
     FontWeight? titleWeight,
-    Color? titleColor,
-    Color? subtitleColor,
-    Color? progressColor,
-    Color? accentColor,
-    BorderRadius? borderRadius,
-    Gradient? fillGradient,
+    Object? titleColor = liquidDockUnset,
+    Object? subtitleColor = liquidDockUnset,
+    Object? progressColor = liquidDockUnset,
+    Object? accentColor = liquidDockUnset,
+    Object? borderRadius = liquidDockUnset,
+    Object? fillGradient = liquidDockUnset,
     EdgeInsets? margin,
-    Color? shadowColor,
+    Object? shadowColor = liquidDockUnset,
     double? shadowBlur,
   }) {
     return LiquidAccessoryStyle(
-      fillColor: fillColor ?? this.fillColor,
+      fillColor: liquidDockCopy(fillColor, this.fillColor),
       fillOpacity: fillOpacity ?? this.fillOpacity,
       blurSigma: blurSigma ?? this.blurSigma,
-      borderColor: borderColor ?? this.borderColor,
+      borderColor: liquidDockCopy(borderColor, this.borderColor),
       borderWidth: borderWidth ?? this.borderWidth,
       radius: radius ?? this.radius,
       padding: padding ?? this.padding,
@@ -166,14 +183,14 @@ class LiquidAccessoryStyle {
       titleSize: titleSize ?? this.titleSize,
       subtitleSize: subtitleSize ?? this.subtitleSize,
       titleWeight: titleWeight ?? this.titleWeight,
-      titleColor: titleColor ?? this.titleColor,
-      subtitleColor: subtitleColor ?? this.subtitleColor,
-      progressColor: progressColor ?? this.progressColor,
-      accentColor: accentColor ?? this.accentColor,
-      borderRadius: borderRadius ?? this.borderRadius,
-      fillGradient: fillGradient ?? this.fillGradient,
+      titleColor: liquidDockCopy(titleColor, this.titleColor),
+      subtitleColor: liquidDockCopy(subtitleColor, this.subtitleColor),
+      progressColor: liquidDockCopy(progressColor, this.progressColor),
+      accentColor: liquidDockCopy(accentColor, this.accentColor),
+      borderRadius: liquidDockCopy(borderRadius, this.borderRadius),
+      fillGradient: liquidDockCopy(fillGradient, this.fillGradient),
       margin: margin ?? this.margin,
-      shadowColor: shadowColor ?? this.shadowColor,
+      shadowColor: liquidDockCopy(shadowColor, this.shadowColor),
       shadowBlur: shadowBlur ?? this.shadowBlur,
     );
   }
@@ -198,6 +215,7 @@ class LiquidAccessoryPill extends StatelessWidget {
     this.accessoryActions = const <LiquidAccessoryAction>[],
     this.artworkStyle,
     this.progress,
+    this.progressIndicator,
     this.onPressed,
     this.style,
     this.semanticLabel,
@@ -233,8 +251,15 @@ class LiquidAccessoryPill extends StatelessWidget {
   /// Artwork colors. Applied in Plain mode and ignored in Liquid mode.
   final LiquidArtworkStyle? artworkStyle;
 
-  /// Progress from 0 to 1. Null hides the bar.
+  /// Determinate horizontal progress from 0 to 1. Null hides it.
+  ///
+  /// Prefer [progressIndicator] when the accessory needs a ring, a label,
+  /// indeterminate motion, or its own colors. This value is the historical
+  /// bar and is ignored when [progressIndicator] is set.
   final double? progress;
+
+  /// Structured progress. Null falls back to [progress].
+  final LiquidAccessoryProgress? progressIndicator;
 
   /// Called when the body is tapped. Action buttons keep their own gestures.
   final VoidCallback? onPressed;
@@ -256,6 +281,12 @@ class LiquidAccessoryPill extends StatelessWidget {
           betweenControls: slot?.betweenControls ?? false,
           maxWidth: constraints.maxWidth,
           maxHeight: constraints.maxHeight,
+          style: slot?.style ?? LiquidDockChrome.styleOf(context),
+          keyboardVisible:
+              slot?.keyboardVisible ??
+              MediaQuery.viewInsetsOf(context).bottom > 0,
+          reduceMotion:
+              slot?.reduceMotion ?? MediaQuery.disableAnimationsOf(context),
         );
         final body = _body(context, presentation, resolved);
         final content = Padding(
@@ -333,6 +364,20 @@ class LiquidAccessoryPill extends StatelessWidget {
     final titleSize = scaler.scale(resolved.titleSize);
     final subtitleSize = scaler.scale(resolved.subtitleSize);
     final lead = leading ?? artwork;
+    final resolvedProgress =
+        progressIndicator ??
+        (progress == null ? null : LiquidAccessoryProgress.bar(progress!));
+    final showProgress =
+        resolvedProgress != null &&
+        resolvedProgress.shows(
+          plain: LiquidDockChrome.styleOf(context) == LiquidDockStyle.plain,
+          minimized: presentation.compact || presentation.betweenControls,
+        );
+    final progressColor =
+        resolvedProgress?.color ??
+        resolved.progressColor ??
+        titleColor ??
+        const Color(0xFFFFFFFF);
     final custom = builder?.call(context, presentation) ?? child;
     final padding = _fittedPadding(
       resolved.padding,
@@ -398,7 +443,11 @@ class LiquidAccessoryPill extends StatelessWidget {
           ),
     ];
     final trailingActions = <Widget>[...actions, ...structured];
-    final sides = (lead != null ? 1 : 0) + trailingActions.length;
+    final circular =
+        showProgress &&
+        resolvedProgress.kind == LiquidAccessoryProgressKind.circular;
+    final sides =
+        (lead != null ? 1 : 0) + (circular ? 1 : 0) + trailingActions.length;
     final inner = presentation.maxWidth.isFinite
         ? math.max(0.0, presentation.maxWidth - padding.horizontal)
         : double.infinity;
@@ -435,6 +484,24 @@ class LiquidAccessoryPill extends StatelessWidget {
       );
     }
 
+    final ring = circular
+        ? LiquidAccessoryProgressView(
+            progress: resolvedProgress,
+            color: progressColor,
+            diameter: math.min(
+              resolvedProgress.extent ?? 32,
+              math.max(
+                18.0,
+                presentation.maxHeight.isFinite
+                    ? presentation.maxHeight * 0.62
+                    : 32,
+              ),
+            ),
+            reduceMotion:
+                presentation.reduceMotion ||
+                (MediaQuery.maybeDisableAnimationsOf(context) ?? false),
+          )
+        : null;
     final bodyChildren = <Widget>[
       if (lead != null) ...[side(lead), SizedBox(width: gap)],
       Expanded(child: text),
@@ -449,27 +516,40 @@ class LiquidAccessoryPill extends StatelessWidget {
             child: Row(children: bodyChildren),
           );
 
+    final barSpec = showProgress ? resolvedProgress : null;
+    final bar = barSpec?.kind == LiquidAccessoryProgressKind.horizontal;
+    final barHeight = bar
+        ? math.max(4.0, barSpec?.extent ?? barSpec?.strokeWidth ?? 4)
+        : 0.0;
     return Stack(
       alignment: Alignment.bottomCenter,
       children: [
-        Row(
-          children: [
-            Expanded(child: bodyTap),
-            for (final action in trailingActions) ...[
-              SizedBox(width: gap),
-              side(action),
+        Padding(
+          padding: EdgeInsets.only(bottom: barHeight == 0 ? 0 : barHeight + 4),
+          child: Row(
+            children: [
+              if (ring != null) ...[ring, SizedBox(width: gap)],
+              Expanded(child: bodyTap),
+              for (final action in trailingActions) ...[
+                SizedBox(width: gap),
+                side(action),
+              ],
             ],
-          ],
+          ),
         ),
-        if (progress != null)
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: _ProgressBar(
-              value: progress!.clamp(0, 1),
-              color:
-                  resolved.progressColor ??
-                  titleColor ??
-                  const Color(0xFFFFFFFF),
+        if (bar)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: barHeight,
+            child: LiquidAccessoryProgressView(
+              progress: barSpec!,
+              color: progressColor,
+              diameter: barHeight,
+              reduceMotion:
+                  presentation.reduceMotion ||
+                  (MediaQuery.maybeDisableAnimationsOf(context) ?? false),
             ),
           ),
       ],
@@ -550,32 +630,6 @@ class LiquidAccessoryPill extends StatelessWidget {
           sigmaY: resolved.blurSigma,
         ),
         child: decorated,
-      ),
-    );
-  }
-}
-
-class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.value, required this.color});
-
-  final double value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 3,
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: FractionallySizedBox(
-          widthFactor: value,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-        ),
       ),
     );
   }
