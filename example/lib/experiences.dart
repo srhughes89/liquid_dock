@@ -23,6 +23,7 @@ class ExperiencePage extends StatelessWidget {
     required this.onScroll,
     required this.ink,
     this.notice,
+    this.actions = const [],
   });
 
   /// Which catalog to show.
@@ -45,6 +46,9 @@ class ExperiencePage extends StatelessWidget {
 
   /// Application notice, such as a mission the pill opened.
   final String? notice;
+
+  /// Simulation controls owned by this demonstration.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +85,10 @@ class ExperiencePage extends StatelessWidget {
                 fontSize: 14,
               ),
             ),
+            if (actions.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, runSpacing: 8, children: actions),
+            ],
             if (notice != null) ...[
               const SizedBox(height: 12),
               Text(

@@ -17,9 +17,14 @@ void main() {
     await tester.pump();
     expect(find.text('Liquid Dock'), findsOneWidget);
     expect(find.text('Listening room'), findsOneWidget);
-    expect(find.text('Glass'), findsOneWidget);
+    expect(find.text('Media'), findsOneWidget);
+    expect(find.text('Games'), findsOneWidget);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
     expect(find.text('Plain'), findsOneWidget);
-    expect(find.text('Opaque'), findsOneWidget);
+    expect(find.text('Reset to defaults'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close settings'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Lab'));
     await tester.pumpAndSettle();
     expect(find.text('Panel 0'), findsOneWidget);
@@ -59,14 +64,9 @@ void main() {
     );
     expect(slot.width, greaterThan(120), reason: 'trailing slot $slot');
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(LiquidSearchPill),
-        matching: find.bySemanticsLabel('Dismiss search'),
-      ),
-    );
+    await tester.tap(find.byIcon(Icons.home_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Game'));
+    await tester.tap(find.text('Games'));
     await tester.pumpAndSettle();
     expect(find.text('Harbor Raid'), findsWidgets);
     expect(tester.takeException(), isNull);

@@ -31,6 +31,8 @@ void main() {
     await tester.pumpWidget(const LiquidDockExampleApp());
     await tester.pump();
 
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Build info'));
     await tester.pumpAndSettle();
 
