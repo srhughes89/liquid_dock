@@ -23,4 +23,5 @@ Unpublished.
 - `maxWidth` and `dockAlignment` size and place the dock inside the parent slot.
 - Slot widths are fitted to the row on every frame, including while a slot is inserted or the parent narrows.
 - An expanded trailing slot keeps a wide field on the plain bar as well as on glass.
+- Expanded search clear and dismiss controls use a 44 logical pixel target when the slot is at least that tall. Narrower slots keep the control inside the slot.
 - Accessory actions stay separate accessibility nodes from the pill body.

@@ -249,6 +249,9 @@ void main() {
     expect(find.text('harbor'), findsNothing);
     expect(find.text('Find something'), findsOneWidget);
     expect(controller.trailingExpanded, isTrue);
+    final dismiss = tester.getSize(find.bySemanticsLabel('Dismiss search'));
+    expect(dismiss.width, greaterThanOrEqualTo(44));
+    expect(dismiss.height, greaterThanOrEqualTo(44));
     expect(tester.takeException(), isNull);
   });
 

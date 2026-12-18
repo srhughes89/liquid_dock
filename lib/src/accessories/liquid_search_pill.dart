@@ -279,7 +279,7 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
       return const SizedBox.shrink();
     }
     final iconExtent = math.min(22.0, math.min(width, height));
-    final buttonExtent = math.min(36.0, height);
+    final buttonExtent = math.min(44.0, height);
     final pad = width >= 180 ? 12.0 : (width >= 120 ? 8.0 : 0.0);
     final inner = math.max(0.0, width - pad * 2);
     const fieldMin = 8.0;
