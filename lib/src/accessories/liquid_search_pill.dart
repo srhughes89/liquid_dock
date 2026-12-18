@@ -361,7 +361,7 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
     final width = constraints.maxWidth.isFinite ? constraints.maxWidth : 0.0;
     final height = constraints.maxHeight.isFinite
         ? constraints.maxHeight
-        : 36.0;
+        : 48.0;
     if (width < 1 || height < 1) {
       return const SizedBox.shrink();
     }
@@ -381,54 +381,76 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
         child: FittedBox(fit: BoxFit.scaleDown, child: glyph),
       );
     }
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: pad),
-      child: Row(
-        children: [
-          glyph,
-          if (gap > 0) SizedBox(width: gap),
-          Expanded(
-            child: Stack(
-              alignment: AlignmentDirectional.centerStart,
-              children: [
-                if (_text.text.isEmpty)
-                  IgnorePointer(
-                    child: Text(
-                      widget.hint,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: color.withValues(alpha: 0.62),
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                EditableText(
-                  controller: _text,
-                  focusNode: _focus,
-                  style: TextStyle(color: color, fontSize: 16),
-                  cursorColor: color,
-                  backgroundCursorColor: const Color(0x00000000),
-                  textAlign: TextAlign.start,
-                  keyboardType: TextInputType.text,
-                  textInputAction: TextInputAction.search,
-                  onChanged: widget.onChanged,
-                  onSubmitted: widget.onSubmitted,
-                ),
-              ],
-            ),
-          ),
-          if (showClear) ...[
+    const fieldStyle = TextStyle(fontSize: 16, height: 1.2);
+    return SizedBox(
+      key: const Key('liquid-dock-search-field'),
+      width: width,
+      height: height,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: pad),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            glyph,
             if (gap > 0) SizedBox(width: gap),
-            _IconButton(
-              label: widget.clearLabel,
-              extent: hit,
-              visual: math.min(16.0, hit * 0.4),
-              onPressed: _clear,
-              child: widget.clearIcon ?? AccessoryGlyph.clear(color: color),
+            Expanded(
+              child: ClipRect(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Stack(
+                    alignment: AlignmentDirectional.centerStart,
+                    children: [
+                      if (_text.text.isEmpty)
+                        IgnorePointer(
+                          child: Text(
+                            widget.hint,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: fieldStyle.copyWith(
+                              color: color.withValues(alpha: 0.62),
+                            ),
+                            strutStyle: const StrutStyle(
+                              fontSize: 16,
+                              height: 1.2,
+                              forceStrutHeight: true,
+                            ),
+                          ),
+                        ),
+                      EditableText(
+                        controller: _text,
+                        focusNode: _focus,
+                        style: fieldStyle.copyWith(color: color),
+                        strutStyle: const StrutStyle(
+                          fontSize: 16,
+                          height: 1.2,
+                          forceStrutHeight: true,
+                        ),
+                        cursorColor: color,
+                        backgroundCursorColor: const Color(0x00000000),
+                        textAlign: TextAlign.start,
+                        maxLines: 1,
+                        keyboardType: TextInputType.text,
+                        textInputAction: TextInputAction.search,
+                        onChanged: widget.onChanged,
+                        onSubmitted: widget.onSubmitted,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
+            if (showClear) ...[
+              if (gap > 0) SizedBox(width: gap),
+              _IconButton(
+                label: widget.clearLabel,
+                extent: math.min(hit, height),
+                visual: math.min(16.0, hit * 0.4),
+                onPressed: _clear,
+                child: widget.clearIcon ?? AccessoryGlyph.clear(color: color),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

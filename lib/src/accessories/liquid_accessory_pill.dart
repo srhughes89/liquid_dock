@@ -3,7 +3,12 @@ import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 
+import '../liquid_dock_chrome.dart';
+import '../liquid_dock_configuration.dart';
+import '../liquid_dock_theme.dart';
 import '../rendering/dock_row.dart';
+import 'liquid_accessory_action.dart';
+import 'liquid_artwork_style.dart';
 
 /// How much room an accessory has, and whether the dock is minimized.
 @immutable
@@ -58,6 +63,12 @@ class LiquidAccessoryStyle {
     this.titleColor,
     this.subtitleColor,
     this.progressColor,
+    this.accentColor,
+    this.borderRadius,
+    this.fillGradient,
+    this.margin = EdgeInsets.zero,
+    this.shadowColor,
+    this.shadowBlur = 0,
   });
 
   /// Fill. Null skips the pill's own background.
@@ -102,6 +113,24 @@ class LiquidAccessoryStyle {
   /// Progress bar color. Null uses the title color.
   final Color? progressColor;
 
+  /// Default color for actions that do not set one.
+  final Color? accentColor;
+
+  /// Corner radii. Null uses [radius] on every corner.
+  final BorderRadius? borderRadius;
+
+  /// Fill gradient. When set, it replaces [fillColor].
+  final Gradient? fillGradient;
+
+  /// Space outside the surface.
+  final EdgeInsets margin;
+
+  /// Shadow color. Used when [shadowBlur] is positive.
+  final Color? shadowColor;
+
+  /// Shadow blur. Zero skips the shadow.
+  final double shadowBlur;
+
   /// A copy with the given fields replaced.
   LiquidAccessoryStyle copyWith({
     Color? fillColor,
@@ -118,6 +147,12 @@ class LiquidAccessoryStyle {
     Color? titleColor,
     Color? subtitleColor,
     Color? progressColor,
+    Color? accentColor,
+    BorderRadius? borderRadius,
+    Gradient? fillGradient,
+    EdgeInsets? margin,
+    Color? shadowColor,
+    double? shadowBlur,
   }) {
     return LiquidAccessoryStyle(
       fillColor: fillColor ?? this.fillColor,
@@ -134,6 +169,12 @@ class LiquidAccessoryStyle {
       titleColor: titleColor ?? this.titleColor,
       subtitleColor: subtitleColor ?? this.subtitleColor,
       progressColor: progressColor ?? this.progressColor,
+      accentColor: accentColor ?? this.accentColor,
+      borderRadius: borderRadius ?? this.borderRadius,
+      fillGradient: fillGradient ?? this.fillGradient,
+      margin: margin ?? this.margin,
+      shadowColor: shadowColor ?? this.shadowColor,
+      shadowBlur: shadowBlur ?? this.shadowBlur,
     );
   }
 }
@@ -154,6 +195,8 @@ class LiquidAccessoryPill extends StatelessWidget {
     this.child,
     this.builder,
     this.actions = const <Widget>[],
+    this.accessoryActions = const <LiquidAccessoryAction>[],
+    this.artworkStyle,
     this.progress,
     this.onPressed,
     this.style,
@@ -184,6 +227,12 @@ class LiquidAccessoryPill extends StatelessWidget {
   /// Widgets after the body, such as buttons.
   final List<Widget> actions;
 
+  /// Structured actions. Each one chooses which presentations show it.
+  final List<LiquidAccessoryAction> accessoryActions;
+
+  /// Artwork colors. Applied in Plain mode and ignored in Liquid mode.
+  final LiquidArtworkStyle? artworkStyle;
+
   /// Progress from 0 to 1. Null hides the bar.
   final double? progress;
 
@@ -199,7 +248,7 @@ class LiquidAccessoryPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final slot = LiquidDockSlot.maybeOf(context);
-    final resolved = style ?? const LiquidAccessoryStyle();
+    final resolved = _resolvedStyle(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final presentation = LiquidAccessoryPresentation(
@@ -215,7 +264,7 @@ class LiquidAccessoryPill extends StatelessWidget {
         );
         final labeled = Semantics(
           container: true,
-          explicitChildNodes: actions.isNotEmpty,
+          explicitChildNodes: actions.isNotEmpty || accessoryActions.isNotEmpty,
           button: onPressed != null,
           label: semanticLabel ?? title,
           onTap: onPressed,
@@ -227,9 +276,55 @@ class LiquidAccessoryPill extends StatelessWidget {
                   child: content,
                 ),
         );
-        return _surface(resolved, labeled);
+        final painted = _surface(context, resolved, labeled);
+        final plain =
+            LiquidDockChrome.styleOf(context) == LiquidDockStyle.plain;
+        if (!plain || !constraints.maxHeight.isFinite) {
+          return painted;
+        }
+        return SizedBox(
+          width: constraints.maxWidth,
+          height: constraints.maxHeight,
+          child: painted,
+        );
       },
     );
+  }
+
+  LiquidAccessoryStyle _resolvedStyle(BuildContext context) {
+    final base = style ?? const LiquidAccessoryStyle();
+    final plain = LiquidDockChrome.styleOf(context) == LiquidDockStyle.plain;
+    if (!plain) {
+      return base;
+    }
+    final artwork = artworkStyle;
+    final theme = LiquidDockThemeHost.maybeOf(context);
+    final fallbackFill =
+        theme?.resolvedPlainBackground ?? const Color(0xFF1C1C1E);
+    final fill = artwork?.background ?? base.fillColor ?? fallbackFill;
+    final foreground =
+        artwork?.foreground ?? base.titleColor ?? _contrastOn(fill);
+    final corners =
+        base.borderRadius ??
+        const BorderRadius.vertical(top: Radius.circular(16));
+    return base.copyWith(
+      fillColor: fill,
+      fillOpacity: artwork?.background != null
+          ? 1
+          : (base.fillColor == null ? fill.a : base.fillOpacity),
+      titleColor: foreground,
+      subtitleColor: artwork?.subtitle ?? base.subtitleColor,
+      accentColor: artwork?.accent ?? base.accentColor ?? foreground,
+      progressColor: artwork?.accent ?? base.progressColor,
+      fillGradient: artwork?.gradient ?? base.fillGradient,
+      borderRadius: corners,
+    );
+  }
+
+  Color _contrastOn(Color fill) {
+    return fill.computeLuminance() > 0.45
+        ? const Color(0xFF141210)
+        : const Color(0xFFF7F4EF);
   }
 
   Widget _body(
@@ -294,7 +389,22 @@ class LiquidAccessoryPill extends StatelessWidget {
               ),
           ],
         );
-    final sides = (lead != null ? 1 : 0) + actions.length;
+    final plain = LiquidDockChrome.styleOf(context) == LiquidDockStyle.plain;
+    final minimized = presentation.compact || presentation.betweenControls;
+    final structured = [
+      for (final action in accessoryActions)
+        if (action.shows(plain: plain, minimized: minimized))
+          LiquidAccessoryActionButton(
+            action: action,
+            fallbackColor:
+                action.color ??
+                resolved.accentColor ??
+                titleColor ??
+                const Color(0xFFF7F4EF),
+          ),
+    ];
+    final trailingActions = <Widget>[...actions, ...structured];
+    final sides = (lead != null ? 1 : 0) + trailingActions.length;
     final inner = presentation.maxWidth.isFinite
         ? math.max(0.0, presentation.maxWidth - padding.horizontal)
         : double.infinity;
@@ -338,7 +448,7 @@ class LiquidAccessoryPill extends StatelessWidget {
           children: [
             if (lead != null) ...[side(lead), SizedBox(width: gap)],
             Expanded(child: text),
-            for (final action in actions) ...[
+            for (final action in trailingActions) ...[
               SizedBox(width: gap),
               side(action),
             ],
@@ -379,17 +489,31 @@ class LiquidAccessoryPill extends StatelessWidget {
     return EdgeInsets.fromLTRB(left, top, right, bottom);
   }
 
-  Widget _surface(LiquidAccessoryStyle resolved, Widget child) {
+  Widget _surface(
+    BuildContext context,
+    LiquidAccessoryStyle resolved,
+    Widget child,
+  ) {
     if (resolved.fillColor == null &&
+        resolved.fillGradient == null &&
         resolved.blurSigma <= 0 &&
-        resolved.borderColor == null) {
+        resolved.borderColor == null &&
+        resolved.shadowBlur <= 0) {
       return child;
     }
-    final radius = BorderRadius.circular(resolved.radius);
-    final fill = resolved.fillColor?.withValues(alpha: resolved.fillOpacity);
-    final decorated = DecoratedBox(
+    final radius =
+        resolved.borderRadius ?? BorderRadius.circular(resolved.radius);
+    final fill = resolved.fillGradient == null
+        ? resolved.fillColor?.withValues(alpha: resolved.fillOpacity)
+        : null;
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final decorated = AnimatedContainer(
+      duration: reduce ? Duration.zero : const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      margin: resolved.margin,
       decoration: BoxDecoration(
         color: fill,
+        gradient: resolved.fillGradient,
         borderRadius: radius,
         border: resolved.borderColor == null
             ? null
@@ -397,8 +521,16 @@ class LiquidAccessoryPill extends StatelessWidget {
                 color: resolved.borderColor!,
                 width: resolved.borderWidth,
               ),
+        boxShadow: resolved.shadowBlur <= 0
+            ? null
+            : [
+                BoxShadow(
+                  color: resolved.shadowColor ?? const Color(0x33000000),
+                  blurRadius: resolved.shadowBlur,
+                ),
+              ],
       ),
-      child: child,
+      child: ClipRRect(borderRadius: radius, child: child),
     );
     if (resolved.blurSigma <= 0) {
       return decorated;

@@ -22,6 +22,7 @@ class TraditionalBar extends StatelessWidget {
     required this.metrics,
     required this.labelVisibility,
     required this.background,
+    this.safeInset = 0,
     this.trailing,
     this.top,
     this.destinations,
@@ -44,6 +45,9 @@ class TraditionalBar extends StatelessWidget {
 
   /// Bar fill, including any configured transparency.
   final Color background;
+
+  /// System gesture inset painted inside the bar, below the destinations.
+  final double safeInset;
 
   /// Extra destination cell. Null omits it.
   final Widget? trailing;
@@ -79,6 +83,7 @@ class TraditionalBar extends StatelessWidget {
           ],
         );
     return ColoredBox(
+      key: const Key('liquid-dock-plain-bar'),
       color: background,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -94,6 +99,7 @@ class TraditionalBar extends StatelessWidget {
             width: double.infinity,
             child: row,
           ),
+          if (safeInset > 0) SizedBox(height: safeInset),
         ],
       ),
     );

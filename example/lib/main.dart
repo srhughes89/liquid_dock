@@ -48,6 +48,10 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   DockExperience _experience = DockExperience.media;
   AccessoryKind _accessory = AccessoryKind.media;
   bool _playing = false;
+  bool _artworkAdaptive = true;
+  bool _addAction = true;
+  bool _rewindAction = false;
+  int _track = 0;
   bool _missionPaused = false;
   double _missionProgress = 0.62;
   String? _notice;
@@ -528,6 +532,13 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
           label: Text(_playing ? 'Pause playback' : 'Play'),
           onPressed: () => setState(() => _playing = !_playing),
         ),
+        ActionChip(
+          label: const Text('Next recording'),
+          onPressed: () => setState(() {
+            _track = (_track + 1) % demoTracks.length;
+            _notice = 'Artwork palette ${_track + 1}';
+          }),
+        ),
       ],
       DockExperience.game => [
         ActionChip(
@@ -721,6 +732,23 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
               ),
             ),
             ChoiceChip(
+              label: const Text('Artwork colors'),
+              selected: _artworkAdaptive,
+              onSelected: plain
+                  ? (_) => setState(() => _artworkAdaptive = !_artworkAdaptive)
+                  : null,
+            ),
+            ChoiceChip(
+              label: const Text('Add action'),
+              selected: _addAction,
+              onSelected: (_) => setState(() => _addAction = !_addAction),
+            ),
+            ChoiceChip(
+              label: const Text('Rewind action'),
+              selected: _rewindAction,
+              onSelected: (_) => setState(() => _rewindAction = !_rewindAction),
+            ),
+            ChoiceChip(
               label: const Text('Custom'),
               selected: _customTrailing,
               onSelected: (_) =>
@@ -848,6 +876,10 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _hideOnKeyboard = true;
       _autofocusSearch = true;
       _hidePreviousOnKeyboard = true;
+      _artworkAdaptive = true;
+      _addAction = true;
+      _rewindAction = false;
+      _track = 0;
       _showIndicator = false;
       _reference = false;
       _align = 1;
@@ -903,6 +935,10 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     return switch (_accessory) {
       AccessoryKind.media => MediaAccessory(
         playing: _playing,
+        track: demoTracks[_track],
+        artworkAdaptive: _artworkAdaptive && _style == LiquidDockStyle.plain,
+        showAdd: _addAction,
+        showRewind: _rewindAction,
         ink: _ink,
         onPlayPause: () => setState(() => _playing = !_playing),
       ),

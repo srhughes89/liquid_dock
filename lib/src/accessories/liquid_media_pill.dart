@@ -1,7 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+import '../liquid_dock_chrome.dart';
+import '../liquid_dock_configuration.dart';
 import 'accessory_glyphs.dart';
+import 'liquid_accessory_action.dart';
 import 'liquid_accessory_pill.dart';
+import 'liquid_artwork_style.dart';
 
 /// Media convenience built on [LiquidAccessoryPill].
 ///
@@ -23,6 +27,9 @@ class LiquidMediaPill extends StatelessWidget {
     this.onPlayPause,
     this.onPressed,
     this.controls,
+    this.accessoryActions = const <LiquidAccessoryAction>[],
+    this.playIconSize = 34,
+    this.artworkStyle,
     this.artworkExtent = 36,
     this.artworkRadius = 8,
     this.style,
@@ -51,6 +58,15 @@ class LiquidMediaPill extends StatelessWidget {
   /// Replaces the play control when the application draws its own controls.
   final List<Widget>? controls;
 
+  /// Extra actions after play and pause. The package does not name them.
+  final List<LiquidAccessoryAction> accessoryActions;
+
+  /// Painted size of the play and pause glyph.
+  final double playIconSize;
+
+  /// Artwork colors. Plain mode uses them. Liquid mode ignores them.
+  final LiquidArtworkStyle? artworkStyle;
+
   /// Artwork square before it is clipped.
   final double artworkExtent;
 
@@ -68,45 +84,42 @@ class LiquidMediaPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        style?.titleColor ??
-        DefaultTextStyle.of(context).style.color ??
-        const Color(0xFFFFFFFF);
+    final plain = LiquidDockChrome.styleOf(context) == LiquidDockStyle.plain;
+    final color = plain
+        ? (artworkStyle?.foreground ??
+              style?.titleColor ??
+              DefaultTextStyle.of(context).style.color ??
+              const Color(0xFFFFFFFF))
+        : (style?.titleColor ??
+              DefaultTextStyle.of(context).style.color ??
+              const Color(0xFFFFFFFF));
     final mark = artwork == null
         ? null
         : ClipRRect(
             borderRadius: BorderRadius.circular(artworkRadius),
             child: SizedBox.square(dimension: artworkExtent, child: artwork),
           );
+    final play = LiquidAccessoryAction.primary(
+      icon: playing
+          ? AccessoryGlyph.pause(color: color, size: playIconSize)
+          : AccessoryGlyph.play(color: color, size: playIconSize),
+      label: playing ? pauseLabel : playLabel,
+      onPressed: onPlayPause,
+      iconSize: playIconSize,
+      color: color,
+    );
     return LiquidAccessoryPill(
       artwork: mark,
       title: title,
       subtitle: subtitle,
       onPressed: onPressed,
       style: style,
+      artworkStyle: artworkStyle,
       semanticLabel: subtitle == null ? title : '$title, $subtitle',
-      actions:
-          controls ??
-          <Widget>[
-            Semantics(
-              button: true,
-              label: playing ? pauseLabel : playLabel,
-              selected: playing,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onPlayPause,
-                child: SizedBox(
-                  width: 36,
-                  height: 36,
-                  child: Center(
-                    child: playing
-                        ? AccessoryGlyph.pause(color: color)
-                        : AccessoryGlyph.play(color: color),
-                  ),
-                ),
-              ),
-            ),
-          ],
+      accessoryActions: controls == null
+          ? <LiquidAccessoryAction>[play, ...accessoryActions]
+          : const <LiquidAccessoryAction>[],
+      actions: controls ?? const <Widget>[],
     );
   }
 }

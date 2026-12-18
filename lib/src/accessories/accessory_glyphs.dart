@@ -18,6 +18,13 @@ class AccessoryGlyph extends StatelessWidget {
   const AccessoryGlyph.pause({super.key, required this.color, this.size = 18})
     : _kind = _GlyphKind.pause;
 
+  /// Keyboard with a downward chevron.
+  const AccessoryGlyph.keyboardDismiss({
+    super.key,
+    required this.color,
+    this.size = 24,
+  }) : _kind = _GlyphKind.keyboard;
+
   final _GlyphKind _kind;
 
   /// Glyph color.
@@ -35,7 +42,7 @@ class AccessoryGlyph extends StatelessWidget {
   }
 }
 
-enum _GlyphKind { search, clear, play, pause }
+enum _GlyphKind { search, clear, play, pause, keyboard }
 
 class _GlyphPainter extends CustomPainter {
   _GlyphPainter({required this.kind, required this.color});
@@ -103,6 +110,31 @@ class _GlyphPainter extends CustomPainter {
             Radius.circular(bar / 2),
           ),
           fill,
+        );
+      case _GlyphKind.keyboard:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(
+              size.width * 0.08,
+              size.height * 0.1,
+              size.width * 0.84,
+              size.height * 0.48,
+            ),
+            Radius.circular(size.shortestSide * 0.08),
+          ),
+          paint,
+        );
+        final mid = size.width * 0.5;
+        final tip = Offset(mid, size.height * 0.9);
+        canvas.drawLine(
+          Offset(size.width * 0.28, size.height * 0.72),
+          tip,
+          paint,
+        );
+        canvas.drawLine(
+          tip,
+          Offset(size.width * 0.72, size.height * 0.72),
+          paint,
         );
     }
   }

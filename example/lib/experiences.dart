@@ -197,6 +197,66 @@ class ExperiencePage extends StatelessWidget {
   }
 }
 
+/// One fictional recording and the palette the application supplies.
+class DemoTrack {
+  /// Creates a recording.
+  const DemoTrack({
+    required this.title,
+    required this.subtitle,
+    required this.seed,
+    required this.artwork,
+  });
+
+  /// Title shown on the accessory.
+  final String title;
+
+  /// Subtitle shown on the accessory.
+  final String subtitle;
+
+  /// Seed for the drawn cover.
+  final int seed;
+
+  /// Colors the application would receive from its content service.
+  final LiquidArtworkStyle artwork;
+}
+
+/// Three fictional palettes. None of these is copied from a product screenshot.
+const demoTracks = <DemoTrack>[
+  DemoTrack(
+    title: 'Evening session',
+    subtitle: 'North hall · live',
+    seed: 1,
+    artwork: LiquidArtworkStyle(
+      background: Color(0xFF8C4A2F),
+      foreground: Color(0xFFFFF8F2),
+      subtitle: Color(0xE6FFF8F2),
+      accent: Color(0xFFFFD7A8),
+    ),
+  ),
+  DemoTrack(
+    title: 'Lantern hour',
+    subtitle: 'East stair · tape',
+    seed: 4,
+    artwork: LiquidArtworkStyle(
+      background: Color(0xFF1F6F78),
+      foreground: Color(0xFFF3FFFE),
+      subtitle: Color(0xD9F3FFFE),
+      accent: Color(0xFFB7F3EC),
+    ),
+  ),
+  DemoTrack(
+    title: 'Field notes',
+    subtitle: 'West corridor interview',
+    seed: 7,
+    artwork: LiquidArtworkStyle(
+      background: Color(0xFF5C3D73),
+      foreground: Color(0xFFF8F3FF),
+      subtitle: Color(0xD9F8F3FF),
+      accent: Color(0xFFE4C8FF),
+    ),
+  ),
+];
+
 /// Now Playing built with [LiquidMediaPill].
 class MediaAccessory extends StatelessWidget {
   /// Creates the media demonstration accessory.
@@ -205,6 +265,10 @@ class MediaAccessory extends StatelessWidget {
     required this.playing,
     required this.onPlayPause,
     required this.ink,
+    required this.track,
+    this.artworkAdaptive = false,
+    this.showAdd = true,
+    this.showRewind = false,
   });
 
   /// Whether the control shows pause.
@@ -213,18 +277,54 @@ class MediaAccessory extends StatelessWidget {
   /// Application playback toggle. There is no player.
   final VoidCallback onPlayPause;
 
-  /// Foreground color.
+  /// Foreground color used when artwork colors are off.
   final Color ink;
+
+  /// Active recording.
+  final DemoTrack track;
+
+  /// Whether Plain mode should use [DemoTrack.artwork].
+  final bool artworkAdaptive;
+
+  /// Whether the add action is configured.
+  final bool showAdd;
+
+  /// Whether the rewind action is configured.
+  final bool showRewind;
 
   @override
   Widget build(BuildContext context) {
+    final actionColor = artworkAdaptive
+        ? (track.artwork.foreground ?? ink)
+        : ink;
     return LiquidMediaPill(
-      title: 'Evening session',
-      subtitle: 'North hall · live',
+      title: track.title,
+      subtitle: track.subtitle,
       playing: playing,
       onPlayPause: onPlayPause,
-      artwork: const CoverArt(seed: 1, kind: CoverKind.album),
+      playIconSize: 34,
+      artwork: CoverArt(seed: track.seed, kind: CoverKind.album),
+      artworkStyle: artworkAdaptive ? track.artwork : null,
       style: LiquidAccessoryStyle(titleColor: ink),
+      accessoryActions: [
+        if (showRewind)
+          LiquidAccessoryAction(
+            icon: Icon(Icons.replay, color: actionColor),
+            label: 'Rewind',
+            iconSize: 28,
+            color: actionColor,
+            onPressed: () {},
+          ),
+        if (showAdd)
+          LiquidAccessoryAction(
+            icon: Icon(Icons.add, color: actionColor),
+            label: 'Add',
+            iconSize: 26,
+            color: actionColor,
+            showWhenMinimized: false,
+            onPressed: () {},
+          ),
+      ],
     );
   }
 }
@@ -253,7 +353,15 @@ class GameAccessory extends StatelessWidget {
         height: 36,
         child: CoverArt(seed: 11, kind: CoverKind.board),
       ),
-      actions: [_TextAction(label: 'Resume', color: ink, onPressed: onResume)],
+      accessoryActions: [
+        LiquidAccessoryAction.primary(
+          icon: Icon(Icons.play_arrow, color: ink, size: 32),
+          label: 'Resume game',
+          iconSize: 32,
+          color: ink,
+          onPressed: onResume,
+        ),
+      ],
     );
   }
 }
@@ -298,10 +406,23 @@ class MissionAccessory extends StatelessWidget {
       progress: progress,
       onPressed: onOpen,
       style: LiquidAccessoryStyle(titleColor: ink, progressColor: ink),
-      actions: [
-        _IconAction(
+      accessoryActions: [
+        LiquidAccessoryAction(
+          icon: Icon(Icons.open_in_new, color: ink, size: 24),
+          label: 'Open mission',
+          iconSize: 24,
+          color: ink,
+          showWhenMinimized: false,
+          onPressed: onOpen,
+        ),
+        LiquidAccessoryAction.primary(
+          icon: Icon(
+            paused ? Icons.play_arrow : Icons.pause,
+            color: ink,
+            size: 32,
+          ),
           label: paused ? 'Resume mission' : 'Pause mission',
-          paused: paused,
+          iconSize: 32,
           color: ink,
           onPressed: onPause,
         ),
@@ -732,119 +853,6 @@ class _EmptyFilter extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Text(label, style: const TextStyle(color: Color(0xC7F7F4EF))),
     );
-  }
-}
-
-class _TextAction extends StatelessWidget {
-  const _TextAction({
-    required this.label,
-    required this.color,
-    required this.onPressed,
-  });
-
-  final String label;
-  final Color color;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onPressed,
-        child: SizedBox(
-          height: 44,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                label,
-                style: TextStyle(color: color, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _IconAction extends StatelessWidget {
-  const _IconAction({
-    required this.label,
-    required this.paused,
-    required this.color,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool paused;
-  final Color color;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onPressed,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Center(
-            child: CustomPaint(
-              size: const Size.square(16),
-              painter: _MarkPainter(paused: paused, color: color),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MarkPainter extends CustomPainter {
-  _MarkPainter({required this.paused, required this.color});
-
-  final bool paused;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    if (paused) {
-      final path = Path()
-        ..moveTo(size.width * 0.28, size.height * 0.12)
-        ..lineTo(size.width * 0.86, size.height * 0.5)
-        ..lineTo(size.width * 0.28, size.height * 0.88)
-        ..close();
-      canvas.drawPath(path, paint);
-      return;
-    }
-    final bar = size.width * 0.22;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(size.width * 0.18, 0, bar, size.height),
-        const Radius.circular(2),
-      ),
-      paint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(size.width * 0.6, 0, bar, size.height),
-        const Radius.circular(2),
-      ),
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_MarkPainter oldDelegate) {
-    return oldDelegate.paused != paused || oldDelegate.color != color;
   }
 }
 

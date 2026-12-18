@@ -7,6 +7,7 @@ import 'liquid_dock_item.dart';
 import 'liquid_dock_metrics.dart';
 import 'liquid_dock_motion.dart';
 import 'liquid_dock_theme.dart';
+import 'accessories/accessory_glyphs.dart';
 import 'rendering/dock_cluster.dart';
 import 'rendering/dock_plate.dart';
 import 'rendering/dock_row.dart';
@@ -37,6 +38,7 @@ class LiquidDock extends StatefulWidget {
     this.hideClusterWhenKeyboardOpen = true,
     this.hideTopAccessoryWhenKeyboardOpen = false,
     this.keyboardDismissLabel = 'Dismiss keyboard',
+    this.keyboardDismissIcon,
     this.onChanged,
     this.onMetrics,
   });
@@ -102,6 +104,9 @@ class LiquidDock extends StatefulWidget {
 
   /// Spoken label for the control that closes the software keyboard.
   final String keyboardDismissLabel;
+
+  /// Replaces the default keyboard-hide glyph. Null draws that glyph.
+  final Widget? keyboardDismissIcon;
 
   /// Called after controller state changes.
   final ValueChanged<LiquidDockSelection>? onChanged;
@@ -255,6 +260,9 @@ class _LiquidDockState extends State<LiquidDock> {
         MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling;
     final safeInset = MediaQuery.maybePaddingOf(context)?.bottom ?? 0;
     final plain = widget.style == LiquidDockStyle.plain;
+    final themeForLayout = plain
+        ? theme.copyWith(topAccessoryHeight: theme.plainAccessoryHeight)
+        : theme;
     final keyboardOpen =
         (MediaQuery.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
     final hideTop =
@@ -269,7 +277,7 @@ class _LiquidDockState extends State<LiquidDock> {
             LiquidDockClusterPresentation.compact &&
         !_controller.trailingExpanded;
     final metrics = LiquidDockMetrics.resolve(
-      theme: theme,
+      theme: themeForLayout,
       presentation: plain
           ? LiquidDockClusterPresentation.expanded
           : _controller.clusterPresentation,
@@ -294,7 +302,7 @@ class _LiquidDockState extends State<LiquidDock> {
       items: widget.items,
       controller: _controller,
       style: widget.style,
-      theme: theme,
+      theme: themeForLayout,
       metrics: metrics,
       motion: motion,
       trailing: widget.trailing,
@@ -305,24 +313,16 @@ class _LiquidDockState extends State<LiquidDock> {
       hideTop: hideTop,
       hideClusterWhenKeyboardOpen: widget.hideClusterWhenKeyboardOpen,
       keyboardDismissLabel: widget.keyboardDismissLabel,
+      keyboardDismissIcon: widget.keyboardDismissIcon,
     );
     return _LiquidDockScope(
       controller: _controller,
       child: LiquidDockChrome(
         style: widget.style,
-        child: _DockTheme(theme: theme, child: surface),
+        child: LiquidDockThemeHost(theme: theme, child: surface),
       ),
     );
   }
-}
-
-class _DockTheme extends InheritedWidget {
-  const _DockTheme({required this.theme, required super.child});
-
-  final LiquidDockTheme theme;
-
-  @override
-  bool updateShouldNotify(_DockTheme oldWidget) => oldWidget.theme != theme;
 }
 
 class _FoundationSurface extends StatelessWidget {
@@ -341,6 +341,7 @@ class _FoundationSurface extends StatelessWidget {
     required this.hideTop,
     required this.hideClusterWhenKeyboardOpen,
     required this.keyboardDismissLabel,
+    required this.keyboardDismissIcon,
   });
 
   final List<LiquidDockItem> items;
@@ -357,6 +358,7 @@ class _FoundationSurface extends StatelessWidget {
   final bool hideTop;
   final bool hideClusterWhenKeyboardOpen;
   final String keyboardDismissLabel;
+  final Widget? keyboardDismissIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -382,6 +384,7 @@ class _FoundationSurface extends StatelessWidget {
             metrics: metrics,
             labelVisibility: labelVisibility,
             background: theme.resolvedPlainBackground,
+            safeInset: metrics.safeInsetInBox,
             trailing: trailing,
             top: null,
             destinations: plainBuilder == null
@@ -422,7 +425,7 @@ class _FoundationSurface extends StatelessWidget {
               plain ? 0 : theme.horizontalMargin,
               0,
               plain ? 0 : theme.horizontalMargin,
-              metrics.safeInsetInBox,
+              plain ? 0 : metrics.safeInsetInBox,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -517,6 +520,7 @@ class _FoundationSurface extends StatelessWidget {
                   child: _KeyboardDismiss(
                     label: keyboardDismissLabel,
                     color: theme.selectedColor,
+                    icon: keyboardDismissIcon,
                     onPressed: () {
                       FocusManager.instance.primaryFocus?.unfocus();
                     },
@@ -542,11 +546,13 @@ class _KeyboardDismiss extends StatelessWidget {
     required this.label,
     required this.color,
     required this.onPressed,
+    this.icon,
   });
 
   final String label;
   final Color color;
   final VoidCallback onPressed;
+  final Widget? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -559,10 +565,7 @@ class _KeyboardDismiss extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onPressed,
         child: Center(
-          child: IconTheme(
-            data: IconThemeData(color: color, size: 22),
-            child: const Text('⌄'),
-          ),
+          child: icon ?? AccessoryGlyph.keyboardDismiss(color: color, size: 24),
         ),
       ),
     );

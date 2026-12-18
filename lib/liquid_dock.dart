@@ -34,12 +34,15 @@ library;
 export 'src/liquid_dock.dart'
     show LiquidDock, LiquidDockPlainBuilder, LiquidDockPlainScope;
 export 'src/rendering/dock_row.dart' show LiquidDockSlot;
+export 'src/accessories/liquid_accessory_action.dart'
+    show LiquidAccessoryAction, LiquidAccessoryActionButton;
 export 'src/accessories/liquid_accessory_pill.dart'
     show
         LiquidAccessoryBuilder,
         LiquidAccessoryPill,
         LiquidAccessoryPresentation,
         LiquidAccessoryStyle;
+export 'src/accessories/liquid_artwork_style.dart' show LiquidArtworkStyle;
 export 'src/accessories/liquid_media_pill.dart' show LiquidMediaPill;
 export 'src/accessories/liquid_search_pill.dart'
     show LiquidSearchPill, LiquidSearchPillState;

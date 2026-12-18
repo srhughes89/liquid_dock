@@ -86,6 +86,7 @@ class LiquidDockTheme {
     this.horizontalMargin = 8,
     this.trailingGap = 24,
     this.topAccessoryHeight = 48,
+    this.plainAccessoryHeight = 64,
     this.topAccessoryGap = 8,
     this.collapsedInset = 14,
     this.iconSize = 24,
@@ -297,8 +298,14 @@ class LiquidDockTheme {
   /// Gap between the cluster and the trailing accessory.
   final double trailingGap;
 
-  /// Height of the top accessory slot.
+  /// Height of the top accessory slot in Liquid mode.
   final double topAccessoryHeight;
+
+  /// Height of the accessory above a Plain bar.
+  ///
+  /// Plain uses this instead of [topAccessoryHeight] so the traditional row
+  /// can hold artwork and actions without changing the Liquid slot.
+  final double plainAccessoryHeight;
 
   /// Gap between the top accessory and the cluster.
   final double topAccessoryGap;
@@ -431,6 +438,7 @@ class LiquidDockTheme {
     double? horizontalMargin,
     double? trailingGap,
     double? topAccessoryHeight,
+    double? plainAccessoryHeight,
     double? topAccessoryGap,
     double? collapsedInset,
     double? iconSize,
@@ -484,6 +492,7 @@ class LiquidDockTheme {
       horizontalMargin: horizontalMargin ?? this.horizontalMargin,
       trailingGap: trailingGap ?? this.trailingGap,
       topAccessoryHeight: topAccessoryHeight ?? this.topAccessoryHeight,
+      plainAccessoryHeight: plainAccessoryHeight ?? this.plainAccessoryHeight,
       topAccessoryGap: topAccessoryGap ?? this.topAccessoryGap,
       collapsedInset: collapsedInset ?? this.collapsedInset,
       iconSize: iconSize ?? this.iconSize,
@@ -510,5 +519,30 @@ class LiquidDockTheme {
       plainBackgroundOpacity:
           plainBackgroundOpacity ?? this.plainBackgroundOpacity,
     );
+  }
+}
+
+/// Exposes the dock theme to accessories painted inside it.
+class LiquidDockThemeHost extends InheritedWidget {
+  /// Creates a theme host.
+  const LiquidDockThemeHost({
+    super.key,
+    required this.theme,
+    required super.child,
+  });
+
+  /// Theme used by the dock that owns this subtree.
+  final LiquidDockTheme theme;
+
+  /// The theme above [context], if a dock provided one.
+  static LiquidDockTheme? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<LiquidDockThemeHost>()
+        ?.theme;
+  }
+
+  @override
+  bool updateShouldNotify(LiquidDockThemeHost oldWidget) {
+    return oldWidget.theme != theme;
   }
 }

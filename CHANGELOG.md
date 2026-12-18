@@ -29,3 +29,7 @@ Unpublished.
 - The selection indicator accepts a gradient in addition to a solid color. The default duration remains 300 ms with `easeOutCubic`. Navigation resize stays on `minimizeDuration`, which defaults to 100 ms.
 - Search keeps inactive, selected, focused, and dismissed presentations distinct. Clearing text does not leave Search. The keyboard dismiss control does not clear the query. `autofocusOnSelect` requests focus when the field is mounted.
 - Accessory actions stay separate accessibility nodes from the pill body.
+- Plain navigation paints its background through the system gesture inset. Destinations stay above that inset.
+- A Plain accessory uses an opaque top-rounded surface. `LiquidArtworkStyle` can replace that surface. Liquid mode ignores it.
+- `LiquidAccessoryAction` carries an icon, callback, size, and separate visibility for Plain, expanded Liquid, and minimized Liquid.
+- An expanded search field keeps the same outer bounds when text or the clear button appears. The keyboard dismiss control draws a keyboard glyph.
