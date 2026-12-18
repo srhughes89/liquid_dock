@@ -1222,12 +1222,15 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
                 onPause: _toggleMission,
               ),
       AccessoryKind.custom => CustomPillAccessory(ink: _ink),
-      AccessoryKind.bare => CartAccessory(
-        count: _cartCount,
-        ink: _ink,
-        ownSurface: _cartOwnSurface,
-        onOpen: () => _openCart(context),
-        onReview: _reviewCart,
+      AccessoryKind.bare => LiquidDockAccessory(
+        useDockSurface: !_cartOwnSurface,
+        child: CartAccessory(
+          count: _cartCount,
+          ink: _ink,
+          ownSurface: _cartOwnSurface,
+          onOpen: () => _openCart(context),
+          onReview: _reviewCart,
+        ),
       ),
     };
   }

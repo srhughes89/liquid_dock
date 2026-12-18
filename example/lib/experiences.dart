@@ -1774,7 +1774,7 @@ class CartAccessory extends StatelessWidget {
       child: content,
     );
     if (!ownSurface) {
-      return LiquidDockAccessory(child: body);
+      return body;
     }
     final plain = slot?.style == LiquidDockStyle.plain;
     final background = plain
@@ -1782,25 +1782,19 @@ class CartAccessory extends StatelessWidget {
               ? const Color(0xFFE4D3BC)
               : const Color(0xFF3C342C))
         : const Color(0xFF2A2622);
-    return LiquidDockAccessory(
-      useDockSurface: false,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final filled =
-              constraints.hasBoundedWidth && constraints.hasBoundedHeight;
-          final painted = DecoratedBox(
-            key: const Key('cart-own-surface'),
-            decoration: BoxDecoration(
-              color: background,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(16),
-              ),
-            ),
-            child: filled ? SizedBox.expand(child: body) : body,
-          );
-          return painted;
-        },
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final filled =
+            constraints.hasBoundedWidth && constraints.hasBoundedHeight;
+        return DecoratedBox(
+          key: const Key('cart-own-surface'),
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+          ),
+          child: filled ? SizedBox.expand(child: body) : body,
+        );
+      },
     );
   }
 }
