@@ -78,7 +78,9 @@ void main() {
     expect(find.text('5 active missions'), findsOneWidget);
     expect(find.text('3 running · 1 paused · 1 review'), findsOneWidget);
     expect(find.byKey(const Key('mission-review-badge')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('mission-fleet-count')));
+    expect(find.byKey(const Key('mission-fleet-icon')), findsOneWidget);
+    expect(find.byKey(const Key('mission-fleet-count')), findsNothing);
+    await tester.tap(find.byKey(const Key('mission-fleet-icon')));
     await tester.pumpAndSettle();
     expect(find.text('Active missions'), findsOneWidget);
     await tester.tap(find.text('Chart the lantern route'));
@@ -102,5 +104,158 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Cart'), findsOneWidget);
     expect(find.text('3 items in the cart'), findsWidgets);
+  });
+
+  testWidgets('lab destination count changes the bar and keeps identity', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    final sheet = find.descendant(
+      of: find.byType(ListView).last,
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('lab-destination-count')),
+      400,
+      scrollable: sheet,
+    );
+    expect(
+      tester
+          .widget<Slider>(find.byKey(const Key('lab-destination-count')))
+          .onChanged,
+      isNull,
+    );
+    await tester.scrollUntilVisible(
+      find.byTooltip('Close settings'),
+      -400,
+      scrollable: sheet,
+    );
+    await tester.tap(find.byTooltip('Close settings'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Lab'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('lab-destination')), findsOneWidget);
+    expect(find.text('Home desk'), findsOneWidget);
+    expect(find.text('Activity'), findsNothing);
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('lab-destination-count')),
+      400,
+      scrollable: sheet,
+    );
+    tester
+        .widget<Slider>(find.byKey(const Key('lab-destination-count')))
+        .onChanged!(5);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byTooltip('Close settings'),
+      -400,
+      scrollable: sheet,
+    );
+    await tester.tap(find.byTooltip('Close settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activity'), findsWidgets);
+    expect(find.text('Notes'), findsWidgets);
+    expect(find.text('Home'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Activity'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activity desk'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('lab-destination-count')),
+      400,
+      scrollable: sheet,
+    );
+    tester
+        .widget<Slider>(find.byKey(const Key('lab-destination-count')))
+        .onChanged!(3);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byTooltip('Close settings'),
+      -400,
+      scrollable: sheet,
+    );
+    await tester.tap(find.byTooltip('Close settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activity'), findsNothing);
+    expect(find.text('Create'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('lab-destination-count')),
+      400,
+      scrollable: sheet,
+    );
+    tester
+        .widget<Slider>(find.byKey(const Key('lab-destination-count')))
+        .onChanged!(4);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.widgetWithText(SwitchListTile, 'Search'),
+      -400,
+      scrollable: sheet,
+    );
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Search'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byTooltip('Close settings'),
+      -400,
+      scrollable: sheet,
+    );
+    await tester.tap(find.byTooltip('Close settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notes'), findsWidgets);
+    expect(find.text('Activity'), findsNothing);
+    expect(find.text('Search'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.widgetWithText(SwitchListTile, 'Search'),
+      400,
+      scrollable: sheet,
+    );
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Search'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('lab-destination-count')),
+      400,
+      scrollable: sheet,
+    );
+    tester
+        .widget<Slider>(find.byKey(const Key('lab-destination-count')))
+        .onChanged!(5);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Plain'),
+      -400,
+      scrollable: sheet,
+    );
+    await tester.tap(find.text('Plain'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byTooltip('Close settings'),
+      -400,
+      scrollable: sheet,
+    );
+    await tester.tap(find.byTooltip('Close settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Activity'), findsWidgets);
+    expect(find.text('Search'), findsWidgets);
+    expect(find.byKey(const Key('liquid-dock-plain-bar')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

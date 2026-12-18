@@ -1,7 +1,7 @@
 name: liquid_dock_example
 description: Foundation shell for the Liquid Dock package.
 publish_to: none
-version: 0.0.6+6
+version: 0.0.7+7
 
 environment:
   sdk: ^3.14.0

@@ -68,8 +68,9 @@ class ExperiencePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return ColoredBox(
-      color: _ground,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
           if (notification is ScrollUpdateNotification &&
@@ -87,8 +88,8 @@ class ExperiencePage extends StatelessWidget {
           children: [
             Text(
               _heading,
-              style: const TextStyle(
-                color: _pageInk,
+              style: TextStyle(
+                color: scheme.onSurface,
                 fontSize: 28,
                 fontWeight: FontWeight.w700,
               ),
@@ -96,20 +97,17 @@ class ExperiencePage extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               _lede,
-              style: TextStyle(
-                color: _pageInk.withValues(alpha: 0.72),
-                fontSize: 14,
-              ),
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14),
             ),
             if (showQueryField && queryController != null) ...[
               const SizedBox(height: 12),
               TextField(
                 controller: queryController,
                 focusNode: queryFocus,
-                style: const TextStyle(color: _pageInk),
-                cursorColor: _pageInk,
+                style: TextStyle(color: scheme.onSurface),
+                cursorColor: scheme.primary,
                 decoration: InputDecoration(
-                  hintStyle: TextStyle(color: _pageInk.withValues(alpha: 0.6)),
+                  hintStyle: TextStyle(color: scheme.onSurfaceVariant),
                   hintText: switch (experience) {
                     DockExperience.media => 'Find a recording',
                     DockExperience.game => 'Find a game',
@@ -127,8 +125,8 @@ class ExperiencePage extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 notice!,
-                style: const TextStyle(
-                  color: Color(0xFFD8C3A5),
+                style: TextStyle(
+                  color: scheme.tertiary,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -187,18 +185,6 @@ class ExperiencePage extends StatelessWidget {
         _ => 'Projects in motion. Nothing here is a real job.',
       },
       DockExperience.lab => '',
-    };
-  }
-
-  /// Page grounds stay dark. Their text does not follow the dock theme.
-  static const Color _pageInk = Color(0xFFF7F4EF);
-
-  Color get _ground {
-    return switch (experience) {
-      DockExperience.media => const Color(0xFF161311),
-      DockExperience.game => const Color(0xFF12161B),
-      DockExperience.mission => const Color(0xFF141614),
-      DockExperience.lab => const Color(0xFF121418),
     };
   }
 
@@ -778,6 +764,7 @@ class _FeaturedAlbum extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -792,8 +779,8 @@ class _FeaturedAlbum extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           entry.title,
-          style: const TextStyle(
-            color: Color(0xFFF7F4EF),
+          style: TextStyle(
+            color: scheme.onSurface,
             fontSize: 22,
             fontWeight: FontWeight.w700,
           ),
@@ -801,7 +788,7 @@ class _FeaturedAlbum extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           entry.detail,
-          style: const TextStyle(color: Color(0xD9F7F4EF), fontSize: 14),
+          style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14),
         ),
       ],
     );
@@ -815,6 +802,7 @@ class _MediaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -836,8 +824,8 @@ class _MediaRow extends StatelessWidget {
                   entry.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFFF7F4EF),
+                  style: TextStyle(
+                    color: scheme.onSurface,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -847,8 +835,8 @@ class _MediaRow extends StatelessWidget {
                   entry.detail,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xC7F7F4EF),
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
                     fontSize: 13,
                   ),
                 ),
@@ -869,12 +857,14 @@ class _GameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xFF1C242C),
+          color: scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: scheme.outlineVariant),
         ),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -895,8 +885,8 @@ class _GameCard extends StatelessWidget {
                   children: [
                     Text(
                       entry.title,
-                      style: const TextStyle(
-                        color: Color(0xFFF7F4EF),
+                      style: TextStyle(
+                        color: scheme.onSurface,
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                       ),
@@ -904,17 +894,17 @@ class _GameCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       entry.detail,
-                      style: const TextStyle(
-                        color: Color(0xC7F7F4EF),
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
                         fontSize: 13,
                       ),
                     ),
                     if (featured) ...[
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Session open',
                         style: TextStyle(
-                          color: Color(0xFFD8C3A5),
+                          color: scheme.tertiary,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -938,12 +928,14 @@ class _TaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xFF1C221C),
+          color: scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: scheme.outlineVariant),
         ),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -967,8 +959,8 @@ class _TaskRow extends StatelessWidget {
                   Expanded(
                     child: Text(
                       entry.title,
-                      style: const TextStyle(
-                        color: Color(0xFFF7F4EF),
+                      style: TextStyle(
+                        color: scheme.onSurface,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -979,7 +971,7 @@ class _TaskRow extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 entry.detail,
-                style: const TextStyle(color: Color(0xC7F7F4EF), fontSize: 13),
+                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
               ),
               const SizedBox(height: 8),
               ClipRRect(
@@ -987,8 +979,8 @@ class _TaskRow extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: entry.progress,
                   minHeight: 4,
-                  backgroundColor: const Color(0x33F7F4EF),
-                  color: const Color(0xFFD8C3A5),
+                  backgroundColor: scheme.surfaceContainerHighest,
+                  color: scheme.primary,
                 ),
               ),
             ],
@@ -1010,8 +1002,8 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         text,
-        style: const TextStyle(
-          color: Color(0xB3F7F4EF),
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           fontSize: 13,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.4,
@@ -1030,7 +1022,10 @@ class _EmptyFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Text(label, style: const TextStyle(color: Color(0xC7F7F4EF))),
+      child: Text(
+        label,
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
     );
   }
 }
@@ -1067,12 +1062,34 @@ const _stations = <_Entry>[
     detail: 'Fictional station · late sets',
     seed: 33,
   ),
+  _Entry(title: 'Glass hour', detail: 'Fictional station · piano', seed: 34),
+  _Entry(title: 'South pier', detail: 'Fictional station · weather', seed: 35),
+  _Entry(title: 'Paper room', detail: 'Fictional station · readings', seed: 36),
+  _Entry(
+    title: 'Night ledger',
+    detail: 'Fictional station · interviews',
+    seed: 37,
+  ),
+  _Entry(title: 'Low tide', detail: 'Fictional station · field tape', seed: 38),
+  _Entry(
+    title: 'Upper hall',
+    detail: 'Fictional station · ensembles',
+    seed: 39,
+  ),
 ];
 
 const _friends = <_Entry>[
   _Entry(title: 'Ada North', detail: 'Usually brings the score pad', seed: 41),
   _Entry(title: 'Jules Ferry', detail: 'Prefers the short games', seed: 42),
   _Entry(title: 'Mina Calder', detail: 'Keeps the round timer', seed: 43),
+  _Entry(title: 'Owen Pell', detail: 'Brings the extra dice', seed: 44),
+  _Entry(title: 'Ruth Hale', detail: 'Reads the rules aloud', seed: 45),
+  _Entry(title: 'Sam Idris', detail: 'Arrives after the first round', seed: 46),
+  _Entry(title: 'Tess Okonkwo', detail: 'Tracks the score on paper', seed: 47),
+  _Entry(title: 'Uma Voss', detail: 'Prefers cooperative games', seed: 48),
+  _Entry(title: 'Will Serra', detail: 'Shuffles between rounds', seed: 49),
+  _Entry(title: 'Yara Quinn', detail: 'Keeps the unused cards', seed: 50),
+  _Entry(title: 'Ned Alvarez', detail: 'Sits nearest the window', seed: 51),
 ];
 
 const _tracks = <_Entry>[
@@ -1126,6 +1143,26 @@ const _tracks = <_Entry>[
     detail: 'Solo piano · morning · 15 minutes',
     seed: 10,
   ),
+  _Entry(
+    title: 'Closing bell',
+    detail: 'Room tone · after the audience left · 11 minutes',
+    seed: 61,
+  ),
+  _Entry(
+    title: 'Stair recording',
+    detail: 'Footsteps and a distant piano · 14 minutes',
+    seed: 62,
+  ),
+  _Entry(
+    title: 'Map room',
+    detail: 'Spoken inventory · afternoon · 22 minutes',
+    seed: 63,
+  ),
+  _Entry(
+    title: 'West window',
+    detail: 'Wind and a single violin · 19 minutes',
+    seed: 64,
+  ),
 ];
 
 const _gameEntries = <_Entry>[
@@ -1164,6 +1201,22 @@ const _gameEntries = <_Entry>[
     detail: '1–4 players · campaign · chapter 2',
     seed: 18,
   ),
+  _Entry(
+    title: 'Tide Ledger',
+    detail: '2–4 players · still on the table',
+    seed: 71,
+    group: 'table',
+  ),
+  _Entry(
+    title: 'Archive Duel',
+    detail: '2 players · just boxed',
+    seed: 72,
+    group: 'table',
+  ),
+  _Entry(title: 'Copper Market', detail: '3–6 players · trading', seed: 73),
+  _Entry(title: 'Quiet Orchard', detail: 'Solo · puzzle · unopened', seed: 74),
+  _Entry(title: 'Ferry Route', detail: '2–4 players · race', seed: 75),
+  _Entry(title: 'Lamp District', detail: 'Party · deduction', seed: 76),
 ];
 
 const _taskEntries = <_Entry>[
@@ -1229,6 +1282,174 @@ const _taskEntries = <_Entry>[
     seed: 29,
     group: 'close',
     progress: 0.1,
+  ),
+  _Entry(
+    title: 'Sound the channel bell',
+    detail: 'Waiting on the tide table',
+    seed: 81,
+    group: 'pier',
+    progress: 0.2,
+  ),
+  _Entry(
+    title: 'Mark the low-water posts',
+    detail: 'Not started',
+    seed: 82,
+    group: 'pier',
+    progress: 0,
+  ),
+  _Entry(
+    title: 'Count the loose pilings',
+    detail: 'Half the row is logged',
+    seed: 83,
+    group: 'pier',
+    progress: 0.5,
+  ),
+  _Entry(
+    title: 'Sketch the ferry slip',
+    detail: 'Pencil draft on the desk',
+    seed: 84,
+    group: 'pier',
+    progress: 0.33,
+  ),
+  _Entry(
+    title: 'Check the north lamp',
+    detail: 'Glass is fogged',
+    seed: 85,
+    group: 'pier',
+    progress: 0.12,
+  ),
+  _Entry(
+    title: 'Log the morning boats',
+    detail: 'Three names still missing',
+    seed: 86,
+    group: 'pier',
+    progress: 0.44,
+  ),
+  _Entry(
+    title: 'Clear the rope locker',
+    detail: 'Scheduled after lunch',
+    seed: 87,
+    group: 'pier',
+    progress: 0.08,
+  ),
+  _Entry(
+    title: 'Note the channel drift',
+    detail: 'Compare with last week',
+    seed: 88,
+    group: 'pier',
+    progress: 0.61,
+  ),
+  _Entry(
+    title: 'File the wing photographs',
+    detail: 'Two rolls are unlabeled',
+    seed: 89,
+    group: 'wing',
+    progress: 0.22,
+  ),
+  _Entry(
+    title: 'Measure the landing',
+    detail: 'Tape is still in the hall',
+    seed: 90,
+    group: 'wing',
+    progress: 0.18,
+  ),
+  _Entry(
+    title: 'Patch the west plaster',
+    detail: 'Waiting on a dry day',
+    seed: 91,
+    group: 'wing',
+    progress: 0.05,
+  ),
+  _Entry(
+    title: 'List the spare lamps',
+    detail: 'Shelf three is unfinished',
+    seed: 92,
+    group: 'wing',
+    progress: 0.37,
+  ),
+  _Entry(
+    title: 'Copy the stair plan',
+    detail: 'Original stays in the archive',
+    seed: 93,
+    group: 'wing',
+    progress: 0.48,
+  ),
+  _Entry(
+    title: 'Oil the landing hinge',
+    detail: 'Not started',
+    seed: 94,
+    group: 'wing',
+    progress: 0,
+  ),
+  _Entry(
+    title: 'Tag the closed rooms',
+    detail: 'Eight doors remain',
+    seed: 95,
+    group: 'wing',
+    progress: 0.26,
+  ),
+  _Entry(
+    title: 'Review the west inventory',
+    detail: 'In review',
+    seed: 96,
+    group: 'wing',
+    progress: 0.8,
+  ),
+  _Entry(
+    title: 'Seal the south lock',
+    detail: 'Waiting on the key count',
+    seed: 97,
+    group: 'close',
+    progress: 0.16,
+  ),
+  _Entry(
+    title: 'Box the spare charts',
+    detail: 'Half are already wrapped',
+    seed: 98,
+    group: 'close',
+    progress: 0.52,
+  ),
+  _Entry(
+    title: 'Sign the closing ledger',
+    detail: 'Last page is blank',
+    seed: 99,
+    group: 'close',
+    progress: 0.09,
+  ),
+  _Entry(
+    title: 'Extinguish the yard lamps',
+    detail: 'Scheduled at dusk',
+    seed: 100,
+    group: 'close',
+    progress: 0,
+  ),
+  _Entry(
+    title: 'Store the tide book',
+    detail: 'Shelf label is missing',
+    seed: 101,
+    group: 'close',
+    progress: 0.41,
+  ),
+  _Entry(
+    title: 'Confirm the empty rooms',
+    detail: 'West wing is still open',
+    seed: 102,
+    group: 'close',
+    progress: 0.63,
+  ),
+  _Entry(
+    title: 'Write the handoff note',
+    detail: 'Two sentences left',
+    seed: 103,
+    group: 'close',
+    progress: 0.74,
+  ),
+  _Entry(
+    title: 'Lock the chart drawer',
+    detail: 'Not started',
+    seed: 104,
+    group: 'close',
+    progress: 0.02,
   ),
 ];
 
@@ -1388,14 +1609,11 @@ class MissionFleetAccessory extends StatelessWidget {
         final wide = presentation.maxWidth >= 160;
         return Row(
           children: [
-            Text(
-              '${missions.length}',
-              key: const Key('mission-fleet-count'),
-              style: TextStyle(
-                color: ink,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
+            Icon(
+              Icons.assignment_outlined,
+              key: const Key('mission-fleet-icon'),
+              color: ink,
+              size: 22,
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -1558,20 +1776,30 @@ class CartAccessory extends StatelessWidget {
     if (!ownSurface) {
       return LiquidDockAccessory(child: body);
     }
-    final background =
-        slot?.theme?.resolvedPlainBackground ??
-        (slot?.style == LiquidDockStyle.plain
-            ? const Color(0xFFF4F1EA)
-            : const Color(0xFF2A2622));
+    final plain = slot?.style == LiquidDockStyle.plain;
+    final background = plain
+        ? (slot?.theme?.brightness == Brightness.light
+              ? const Color(0xFFE4D3BC)
+              : const Color(0xFF3C342C))
+        : const Color(0xFF2A2622);
     return LiquidDockAccessory(
       useDockSurface: false,
-      child: DecoratedBox(
-        key: const Key('cart-own-surface'),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        ),
-        child: body,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final filled =
+              constraints.hasBoundedWidth && constraints.hasBoundedHeight;
+          final painted = DecoratedBox(
+            key: const Key('cart-own-surface'),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(16),
+              ),
+            ),
+            child: filled ? SizedBox.expand(child: body) : body,
+          );
+          return painted;
+        },
       ),
     );
   }

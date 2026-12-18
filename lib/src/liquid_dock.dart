@@ -37,6 +37,7 @@ class LiquidDock extends StatefulWidget {
     this.scrollPolicy = const LiquidDockScrollPolicy(),
     this.hideClusterWhenKeyboardOpen = true,
     this.hideTopAccessoryWhenKeyboardOpen = false,
+    this.hidePlainNavigationWhenKeyboardOpen = true,
     this.keyboardDismissLabel = 'Dismiss keyboard',
     this.keyboardDismissIcon,
     this.keyboardDismissColor,
@@ -102,6 +103,14 @@ class LiquidDock extends StatefulWidget {
   ///
   /// The accessory stays mounted, so its state is kept.
   final bool hideTopAccessoryWhenKeyboardOpen;
+
+  /// Hides Plain navigation and its accessory while the software keyboard is open.
+  ///
+  /// The bar stays mounted, so the selected destination and accessory state
+  /// remain. A focused field inside the dock keeps the bar visible, because
+  /// hiding that field would drop the keyboard. Liquid navigation is unchanged.
+  /// Set this false when the application wants to lift the Plain bar itself.
+  final bool hidePlainNavigationWhenKeyboardOpen;
 
   /// Spoken label for the control that closes the software keyboard.
   final String keyboardDismissLabel;
@@ -182,6 +191,13 @@ class _LiquidDockState extends State<LiquidDock> {
     _controller.setMinimizationSuspended(widget.style == LiquidDockStyle.plain);
     _bind(_controller);
     _applyConfiguration(force: true);
+    FocusManager.instance.addListener(_handleFocus);
+  }
+
+  void _handleFocus() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -266,8 +282,25 @@ class _LiquidDockState extends State<LiquidDock> {
 
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_handleFocus);
     _unbind(_controller, disposeOwned: _owned != null);
     super.dispose();
+  }
+
+  bool _primaryFocusInsideDock() {
+    final focusContext = FocusManager.instance.primaryFocus?.context;
+    if (focusContext is! Element || !focusContext.mounted) {
+      return false;
+    }
+    var inside = false;
+    focusContext.visitAncestorElements((element) {
+      if (element == context) {
+        inside = true;
+        return false;
+      }
+      return true;
+    });
+    return inside;
   }
 
   void _bind(LiquidDockController controller) {
@@ -324,6 +357,11 @@ class _LiquidDockState extends State<LiquidDock> {
         : theme;
     final keyboardOpen =
         (MediaQuery.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
+    final hidePlainNavigation =
+        plain &&
+        keyboardOpen &&
+        widget.hidePlainNavigationWhenKeyboardOpen &&
+        !_primaryFocusInsideDock();
     final hideTop =
         keyboardOpen &&
         widget.hideTopAccessoryWhenKeyboardOpen &&
@@ -335,18 +373,29 @@ class _LiquidDockState extends State<LiquidDock> {
         _controller.clusterPresentation ==
             LiquidDockClusterPresentation.compact &&
         !_controller.trailingExpanded;
-    final metrics = LiquidDockMetrics.resolve(
-      theme: themeForLayout,
-      presentation: plain
-          ? LiquidDockClusterPresentation.expanded
-          : _controller.clusterPresentation,
-      topAccessoryVisible:
-          widget.topAccessory != null && !topBetween && !hideTop,
-      bottomSafeInset: safeInset,
-      clearance: widget.clearance,
-      textScaler: textScaler,
-      labelVisibility: widget.labelVisibility,
-    );
+    final metrics = hidePlainNavigation
+        ? LiquidDockMetrics(
+            topSlotExtent: 0,
+            clusterExtent: 0,
+            trailingExtent: 0,
+            bottomGap: 0,
+            safeInsetInBox: 0,
+            safeInsetInClearance: 0,
+            labelLines: 1,
+            scaledLabelSize: theme.labelFontSize,
+          )
+        : LiquidDockMetrics.resolve(
+            theme: themeForLayout,
+            presentation: plain
+                ? LiquidDockClusterPresentation.expanded
+                : _controller.clusterPresentation,
+            topAccessoryVisible:
+                widget.topAccessory != null && !topBetween && !hideTop,
+            bottomSafeInset: safeInset,
+            clearance: widget.clearance,
+            textScaler: textScaler,
+            labelVisibility: widget.labelVisibility,
+          );
     if (_lastMetrics?.extent != metrics.extent ||
         _lastMetrics?.contentClearance != metrics.contentClearance) {
       _lastMetrics = metrics;
@@ -379,7 +428,10 @@ class _LiquidDockState extends State<LiquidDock> {
       controller: _controller,
       child: LiquidDockChrome(
         style: widget.style,
-        child: LiquidDockThemeHost(theme: theme, child: surface),
+        child: LiquidDockThemeHost(
+          theme: theme,
+          child: hidePlainNavigation ? Offstage(child: surface) : surface,
+        ),
       ),
     );
   }
@@ -493,27 +545,36 @@ class _FoundationSurface extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (plain && topAccessory != null)
-                  ClipRect(
-                    child: SizedBox(
-                      height: hideTop ? 0 : theme.topAccessoryHeight,
-                      width: double.infinity,
-                      child: OverflowBox(
-                        alignment: Alignment.topCenter,
-                        minHeight: theme.topAccessoryHeight,
-                        maxHeight: theme.topAccessoryHeight,
-                        child: Offstage(
-                          offstage: hideTop,
-                          child: _hostedSlot(
-                            context,
-                            plain: true,
-                            compact: false,
-                            between: false,
-                            height: theme.topAccessoryHeight,
-                            child: topAccessory!,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = constraints.maxWidth.isFinite
+                          ? constraints.maxWidth
+                          : MediaQuery.sizeOf(context).width;
+                      return ClipRect(
+                        child: SizedBox(
+                          height: hideTop ? 0 : theme.topAccessoryHeight,
+                          width: double.infinity,
+                          child: OverflowBox(
+                            alignment: Alignment.topCenter,
+                            minWidth: width,
+                            maxWidth: width,
+                            minHeight: theme.topAccessoryHeight,
+                            maxHeight: theme.topAccessoryHeight,
+                            child: Offstage(
+                              offstage: hideTop,
+                              child: _hostedSlot(
+                                context,
+                                plain: true,
+                                compact: false,
+                                between: false,
+                                height: theme.topAccessoryHeight,
+                                child: topAccessory!,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 body,
                 if (!plain) SizedBox(height: metrics.bottomGap),
@@ -692,7 +753,12 @@ class _PlainAccessorySurface extends StatelessWidget {
         color: theme.resolvedPlainBackground,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      child: child,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        child: SizedBox.expand(
+          child: Align(alignment: Alignment.centerLeft, child: child),
+        ),
+      ),
     );
   }
 }

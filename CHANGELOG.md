@@ -37,6 +37,8 @@ Unpublished.
 - `LiquidMediaPill.placePrimaryLast` puts caller actions before play and pause. The keyboard dismiss glyph draws key marks and a downward chevron.
 - The keyboard dismiss glyph uses `labelColor` or `keyboardDismissColor`, not the navigation selection color.
 - A circular progress indicator fills its slot, so the arc and the track are painted. Center text no longer appears without the ring.
+- Plain navigation hides while the software keyboard is open. `hidePlainNavigationWhenKeyboardOpen` restores the previous lift-it-yourself behavior. A focused field inside the dock keeps the bar visible.
+- A custom accessory that asks for the dock surface gets an opaque, top-rounded Plain container the width of the bar. `useDockSurface: false` still paints no second container.
 - `LiquidAccessoryProgress` draws a tracked horizontal bar or a circular indicator with optional center text, including indeterminate progress. `progress` remains the horizontal shorthand.
 - `LiquidDockSlot` exposes style, minimization, keyboard visibility, reduced motion, size, and theme. `LiquidDockAccessory` chooses whether the dock paints the slot surface.
 - Nullable `copyWith` fields can be cleared by passing null. Omitting the argument keeps the current value.

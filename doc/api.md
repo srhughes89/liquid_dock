@@ -142,4 +142,4 @@ A game, mission, or cart accessory is an `LiquidAccessoryPill` or another widget
 
 Search does not change `selectedIndex`. `LiquidSearchPillState.dismiss` restores the previous destination. Omit `textController` or `focusNode` and the pill owns that object. Supply one and the application owns it.
 
-The dock ignores the keyboard inset. The application lifts the dock, and decides whether a top accessory stays visible while the keyboard is open.
+The dock ignores the keyboard inset. The application lifts a Liquid dock when the keyboard should sit below it. Plain navigation hides, along with its accessory, while the software keyboard is open unless a focused field is inside the dock or `hidePlainNavigationWhenKeyboardOpen` is false. Hiding keeps the selection and accessory state, and the reported clearance drops so the page does not keep a blank band.

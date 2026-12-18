@@ -33,6 +33,15 @@ void main() {
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
+    final sheet = find.descendant(
+      of: find.byType(ListView).last,
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Build info'),
+      400,
+      scrollable: sheet,
+    );
     await tester.tap(find.text('Build info'));
     await tester.pumpAndSettle();
 

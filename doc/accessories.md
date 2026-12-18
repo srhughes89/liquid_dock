@@ -32,7 +32,7 @@ Pass `textController` and `focusNode` when the application should own them. The 
 
 `onChanged` and `onSubmitted` report text. They do not filter, search, or route. The clear button empties the field and keeps it focused. The dismiss button restores the previous destination and unfocuses.
 
-The dock does not add the keyboard inset to its height. Lift the dock from the scaffold when the keyboard should sit below it. A focused search does not hide the top accessory. Some products remove a Now Playing bar while the keyboard is open. That is an application choice: pass a null top accessory from the app while `viewInsets.bottom > 0`. The example exposes that as "Keyboard hides accessory", off by default.
+The dock does not add the keyboard inset to its height. Lift a Liquid dock from the scaffold when the keyboard should sit below it. Plain navigation hides by default while the keyboard is open, unless the focused field is inside the dock. `hidePlainNavigationWhenKeyboardOpen: false` leaves that bar for the application to position. A focused search does not hide the top accessory on its own. Some products remove a Now Playing bar while the keyboard is open. That is an application choice: pass a null top accessory from the app while `viewInsets.bottom > 0`. The example exposes that as "Keyboard hides accessory", on by default.
 
 Labels, icons, hint, and colors are constructor arguments. The resting control's semantic label defaults to "Search". The field is a text field. Clear and dismiss are buttons. The layout follows the ambient text direction.
 

@@ -6,6 +6,7 @@ import 'package:liquid_dock/liquid_dock.dart';
 import 'build_info.dart';
 import 'experiences.dart';
 import 'review_capture.dart';
+import 'settings_panel.dart';
 
 void main() {
   runApp(const LiquidDockExampleApp());
@@ -42,6 +43,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   bool _customTrailing = false;
   bool _search = true;
   bool _hideOnKeyboard = true;
+  bool _hidePlainWithKeyboard = true;
   bool _autofocusSearch = true;
   bool _hidePreviousOnKeyboard = true;
   bool _showIndicator = true;
@@ -91,13 +93,12 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   Size _captureSize = const Size(1280, 800);
   String _evidenceRoot = evidenceDirectory;
 
-  static const _labels = ['Home', 'Library', 'Create', 'Search', 'Activity'];
-  static const _icons = [
-    Icons.home_outlined,
-    Icons.library_books_outlined,
-    Icons.add_circle_outline,
-    Icons.search,
-    Icons.bolt_outlined,
+  static const _labDestinations = <(String, String, IconData)>[
+    ('home', 'Home', Icons.home_outlined),
+    ('library', 'Library', Icons.library_books_outlined),
+    ('create', 'Create', Icons.add_circle_outline),
+    ('notes', 'Notes', Icons.sticky_note_2_outlined),
+    ('activity', 'Activity', Icons.bolt_outlined),
   ];
   static const _panelHeight = 140.0;
   static const _panelCount = 12;
@@ -183,6 +184,14 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         _search &&
         _style != LiquidDockStyle.plain &&
         _liquidSearchTrailing;
+  }
+
+  String get _labHeading {
+    if (_controller.trailingSelected) {
+      return 'Search';
+    }
+    final index = _controller.selectedIndex.clamp(0, _count - 1);
+    return '${_labDestinations[index].$2} desk';
   }
 
   String? _logicalId() {
@@ -332,33 +341,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     return [home, second, search, third];
   }
 
-  List<String> get _experienceLabels {
-    return switch (_experience) {
-      DockExperience.media => const [
-        'Home',
-        'Library',
-        'Radio',
-        'Saved',
-        'Activity',
-      ],
-      DockExperience.game => const [
-        'Shelf',
-        'Table',
-        'Friends',
-        'Rules',
-        'Activity',
-      ],
-      DockExperience.mission => const [
-        'Inbox',
-        'Projects',
-        'Archive',
-        'Notes',
-        'Activity',
-      ],
-      DockExperience.lab => _labels,
-    };
-  }
-
   List<LiquidDockItem> get _items {
     if (_experience != DockExperience.lab) {
       return [
@@ -371,13 +353,13 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
           ),
       ];
     }
-    final labels = _experienceLabels;
     return [
       for (var index = 0; index < _count; index++)
         LiquidDockItem(
-          label: labels[index],
-          icon: Icon(_icons[index]),
-          selectedIcon: Icon(_icons[index]),
+          id: _labDestinations[index].$1,
+          label: _labDestinations[index].$2,
+          icon: Icon(_labDestinations[index].$3),
+          selectedIcon: Icon(_labDestinations[index].$3),
         ),
     ];
   }
@@ -468,6 +450,9 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   /// not inset, which keeps the glass sampled against the page.
   Widget _stage(BuildContext context) {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final plain = _style == LiquidDockStyle.plain;
+    final liftPlain = !_hidePlainWithKeyboard || _searchFocus.hasFocus;
+    final dockBottom = !plain || liftPlain ? keyboard : 0.0;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -475,6 +460,21 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
           Column(
             children: [
               _labActions(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _labHeading,
+                    key: const Key('lab-destination'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
               Expanded(child: _libraryContent ? _libraryList() : _panelList()),
             ],
           )
@@ -508,7 +508,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         Positioned(
           left: 0,
           right: 0,
-          bottom: keyboard,
+          bottom: dockBottom,
           child: LiquidDock(
             key: _dockKey,
             controller: _controller,
@@ -518,6 +518,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
             clearance: LiquidDockClearance.includeSafeInset,
             hideClusterWhenKeyboardOpen: _hidePreviousOnKeyboard,
             hideTopAccessoryWhenKeyboardOpen: _hideOnKeyboard,
+            hidePlainNavigationWhenKeyboardOpen: _hidePlainWithKeyboard,
             keyboardDismissColor: _ink,
             keyboardDismissIcon: _customDismiss
                 ? Icon(Icons.keyboard_hide, color: _ink, size: 24)
@@ -622,6 +623,10 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         separatorBuilder: (context, index) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final card = cards[index];
+          final base = _panelColors[index % _panelColors.length];
+          final ink = base.computeLuminance() > 0.45
+              ? const Color(0xFF141210)
+              : const Color(0xFFF7F4EF);
           return DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
@@ -639,8 +644,8 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
                 children: [
                   Text(
                     card.$1,
-                    style: const TextStyle(
-                      color: Color(0xFFF7F4EF),
+                    style: TextStyle(
+                      color: ink,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                     ),
@@ -648,8 +653,8 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
                   const SizedBox(height: 6),
                   Text(
                     card.$2,
-                    style: const TextStyle(
-                      color: Color(0xE6F7F4EF),
+                    style: TextStyle(
+                      color: ink.withValues(alpha: 0.86),
                       fontSize: 14,
                     ),
                   ),
@@ -674,7 +679,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
                 child: Text(
                   'Liquid Dock',
                   style: TextStyle(
-                    color: _ink,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                   ),
@@ -781,381 +786,139 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
 
   Widget _controls(BuildContext context) {
     final plain = _style == LiquidDockStyle.plain;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Settings',
-                style: TextStyle(
-                  color: _ink,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: 'Close settings',
-              onPressed: () => setState(() => _settingsOpen = false),
-              icon: const Icon(Icons.close),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Changes apply immediately and stay in place when this panel closes or the demonstration changes.',
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (context) => const PlaygroundBuildScreen(),
-                ),
-              );
-            },
-            child: const Text('Build info'),
-          ),
-        ),
-        TextButton(
-          onPressed: _resetSettings,
-          child: const Text('Reset to defaults'),
-        ),
-        const _Section('Appearance'),
-        const Text(
-          'Liquid is the floating dock. Plain is a full-width traditional bar and does not minimize. Dark and Opaque change the surface. Reference uses the saturated preset.',
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('Liquid'),
-              selected: _style == LiquidDockStyle.glass,
-              onSelected: (_) {
+    final lab = _experience == DockExperience.lab;
+    return SettingsPanel(
+      settings: PlaygroundSettings(
+        plain: plain,
+        dark: _dark,
+        opaque: _opaque,
+        reference: _reference,
+        minimize: _minimize,
+        align: _align,
+        showIndicator: _showIndicator,
+        top: _top,
+        trailing: _trailing,
+        search: _search,
+        searchTrails: _liquidSearchTrailing,
+        autofocusSearch: _autofocusSearch,
+        hideAccessory: _hideOnKeyboard,
+        hidePrevious: _hidePreviousOnKeyboard,
+        hidePlainNavigation: _hidePlainWithKeyboard,
+        artwork: _artworkAdaptive,
+        addAction: _addAction,
+        rewindAction: _rewindAction,
+        tightCorners: _tightCorners,
+        largeActions: _largeActions,
+        horizontalProgress: !_missionCircular,
+        severalMissions: _missionFleet,
+        cartOwnsSurface: _cartOwnSurface,
+        customDismiss: _customDismiss,
+        customTrailing: _customTrailing,
+        accessory: _accessory,
+        accessoryLabel: _accessoryLabel,
+        lab: lab,
+        libraryContent: _libraryContent,
+        count: _count,
+        maxWidth: _maxWidth,
+        blur: _blur,
+        radius: _radius,
+        indicatorMs: _indicatorMs,
+        opacity: _opacity,
+        compactGap: _compactGap,
+        minimizeMs: _minimizeMs,
+        onStyle: (plainStyle) {
+          final logical = _logicalId();
+          setState(
+            () => _style = plainStyle
+                ? LiquidDockStyle.plain
+                : LiquidDockStyle.glass,
+          );
+          if (logical != null) {
+            _activate(logical);
+          }
+        },
+        onDark: () => setState(() => _dark = !_dark),
+        onOpaque: () => setState(() => _opaque = !_opaque),
+        onReference: () => setState(() => _reference = !_reference),
+        onMinimize: plain
+            ? null
+            : () => setState(() {
+                _minimize = _minimize == LiquidDockMinimize.onScrollDown
+                    ? LiquidDockMinimize.disabled
+                    : LiquidDockMinimize.onScrollDown;
+              }),
+        onAlign: plain ? null : (value) => setState(() => _align = value),
+        onIndicator: plain
+            ? null
+            : () => setState(() => _showIndicator = !_showIndicator),
+        onTop: () => setState(() => _top = !_top),
+        onTrailing: () => setState(() => _trailing = !_trailing),
+        onSearch: () {
+          final logical = _logicalId();
+          setState(() => _search = !_search);
+          if (logical != null) {
+            _activate(logical == 'search' && !_search ? 'home' : logical);
+          }
+        },
+        onSearchPlacement: plain
+            ? null
+            : (trailing) {
                 final logical = _logicalId();
-                setState(() => _style = LiquidDockStyle.glass);
+                setState(() => _liquidSearchTrailing = trailing);
                 if (logical != null) {
                   _activate(logical);
                 }
               },
+        onAutofocus: () => setState(() => _autofocusSearch = !_autofocusSearch),
+        onHideAccessory: () =>
+            setState(() => _hideOnKeyboard = !_hideOnKeyboard),
+        onHidePrevious: () =>
+            setState(() => _hidePreviousOnKeyboard = !_hidePreviousOnKeyboard),
+        onHidePlainNavigation: () =>
+            setState(() => _hidePlainWithKeyboard = !_hidePlainWithKeyboard),
+        onArtwork: plain
+            ? () => setState(() => _artworkAdaptive = !_artworkAdaptive)
+            : null,
+        onAdd: () => setState(() => _addAction = !_addAction),
+        onRewind: () => setState(() => _rewindAction = !_rewindAction),
+        onTightCorners: plain
+            ? () => setState(() => _tightCorners = !_tightCorners)
+            : null,
+        onLargeActions: () => setState(() => _largeActions = !_largeActions),
+        onHorizontalProgress: () =>
+            setState(() => _missionCircular = !_missionCircular),
+        onSeveralMissions: () => setState(() => _missionFleet = !_missionFleet),
+        onCartSurface: () => setState(() => _cartOwnSurface = !_cartOwnSurface),
+        onCustomDismiss: plain
+            ? null
+            : () => setState(() => _customDismiss = !_customDismiss),
+        onCustomTrailing: () =>
+            setState(() => _customTrailing = !_customTrailing),
+        onAccessory: (kind) => setState(() {
+          _accessory = kind;
+          _top = true;
+        }),
+        onLibrary: lab
+            ? () => setState(() => _libraryContent = !_libraryContent)
+            : null,
+        onCount: lab ? (value) => setState(() => _count = value.round()) : null,
+        onWidth: plain ? null : (value) => setState(() => _maxWidth = value),
+        onBlur: plain ? null : (value) => setState(() => _blur = value),
+        onRadius: (value) => setState(() => _radius = value),
+        onIndicatorMs: (value) => setState(() => _indicatorMs = value),
+        onOpacity: plain ? null : (value) => setState(() => _opacity = value),
+        onGap: (value) => setState(() => _compactGap = value),
+        onMinimizeMs: (value) => setState(() => _minimizeMs = value),
+        onReset: _resetSettings,
+        onBuildInfo: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (context) => const PlaygroundBuildScreen(),
             ),
-            ChoiceChip(
-              label: const Text('Plain'),
-              selected: _style == LiquidDockStyle.plain,
-              onSelected: (_) {
-                final logical = _logicalId();
-                setState(() => _style = LiquidDockStyle.plain);
-                if (logical != null) {
-                  _activate(logical);
-                }
-              },
-            ),
-            ChoiceChip(
-              label: const Text('Dark'),
-              selected: _dark,
-              onSelected: (_) => setState(() => _dark = !_dark),
-            ),
-            ChoiceChip(
-              label: const Text('Opaque'),
-              selected: _opaque,
-              onSelected: (_) => setState(() => _opaque = !_opaque),
-            ),
-            ChoiceChip(
-              label: const Text('Reference'),
-              selected: _reference,
-              onSelected: (_) => setState(() => _reference = !_reference),
-            ),
-          ],
-        ),
-        const _Section('Navigation'),
-        const Text(
-          'Automatic minimization, alignment, and maximum width apply to Liquid. Plain ignores them and keeps the preference for when you switch back.',
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('Minimize'),
-              selected: _minimize == LiquidDockMinimize.onScrollDown,
-              onSelected: plain
-                  ? null
-                  : (_) => setState(() {
-                      _minimize = _minimize == LiquidDockMinimize.onScrollDown
-                          ? LiquidDockMinimize.disabled
-                          : LiquidDockMinimize.onScrollDown;
-                    }),
-            ),
-            ChoiceChip(
-              label: const Text('Left'),
-              selected: _align == 0,
-              onSelected: plain ? null : (_) => setState(() => _align = 0),
-            ),
-            ChoiceChip(
-              label: const Text('Center'),
-              selected: _align == 1,
-              onSelected: plain ? null : (_) => setState(() => _align = 1),
-            ),
-            ChoiceChip(
-              label: const Text('Right'),
-              selected: _align == 2,
-              onSelected: plain ? null : (_) => setState(() => _align = 2),
-            ),
-            ChoiceChip(
-              label: const Text('Minimized indicator'),
-              selected: _showIndicator,
-              onSelected: plain
-                  ? null
-                  : (_) => setState(() => _showIndicator = !_showIndicator),
-            ),
-          ],
-        ),
-        const _Section('Accessories'),
-        const Text(
-          'Plain keeps Search after Home. Liquid can leave Search as a trailing control or place it in the row. Search can focus as soon as it is selected, or wait for a second tap. The keyboard can hide the previous destination and the accessory without clearing the query. Android Back leaves Search and keeps the previous destination.',
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('Top'),
-              selected: _top,
-              onSelected: (_) => setState(() => _top = !_top),
-            ),
-            ChoiceChip(
-              label: const Text('Trailing'),
-              selected: _trailing,
-              onSelected: (_) => setState(() => _trailing = !_trailing),
-            ),
-            ChoiceChip(
-              label: const Text('Search'),
-              selected: _search,
-              onSelected: (_) {
-                final logical = _logicalId();
-                setState(() => _search = !_search);
-                if (logical != null) {
-                  _activate(logical == 'search' && !_search ? 'home' : logical);
-                }
-              },
-            ),
-            ChoiceChip(
-              label: const Text('Search trails'),
-              selected: _liquidSearchTrailing,
-              onSelected: plain
-                  ? null
-                  : (_) {
-                      final logical = _logicalId();
-                      setState(() => _liquidSearchTrailing = true);
-                      if (logical != null) {
-                        _activate(logical);
-                      }
-                    },
-            ),
-            ChoiceChip(
-              label: const Text('Search in the row'),
-              selected: !_liquidSearchTrailing,
-              onSelected: plain
-                  ? null
-                  : (_) {
-                      final logical = _logicalId();
-                      setState(() => _liquidSearchTrailing = false);
-                      if (logical != null) {
-                        _activate(logical);
-                      }
-                    },
-            ),
-            ChoiceChip(
-              label: const Text('Autofocus search'),
-              selected: _autofocusSearch,
-              onSelected: (_) =>
-                  setState(() => _autofocusSearch = !_autofocusSearch),
-            ),
-            ChoiceChip(
-              label: const Text('Keyboard hides accessory'),
-              selected: _hideOnKeyboard,
-              onSelected: (_) =>
-                  setState(() => _hideOnKeyboard = !_hideOnKeyboard),
-            ),
-            ChoiceChip(
-              label: const Text('Keyboard hides previous'),
-              selected: _hidePreviousOnKeyboard,
-              onSelected: (_) => setState(
-                () => _hidePreviousOnKeyboard = !_hidePreviousOnKeyboard,
-              ),
-            ),
-            ChoiceChip(
-              label: const Text('Artwork colors'),
-              selected: _artworkAdaptive,
-              onSelected: plain
-                  ? (_) => setState(() => _artworkAdaptive = !_artworkAdaptive)
-                  : null,
-            ),
-            ChoiceChip(
-              label: const Text('Add action'),
-              selected: _addAction,
-              onSelected: (_) => setState(() => _addAction = !_addAction),
-            ),
-            ChoiceChip(
-              label: const Text('Rewind action'),
-              selected: _rewindAction,
-              onSelected: (_) => setState(() => _rewindAction = !_rewindAction),
-            ),
-            ChoiceChip(
-              label: const Text('Tight corners'),
-              selected: _tightCorners,
-              onSelected: plain
-                  ? (_) => setState(() => _tightCorners = !_tightCorners)
-                  : null,
-            ),
-            ChoiceChip(
-              label: const Text('Larger actions'),
-              selected: _largeActions,
-              onSelected: (_) => setState(() => _largeActions = !_largeActions),
-            ),
-            ChoiceChip(
-              label: const Text('Horizontal progress'),
-              selected: !_missionCircular,
-              onSelected: (_) =>
-                  setState(() => _missionCircular = !_missionCircular),
-            ),
-            ChoiceChip(
-              label: const Text('Several missions'),
-              selected: _missionFleet,
-              onSelected: (_) => setState(() => _missionFleet = !_missionFleet),
-            ),
-            ChoiceChip(
-              label: const Text('Cart paints surface'),
-              selected: _cartOwnSurface,
-              onSelected: (_) =>
-                  setState(() => _cartOwnSurface = !_cartOwnSurface),
-            ),
-            ChoiceChip(
-              label: const Text('Custom dismiss icon'),
-              selected: _customDismiss,
-              onSelected: plain
-                  ? null
-                  : (_) => setState(() => _customDismiss = !_customDismiss),
-            ),
-            ChoiceChip(
-              label: const Text('Custom'),
-              selected: _customTrailing,
-              onSelected: (_) =>
-                  setState(() => _customTrailing = !_customTrailing),
-            ),
-            for (final kind in AccessoryKind.values)
-              ChoiceChip(
-                label: Text(_accessoryLabel(kind)),
-                selected: _accessory == kind,
-                onSelected: (_) => setState(() {
-                  _accessory = kind;
-                  _top = true;
-                }),
-              ),
-          ],
-        ),
-        const _Section('Advanced'),
-        const Text(
-          'Surface blur, opacity, corner radius, indicator timing, and accessory spacing. Plain disables blur, opacity, and width.',
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('Library'),
-              selected: _libraryContent,
-              onSelected: (_) =>
-                  setState(() => _libraryContent = !_libraryContent),
-            ),
-          ],
-        ),
-        Text(
-          _maxWidth <= 0
-              ? 'Dock width: full'
-              : 'Dock width: ${_maxWidth.round()}',
-          style: TextStyle(color: _ink),
-        ),
-        Slider(
-          min: 0,
-          max: 640,
-          value: _maxWidth,
-          onChanged: plain
-              ? null
-              : (value) => setState(() => _maxWidth = value),
-        ),
-        Text('Destinations: $_count', style: TextStyle(color: _ink)),
-        Slider(
-          min: 2,
-          max: 5,
-          divisions: 3,
-          value: _count.toDouble(),
-          label: '$_count',
-          onChanged: (value) => setState(() => _count = value.round()),
-        ),
-        Text('Blur: ${_blur.round()}', style: TextStyle(color: _ink)),
-        Slider(
-          min: 0,
-          max: 50,
-          value: _blur,
-          onChanged: plain ? null : (value) => setState(() => _blur = value),
-        ),
-        Text('Radius: ${_radius.round()}', style: TextStyle(color: _ink)),
-        Slider(
-          min: 12,
-          max: 40,
-          value: _radius,
-          onChanged: (value) => setState(() => _radius = value),
-        ),
-        Text(
-          'Indicator: ${_indicatorMs.round()} ms',
-          style: TextStyle(color: _ink),
-        ),
-        Slider(
-          min: 0,
-          max: 600,
-          value: _indicatorMs,
-          onChanged: (value) => setState(() => _indicatorMs = value),
-        ),
-        Text(
-          'Glass opacity: ${_opacity <= 0 ? 'theme' : _opacity.toStringAsFixed(2)}',
-          style: TextStyle(color: _ink),
-        ),
-        Slider(
-          min: 0,
-          max: 1,
-          value: _opacity,
-          onChanged: plain ? null : (value) => setState(() => _opacity = value),
-        ),
-        Text(
-          'Accessory gap: ${_compactGap.round()}',
-          style: TextStyle(color: _ink),
-        ),
-        Slider(
-          min: 0,
-          max: 28,
-          value: _compactGap,
-          onChanged: (value) => setState(() => _compactGap = value),
-        ),
-        Text(
-          'Minimize: ${_minimizeMs.round()} ms',
-          style: TextStyle(color: _ink),
-        ),
-        Slider(
-          min: 0,
-          max: 400,
-          value: _minimizeMs,
-          onChanged: (value) => setState(() => _minimizeMs = value),
-        ),
-      ],
+          );
+        },
+        onClose: () => setState(() => _settingsOpen = false),
+      ),
     );
   }
 
@@ -1170,6 +933,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _customTrailing = false;
       _search = true;
       _hideOnKeyboard = true;
+      _hidePlainWithKeyboard = true;
       _autofocusSearch = true;
       _hidePreviousOnKeyboard = true;
       _artworkAdaptive = true;
@@ -1866,23 +1630,6 @@ class _PanelPainter extends CustomPainter {
   bool shouldRepaint(_PanelPainter oldDelegate) {
     return oldDelegate.offset != offset ||
         oldDelegate.panelHeight != panelHeight;
-  }
-}
-
-class _Section extends StatelessWidget {
-  const _Section(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 20, bottom: 8),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-      ),
-    );
   }
 }
 

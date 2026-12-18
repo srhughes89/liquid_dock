@@ -262,6 +262,130 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a custom accessory fills the plain container', (tester) async {
+    await tester.pumpWidget(
+      host(
+        LiquidDock(
+          items: items,
+          style: LiquidDockStyle.plain,
+          theme: const LiquidDockTheme.dark().copyWith(
+            plainBackground: Color(0xFF202124),
+          ),
+          topAccessory: const LiquidDockAccessory(child: Text('Three items')),
+        ),
+      ),
+    );
+    final surface = tester.getRect(
+      find.byKey(const Key('liquid-dock-plain-accessory-surface')),
+    );
+    final bar = tester.getRect(find.byKey(const Key('liquid-dock-plain-bar')));
+    expect(surface.left, bar.left);
+    expect(surface.right, bar.right);
+    expect(surface.bottom, bar.top);
+    expect(surface.height, greaterThan(40));
+    final decoration =
+        tester
+                .widget<DecoratedBox>(
+                  find.byKey(const Key('liquid-dock-plain-accessory-surface')),
+                )
+                .decoration
+            as BoxDecoration;
+    expect(decoration.color, const Color(0xFF202124));
+    final radius = decoration.borderRadius! as BorderRadius;
+    expect(radius.topLeft.x, greaterThan(0));
+    expect(radius.bottomLeft.x, 0);
+    expect(find.text('Three items'), findsOneWidget);
+  });
+
+  testWidgets('a caller-owned surface is not wrapped again', (tester) async {
+    await tester.pumpWidget(
+      host(
+        LiquidDock(
+          items: items,
+          style: LiquidDockStyle.plain,
+          topAccessory: const LiquidDockAccessory(
+            useDockSurface: false,
+            child: ColoredBox(
+              key: Key('owned-surface'),
+              color: Color(0xFFE4D3BC),
+              child: Text('Own'),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.byKey(const Key('liquid-dock-plain-accessory-surface')),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('owned-surface')), findsOneWidget);
+    expect(find.text('Own'), findsOneWidget);
+  });
+
+  testWidgets('plain navigation hides while the keyboard is open', (
+    tester,
+  ) async {
+    final controller = LiquidDockController(itemCount: 3, initialIndex: 1);
+    addTearDown(controller.dispose);
+    Widget dock({required double keyboard, bool hide = true}) {
+      return host(
+        LiquidDock(
+          controller: controller,
+          items: items,
+          style: LiquidDockStyle.plain,
+          hidePlainNavigationWhenKeyboardOpen: hide,
+          topAccessory: const Text('Accessory state'),
+        ),
+        keyboard: keyboard,
+      );
+    }
+
+    await tester.pumpWidget(dock(keyboard: 0));
+    expect(find.text('Library'), findsOneWidget);
+    expect(controller.selectedIndex, 1);
+    await tester.pumpWidget(dock(keyboard: 320));
+    await tester.pump();
+    expect(find.byKey(const Key('liquid-dock-plain-bar')), findsNothing);
+    expect(find.text('Accessory state'), findsNothing);
+    expect(controller.selectedIndex, 1);
+    await tester.pumpWidget(dock(keyboard: 0));
+    await tester.pump();
+    expect(find.byKey(const Key('liquid-dock-plain-bar')), findsOneWidget);
+    expect(find.text('Accessory state', skipOffstage: false), findsOneWidget);
+    expect(controller.selectedIndex, 1);
+
+    await tester.pumpWidget(dock(keyboard: 320, hide: false));
+    await tester.pump();
+    expect(find.byKey(const Key('liquid-dock-plain-bar')), findsOneWidget);
+  });
+
+  testWidgets('liquid search stays visible above an open keyboard', (
+    tester,
+  ) async {
+    final controller = LiquidDockController(itemCount: 3);
+    addTearDown(controller.dispose);
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await tester.pumpWidget(
+      host(
+        LiquidDock(
+          controller: controller,
+          items: items,
+          trailing: LiquidSearchPill(focusNode: focus, hint: 'Find'),
+        ),
+        keyboard: 320,
+      ),
+    );
+    await tester.tap(find.bySemanticsLabel('Search'));
+    await tester.pump();
+    focus.requestFocus();
+    await tester.pump();
+    expect(find.byKey(const Key('liquid-dock-search-field')), findsOneWidget);
+    expect(find.bySemanticsLabel('Dismiss keyboard'), findsOneWidget);
+    expect(controller.selectedIndex, 0);
+    expect(controller.trailingSelected, isTrue);
+  });
 }
 
 BoxDecoration _decoration(WidgetTester tester) {
