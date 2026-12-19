@@ -71,6 +71,7 @@ class LiquidAccessoryStyle {
     this.radius = 28,
     this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     this.spacing = 8,
+    this.actionSpacing,
     this.titleSize = 15,
     this.subtitleSize = 12,
     this.titleWeight = FontWeight.w600,
@@ -106,8 +107,15 @@ class LiquidAccessoryStyle {
   /// Padding inside the surface.
   final EdgeInsets padding;
 
-  /// Space between the leading widget, the body, and the actions.
+  /// Space between the leading widget, the body, and the action group.
   final double spacing;
+
+  /// Space between consecutive accessory actions.
+  ///
+  /// Null uses [spacing], so existing styles keep one gap for the whole pill.
+  /// A smaller value tightens the action group without changing the gap from
+  /// artwork or title to the first action.
+  final double? actionSpacing;
 
   /// Title size before the text scaler.
   final double titleSize;
@@ -158,6 +166,7 @@ class LiquidAccessoryStyle {
     double? radius,
     EdgeInsets? padding,
     double? spacing,
+    Object? actionSpacing = liquidDockUnset,
     double? titleSize,
     double? subtitleSize,
     FontWeight? titleWeight,
@@ -180,6 +189,7 @@ class LiquidAccessoryStyle {
       radius: radius ?? this.radius,
       padding: padding ?? this.padding,
       spacing: spacing ?? this.spacing,
+      actionSpacing: liquidDockCopy<double>(actionSpacing, this.actionSpacing),
       titleSize: titleSize ?? this.titleSize,
       subtitleSize: subtitleSize ?? this.subtitleSize,
       titleWeight: titleWeight ?? this.titleWeight,
@@ -430,31 +440,46 @@ class LiquidAccessoryPill extends StatelessWidget {
         );
     final plain = LiquidDockChrome.styleOf(context) == LiquidDockStyle.plain;
     final minimized = presentation.compact || presentation.betweenControls;
-    final structured = [
+    final trailing = <({Widget child, double? spacing})>[
+      for (final action in actions) (child: action, spacing: null),
       for (final action in accessoryActions)
         if (action.shows(plain: plain, minimized: minimized))
-          LiquidAccessoryActionButton(
-            action: action,
-            fallbackColor:
-                action.color ??
-                resolved.accentColor ??
-                titleColor ??
-                const Color(0xFFF7F4EF),
+          (
+            child: LiquidAccessoryActionButton(
+              action: action,
+              fallbackColor:
+                  action.color ??
+                  resolved.accentColor ??
+                  titleColor ??
+                  const Color(0xFFF7F4EF),
+            ),
+            spacing: action.spacing,
           ),
     ];
-    final trailingActions = <Widget>[...actions, ...structured];
     final circular =
         showProgress &&
         resolvedProgress.kind == LiquidAccessoryProgressKind.circular;
-    final sides =
-        (lead != null ? 1 : 0) + (circular ? 1 : 0) + trailingActions.length;
+    final sides = (lead != null ? 1 : 0) + (circular ? 1 : 0) + trailing.length;
     final inner = presentation.maxWidth.isFinite
         ? math.max(0.0, presentation.maxWidth - padding.horizontal)
         : double.infinity;
-    final gap = !inner.isFinite || sides == 0
-        ? resolved.spacing
-        : math.min(resolved.spacing, inner / (sides * 2));
-    final gapTotal = gap * sides;
+    final groupActionSpacing = resolved.actionSpacing ?? resolved.spacing;
+    final requestedGaps = <double>[
+      if (lead != null) resolved.spacing,
+      if (circular) resolved.spacing,
+      for (var index = 0; index < trailing.length; index++)
+        trailing[index].spacing ??
+            (index == 0 ? resolved.spacing : groupActionSpacing),
+    ];
+    final requestedTotal = requestedGaps.fold<double>(
+      0,
+      (sum, gap) => sum + gap,
+    );
+    final scale = !inner.isFinite || requestedTotal <= 0
+        ? 1.0
+        : math.min(1.0, inner / (requestedTotal * 2));
+    final gaps = [for (final gap in requestedGaps) gap * scale];
+    final gapTotal = gaps.fold<double>(0, (sum, gap) => sum + gap);
     final textFloor = inner.isFinite ? math.max(48.0, inner * 0.5) : 0.0;
     final textMin = inner.isFinite
         ? math.min(textFloor, math.max(0.0, inner - gapTotal))
@@ -494,8 +519,9 @@ class LiquidAccessoryPill extends StatelessWidget {
                 (MediaQuery.maybeDisableAnimationsOf(context) ?? false),
           )
         : null;
+    var gapIndex = 0;
     final bodyChildren = <Widget>[
-      if (lead != null) ...[side(lead), SizedBox(width: gap)],
+      if (lead != null) ...[side(lead), SizedBox(width: gaps[gapIndex++])],
       Expanded(child: text),
     ];
     final pressed = onPressed;
@@ -520,11 +546,11 @@ class LiquidAccessoryPill extends StatelessWidget {
           padding: EdgeInsets.only(bottom: barHeight == 0 ? 0 : barHeight + 4),
           child: Row(
             children: [
-              if (ring != null) ...[ring, SizedBox(width: gap)],
+              if (ring != null) ...[ring, SizedBox(width: gaps[gapIndex++])],
               Expanded(child: bodyTap),
-              for (final action in trailingActions) ...[
-                SizedBox(width: gap),
-                side(action),
+              for (final action in trailing) ...[
+                SizedBox(width: gaps[gapIndex++]),
+                side(action.child),
               ],
             ],
           ),

@@ -291,11 +291,14 @@ void main() {
     const style = LiquidAccessoryStyle(
       fillColor: Color(0xFF112233),
       titleColor: Color(0xFFFFFFFF),
+      actionSpacing: 4,
     );
     final cleared = style.copyWith(fillColor: null);
     expect(cleared.fillColor, isNull);
     expect(cleared.titleColor, const Color(0xFFFFFFFF));
+    expect(cleared.actionSpacing, 4);
     expect(style.copyWith().fillColor, const Color(0xFF112233));
+    expect(style.copyWith(actionSpacing: null).actionSpacing, isNull);
 
     final theme = const LiquidDockTheme.dark().copyWith(
       maxWidth: 240.0,

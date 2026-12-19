@@ -114,6 +114,8 @@ Nullable styling fields on `copyWith` — including `LiquidDockTheme.maxWidth`, 
 
 `LiquidAccessoryPill`, `LiquidMediaPill`, and `LiquidSearchPill` are optional. Any widget can occupy either slot. See `doc/accessories.md` for the layout matrix, controller ownership, and focus rules.
 
+`LiquidAccessoryStyle.spacing` separates the leading widget, the body, and the action group. `LiquidAccessoryStyle.actionSpacing` separates consecutive actions. When `actionSpacing` is null, actions use `spacing`. `LiquidAccessoryAction.spacing` overrides the gap before that action. These values apply to any number of actions on media and generic pills in Plain and Liquid.
+
 ```dart
 LiquidDock(
   controller: controller,

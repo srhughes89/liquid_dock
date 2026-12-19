@@ -44,6 +44,8 @@ The subtitle stays when the dock minimizes if the slot is wide enough (at least 
 
 `controls` replaces the default play button when the application draws its own.
 
+`LiquidAccessoryStyle.spacing` is the gap between artwork, title, and the action group. `actionSpacing` is the gap between consecutive actions. Null `actionSpacing` uses `spacing`. `LiquidAccessoryAction.spacing` overrides the gap before that one action. The same rules apply to media and generic pills in Plain and Liquid, including a third action and later ones. Icon size and the independent hit target stay unchanged.
+
 ## Generic pill
 
 ```dart

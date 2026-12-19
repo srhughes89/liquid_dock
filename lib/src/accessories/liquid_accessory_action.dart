@@ -21,6 +21,7 @@ class LiquidAccessoryAction {
     this.showWhenExpanded = true,
     this.showWhenMinimized = false,
     this.tooltip,
+    this.spacing,
   });
 
   /// Creates an action that stays available in every presentation.
@@ -34,6 +35,7 @@ class LiquidAccessoryAction {
     this.showInPlain = true,
     this.showWhenExpanded = true,
     this.tooltip,
+    this.spacing,
   }) : showWhenMinimized = true;
 
   /// Icon or other mark. Its painted size is [iconSize].
@@ -65,6 +67,12 @@ class LiquidAccessoryAction {
 
   /// Optional longer description.
   final String? tooltip;
+
+  /// Gap before this action.
+  ///
+  /// Null uses [LiquidAccessoryStyle.spacing] for the first visible action
+  /// and [LiquidAccessoryStyle.actionSpacing] for each later action.
+  final double? spacing;
 
   /// Whether this presentation should paint the action.
   bool shows({required bool plain, required bool minimized}) {
