@@ -36,6 +36,7 @@ Unpublished.
 - The expanded search clear mark sits on the trailing edge of its hit target so the leading and trailing icon insets match. The target stays at least 44 logical pixels, including in RTL.
 - Search restores the previous destination, dismiss control, and hidden top accessory with the software keyboard inset, including before that inset reaches zero.
 - A tap anywhere in the expanded Search field requests focus and shows the software keyboard, including after Back hides the keyboard while the field stays focused.
+- A minimized dock expands on an upward scroll past the policy threshold at any list position. Returning to the start still expands. Jitter at or below the threshold does not toggle presentation.
 - `LiquidDockItem.id` keeps the selected destination when a new list reorders it. The minimized selection indicator is visible unless `compactIndicator` is `hidden`.
 - `LiquidMediaPill.placePrimaryLast` puts caller actions before play and pause. The keyboard dismiss glyph draws key marks and a downward chevron.
 - The keyboard dismiss glyph uses `labelColor` or `keyboardDismissColor`, not the navigation selection color.

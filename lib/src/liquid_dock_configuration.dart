@@ -15,8 +15,8 @@ enum LiquidDockStyle {
 enum LiquidDockMinimize {
   /// Collapse after a downward scroll past the policy threshold.
   ///
-  /// Expand again when the scroll offset returns to the start threshold.
-  /// An upward scroll in the middle of a list does not expand the dock.
+  /// Expand again when the scroll offset returns to the start threshold, or
+  /// when an upward scroll passes the expand threshold at any offset.
   onScrollDown,
 
   /// Ignore scroll. The dock stays at its current programmatic collapse state.

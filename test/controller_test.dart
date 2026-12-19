@@ -26,13 +26,31 @@ void main() {
     dock.dispose();
   });
 
-  test('an upward scroll away from the start does not expand', () {
+  test('an upward scroll away from the start expands', () {
     final dock = controller();
     dock.handleScroll(80, 10);
-    dock.handleScroll(40, -30);
     expect(dock.scrollCollapsed, isTrue);
+    dock.handleScroll(40, -30);
+    expect(dock.scrollCollapsed, isFalse);
+    expect(dock.clusterPresentation, LiquidDockClusterPresentation.expanded);
     dock.dispose();
   });
+
+  test(
+    'upward jitter does not expand and downward jitter does not collapse',
+    () {
+      final dock = controller();
+      dock.handleScroll(80, 10);
+      expect(dock.scrollCollapsed, isTrue);
+      dock.handleScroll(76, -4);
+      expect(dock.scrollCollapsed, isTrue);
+      dock.handleScroll(40, -5);
+      expect(dock.scrollCollapsed, isFalse);
+      dock.handleScroll(44, 4);
+      expect(dock.scrollCollapsed, isFalse);
+      dock.dispose();
+    },
+  );
 
   test('disabled minimization ignores scroll and clears collapse', () {
     final dock = controller();

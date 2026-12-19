@@ -4,15 +4,16 @@ import 'liquid_dock_configuration.dart';
 
 /// Scroll thresholds and interaction locks for one dock.
 ///
-/// The defaults match the approved reference behavior: a small downward delta
-/// collapses the dock, a very large delta is ignored, and expansion happens
-/// when the offset returns to the start threshold rather than on any upward
-/// fling.
+/// The defaults collapse after a small downward delta, ignore a very large
+/// delta, and expand after a small upward delta at any offset. Returning to
+/// the start threshold also expands. Jitter at or below the collapse and
+/// expand deltas does not change presentation.
 @immutable
 class LiquidDockScrollPolicy {
   /// Creates a scroll policy.
   const LiquidDockScrollPolicy({
     this.collapseDelta = 4,
+    this.expandDelta = 4,
     this.flingIgnoreDelta = 120,
     this.collapseStartOffset = 0,
     this.selectionLock = const Duration(milliseconds: 1200),
@@ -21,6 +22,9 @@ class LiquidDockScrollPolicy {
 
   /// Downward delta, in logical pixels, required to collapse.
   final double collapseDelta;
+
+  /// Upward delta, in logical pixels, required to expand away from the start.
+  final double expandDelta;
 
   /// Deltas at least this large are ignored.
   final double flingIgnoreDelta;
@@ -421,7 +425,9 @@ class LiquidDockController extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if (_scrollCollapsed && offset <= scrollPolicy.collapseStartOffset) {
+    if (_scrollCollapsed &&
+        (offset <= scrollPolicy.collapseStartOffset ||
+            delta < -scrollPolicy.expandDelta)) {
       _scrollCollapsed = false;
       notifyListeners();
     }

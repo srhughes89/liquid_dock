@@ -12,7 +12,7 @@ There is one controller per dock. Nothing registers a dock in a static map.
 
 `selectedIndex` always names a destination. `trailingSelected` is separate. `clearTrailing` returns focus to that destination. `LiquidDockTrailingLayout.unchanged` hides the cluster when the trailing content is expanded. `compactWhenSelected` keeps the previous destination as a compact circle and gives the expanded trailing content the remaining width.
 
-Scroll collapse is a separate flag. Disabling minimization clears a scroll collapse. A later `collapse()` still collapses, and scrolling does not expand that manual collapse.
+Scroll collapse is a separate flag. Disabling minimization clears a scroll collapse. A later `collapse()` still collapses, and scrolling does not expand that manual collapse. While minimization is enabled, a downward scroll past the collapse threshold minimizes the dock, and an upward scroll past the expand threshold restores it at any offset. Returning to the start offset also expands.
 
 Collapse and expand animate the cluster height and the cluster width. The cluster, the gap, and the trailing slot animate together, and their widths always sum to at most the row width, including while a slot appears, disappears, or the animation is interrupted. The settled height is still `LiquidDockMetrics.extent`. Changing `style` does not reset the selected destination or the scroll-collapsed flag. Reduced motion uses a zero duration, so the dock jumps to the settled size.
 

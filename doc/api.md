@@ -40,7 +40,7 @@ controller.setMinimize(LiquidDockMinimize.disabled);
 
 ## Scroll
 
-Defaults: collapse when `delta > 4` and `offset > 0`; ignore `delta.abs() >= 120`; expand only when collapsed and `offset <= 0`. Upward movement in the middle of a list does not expand.
+Defaults: collapse when `delta > 4` and `offset > 0`; ignore `delta.abs() >= 120`; expand when collapsed and either `offset <= 0` or `delta < -4`. Upward movement past that threshold expands at any scroll position. A delta of 4 or less does not collapse or expand.
 
 A selection locks scroll minimization for 1200 ms. `expand()` locks it for 800 ms. Tests inject the clock.
 
