@@ -67,21 +67,23 @@ class DockPlate extends StatelessWidget {
       ),
       child: child,
     );
+    // Clip the glass and the content to the pill. The shadow stays outside
+    // that clip so it can follow the same rounded outline.
+    final Widget surface;
     if (theme.opaque || sigma <= 0) {
-      return DecoratedBox(
-        decoration: BoxDecoration(borderRadius: radius, boxShadow: shadows),
-        child: fill,
-      );
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: radius, boxShadow: shadows),
-      child: ClipRRect(
+      surface = ClipRRect(borderRadius: radius, child: fill);
+    } else {
+      surface = ClipRRect(
         borderRadius: radius,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
           child: fill,
         ),
-      ),
+      );
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: shadows),
+      child: surface,
     );
   }
 }

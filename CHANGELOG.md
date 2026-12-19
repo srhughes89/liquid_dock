@@ -42,3 +42,4 @@ Unpublished.
 - `LiquidAccessoryProgress` draws a tracked horizontal bar or a circular indicator with optional center text, including indeterminate progress. `progress` remains the horizontal shorthand.
 - `LiquidDockSlot` exposes style, minimization, keyboard visibility, reduced motion, size, and theme. `LiquidDockAccessory` chooses whether the dock paints the slot surface.
 - Nullable `copyWith` fields can be cleared by passing null. Omitting the argument keeps the current value.
+- Liquid cluster and accessory shadows follow the rounded surface. The slot no longer clips those shadows to a rectangle.

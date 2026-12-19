@@ -182,6 +182,71 @@ void main() {
     );
   });
 
+  Future<void> pumpUniform(
+    WidgetTester tester, {
+    required String name,
+    required LiquidDockController controller,
+  }) async {
+    const size = Size(400, 280);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: ColoredBox(
+            color: const Color(0xFFF3F0EA),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: 360,
+                child: LiquidDock(
+                  controller: controller,
+                  items: items,
+                  theme: const LiquidDockTheme.light(),
+                  topAccessory: const Center(child: Text('Cart')),
+                  trailing: const Center(child: Text('Search')),
+                  clearance: LiquidDockClearance.includeSafeInset,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(ColoredBox).first,
+      matchesGoldenFile('goldens/$name.png'),
+    );
+  }
+
+  testWidgets('light uniform expanded surfaces', (tester) async {
+    final controller = LiquidDockController(itemCount: 3);
+    addTearDown(controller.dispose);
+    await pumpUniform(
+      tester,
+      name: 'surface_light_expanded',
+      controller: controller,
+    );
+  });
+
+  testWidgets('light uniform minimized surfaces', (tester) async {
+    final controller = LiquidDockController(
+      itemCount: 3,
+      initiallyCollapsed: true,
+    );
+    addTearDown(controller.dispose);
+    await pumpUniform(
+      tester,
+      name: 'surface_light_minimized',
+      controller: controller,
+    );
+  });
+
   testWidgets('wide screen', (tester) async {
     await pumpScene(
       tester,

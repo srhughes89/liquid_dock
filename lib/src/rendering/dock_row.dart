@@ -558,6 +558,7 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
             height: frame.band + frame.row,
             width: maxWidth,
             child: Stack(
+              clipBehavior: Clip.none,
               children: [
                 Positioned(
                   left: 0,
@@ -568,12 +569,7 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
                     key: DockRow.rowKey,
                     textDirection: widget.direction,
                     children: [
-                      ClipRect(
-                        child: SizedBox(
-                          width: slots.cluster,
-                          child: widget.cluster,
-                        ),
-                      ),
+                      SizedBox(width: slots.cluster, child: widget.cluster),
                       SizedBox(width: slots.gap),
                       SizedBox(
                         key: DockRow.trailingSlotKey,
@@ -593,15 +589,13 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
                     top: rect.top,
                     width: rect.width,
                     height: rect.height,
-                    child: ClipRect(
-                      child: _slot(
-                        key: _topKey,
-                        compact: frame.between || betweenNow,
-                        between: betweenNow,
-                        width: rect.width,
-                        height: rect.height,
-                        child: widget.top!,
-                      ),
+                    child: _slot(
+                      key: _topKey,
+                      compact: frame.between || betweenNow,
+                      between: betweenNow,
+                      width: rect.width,
+                      height: rect.height,
+                      child: widget.top!,
                     ),
                   ),
                 if (widget.top != null && (rect.width <= 0 || rect.height <= 0))
