@@ -26,7 +26,7 @@ Positioning does not read playback, search text, or any other application state.
 
 `LiquidSearchPill` belongs in the trailing slot. It is not a destination index. `selectedIndex` stays on the previous item while search is open. `dismiss()` calls `clearTrailing()`, which restores that item.
 
-The resting control is a circle. Tapping it, or calling `LiquidSearchPillState.open()`, selects the trailing slot expanded and then requests focus. The field sits beside the previous destination. `expandFullyOnFocus` (default false) switches the trailing layout to `unchanged` while the field is focused and restores the previous layout when focus leaves.
+The resting control is a circle. Tapping it, or calling `LiquidSearchPillState.open()`, selects the trailing slot expanded and then requests focus. The field sits beside the previous destination. A tap anywhere in that expanded field requests focus and shows the software keyboard, including after Android Back hides the keyboard while the field is still focused. `expandFullyOnFocus` (default false) switches the trailing layout to `unchanged` while the field is focused and restores the previous layout when focus leaves.
 
 Pass `textController` and `focusNode` when the application should own them. The pill creates and disposes whichever you omit. Do not dispose a controller the pill created. The pill does not dispose one you passed in.
 

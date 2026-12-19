@@ -140,7 +140,7 @@ A game, mission, or cart accessory is an `LiquidAccessoryPill` or another widget
 
 `LiquidDockSlot` reports `style`, `minimized`, `keyboardVisible`, `reduceMotion`, `maxWidth`, `maxHeight`, and `theme`. `LiquidDockAccessory` asks the dock to paint the Plain or glass surface, or to leave the surface to the child. Omit it and Liquid slots stay plated while Plain slots stay unplated, which is how the built-in pills avoid a second background.
 
-Search does not change `selectedIndex`. `LiquidSearchPillState.dismiss` restores the previous destination. Omit `textController` or `focusNode` and the pill owns that object. Supply one and the application owns it.
+Search does not change `selectedIndex`. `LiquidSearchPillState.dismiss` restores the previous destination. Omit `textController` or `focusNode` and the pill owns that object. Supply one and the application owns it. A tap anywhere in the expanded field requests focus and shows the software keyboard.
 
 The dock ignores the keyboard inset. The application lifts a Liquid dock when the keyboard should sit below it. `hideClusterWhenKeyboardOpen` hides the previous destination while the keyboard is open and restores it with the collapsing inset. `hideTopAccessoryWhenKeyboardOpen` hides the top accessory for that same interval and keeps it mounted. Plain navigation hides, along with its accessory, while the software keyboard is open unless a focused field is inside the dock or `hidePlainNavigationWhenKeyboardOpen` is false. Hiding keeps the selection and accessory state, and the reported clearance drops so the page does not keep a blank band.
 

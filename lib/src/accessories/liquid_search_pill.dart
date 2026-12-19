@@ -125,6 +125,8 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
   FocusNode? _ownedFocus;
   LiquidDockController? _dock;
   LiquidDockTrailingLayout? _layoutBeforeFullWidth;
+  final GlobalKey<EditableTextState> _editableKey =
+      GlobalKey<EditableTextState>();
   bool _focusQueued = false;
   var _focusAttempts = 0;
 
@@ -264,8 +266,24 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
     widget.onChanged?.call('');
     widget.onClear?.call();
     if (keepFocus) {
+      _openKeyboard();
+    }
+  }
+
+  /// Requests focus and shows the software keyboard immediately.
+  ///
+  /// Android Back can hide the keyboard while the field stays focused. A later
+  /// tap must show the keyboard again without waiting for a layout animation.
+  void _openKeyboard() {
+    if (!_focus.hasFocus) {
       _focus.requestFocus();
     }
+    final editable = _editableKey.currentState;
+    if (editable != null) {
+      editable.requestKeyboard();
+      return;
+    }
+    SystemChannels.textInput.invokeMethod<void>('TextInput.show');
   }
 
   void _onFocus() {
@@ -388,78 +406,84 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
       );
     }
     const fieldStyle = TextStyle(fontSize: 16, height: 1.2);
-    return SizedBox(
-      key: const Key('liquid-dock-search-field'),
-      width: width,
-      height: height,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: pad),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            glyph,
-            if (gap > 0) SizedBox(width: gap),
-            Expanded(
-              child: ClipRect(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Stack(
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: (_) => _openKeyboard(),
+      child: SizedBox(
+        key: const Key('liquid-dock-search-field'),
+        width: width,
+        height: height,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: pad),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              glyph,
+              if (gap > 0) SizedBox(width: gap),
+              Expanded(
+                child: ClipRect(
+                  child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    children: [
-                      if (_text.text.isEmpty)
-                        IgnorePointer(
-                          child: Text(
-                            widget.hint,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: fieldStyle.copyWith(
-                              color: color.withValues(alpha: 0.62),
-                            ),
-                            strutStyle: const StrutStyle(
-                              fontSize: 16,
-                              height: 1.2,
-                              forceStrutHeight: true,
+                    child: Stack(
+                      alignment: AlignmentDirectional.centerStart,
+                      children: [
+                        if (_text.text.isEmpty)
+                          IgnorePointer(
+                            child: Text(
+                              widget.hint,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: fieldStyle.copyWith(
+                                color: color.withValues(alpha: 0.62),
+                              ),
+                              strutStyle: const StrutStyle(
+                                fontSize: 16,
+                                height: 1.2,
+                                forceStrutHeight: true,
+                              ),
                             ),
                           ),
+                        EditableText(
+                          key: _editableKey,
+                          controller: _text,
+                          focusNode: _focus,
+                          style: fieldStyle.copyWith(color: color),
+                          strutStyle: const StrutStyle(
+                            fontSize: 16,
+                            height: 1.2,
+                            forceStrutHeight: true,
+                          ),
+                          cursorColor: color,
+                          backgroundCursorColor: const Color(0x00000000),
+                          textAlign: TextAlign.start,
+                          maxLines: 1,
+                          keyboardType: TextInputType.text,
+                          textInputAction: TextInputAction.search,
+                          onChanged: widget.onChanged,
+                          onSubmitted: widget.onSubmitted,
                         ),
-                      EditableText(
-                        controller: _text,
-                        focusNode: _focus,
-                        style: fieldStyle.copyWith(color: color),
-                        strutStyle: const StrutStyle(
-                          fontSize: 16,
-                          height: 1.2,
-                          forceStrutHeight: true,
-                        ),
-                        cursorColor: color,
-                        backgroundCursorColor: const Color(0x00000000),
-                        textAlign: TextAlign.start,
-                        maxLines: 1,
-                        keyboardType: TextInputType.text,
-                        textInputAction: TextInputAction.search,
-                        onChanged: widget.onChanged,
-                        onSubmitted: widget.onSubmitted,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            if (showClear) ...[
-              if (gap > 0) SizedBox(width: gap),
-              _IconButton(
-                label: widget.clearLabel,
-                extent: math.min(hit, height),
-                visual: math.min(16.0, hit * 0.4),
-                alignVisualToTrailing: true,
-                onPressed: _clear,
-                child: KeyedSubtree(
-                  key: const Key('liquid-dock-search-clear-glyph'),
-                  child: widget.clearIcon ?? AccessoryGlyph.clear(color: color),
+              if (showClear) ...[
+                if (gap > 0) SizedBox(width: gap),
+                _IconButton(
+                  label: widget.clearLabel,
+                  extent: math.min(hit, height),
+                  visual: math.min(16.0, hit * 0.4),
+                  alignVisualToTrailing: true,
+                  onPressed: _clear,
+                  child: KeyedSubtree(
+                    key: const Key('liquid-dock-search-clear-glyph'),
+                    child:
+                        widget.clearIcon ?? AccessoryGlyph.clear(color: color),
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
