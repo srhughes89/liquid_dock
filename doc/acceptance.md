@@ -27,3 +27,17 @@ LD-QA-034 and LD-QA-035 were recorded as carry-forward refinements and are corre
 Playground 0.0.9+9 at `e6660d956dbda7b6cbf134c08fcd5697e8b63a49` was accepted after physical Android testing. The seven closeout checks for `431458a3ef1c2480acecf24c425028958c06cdb8` passed, and LD-QA-047 was accepted on the correction candidate. CI for that candidate succeeded. The accepted history is the playground closeout on `main`. No public release was made.
 
 Playground features are frozen unless a later change is needed to reproduce an integration defect. LD-005A, the Gospel Trumpet integration, is authorized. The Gospel Trumpet integration is not accepted by this note.
+
+## LD-005A
+
+The operator accepted LD-005A after physical Android review of Gospel Trumpet R4.2, including the preceding LD-005A corrections.
+
+Accepted library history on `main`:
+
+- `66c50207205d7b81119013f6e0704532c4153568` aligns the expanded Search clear mark.
+- `d09a416a0628221deea5ed7ab6f96b098d110c98` restores Search chrome with the collapsing keyboard inset.
+- `00683339386a9ed59fe8af154707d67c3bc1943c` reopens the Search keyboard from a single field tap.
+- `2b7a6c780b869efd46488d2f185cfadbe5bdf706` expands a minimized dock on an upward scroll from any list position.
+- `ed6a38f211fd4fc3a62f05157a714c14087be10b` lets accessory actions use a separate group gap. Default `spacing` remains 8. Null `actionSpacing` keeps that existing gap.
+
+Physical Android acceptance covers the packaged Gospel Trumpet integration on the reviewed phone. This note does not qualify physical iOS, tablet layout, accessibility, or performance. The repository stays private. No pub.dev release was made. LD-005B, the second application integration, is not started.

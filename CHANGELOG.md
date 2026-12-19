@@ -49,3 +49,4 @@ Unpublished.
 - Nullable `copyWith` fields can be cleared by passing null. Omitting the argument keeps the current value.
 - Liquid cluster and accessory shadows follow the rounded surface. The slot no longer clips those shadows to a rectangle.
 - Playground 0.0.9+9 at `e6660d956dbda7b6cbf134c08fcd5697e8b63a49` is the accepted playground closeout. The package remains unpublished.
+- LD-005A library corrections through `ed6a38f211fd4fc3a62f05157a714c14087be10b` are accepted with the Gospel Trumpet physical Android review. The package remains unpublished.
