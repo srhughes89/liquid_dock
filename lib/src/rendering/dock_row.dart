@@ -267,6 +267,7 @@ class DockRow extends StatefulWidget {
     required this.motion,
     this.topHidden = false,
     this.end,
+    this.keyboardProgress = 0,
     this.keyboardDismissExtent = 0,
   });
 
@@ -309,6 +310,13 @@ class DockRow extends StatefulWidget {
 
   /// Width of [end] while the keyboard split is active.
   final double keyboardDismissExtent;
+
+  /// How far the software keyboard has opened, from 0 to 1.
+  ///
+  /// The row follows this value while the keyboard is moving, so the previous
+  /// destination and the dismiss control restore with the collapsing inset
+  /// instead of waiting for the inset to reach zero.
+  final double keyboardProgress;
 
   /// Key for the row. Tests measure its children.
   static const rowKey = Key('liquid-dock-row');
@@ -408,19 +416,38 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
   }
 
   _DockFrame _targets(double maxWidth) {
+    final closed = DockSlots.resolve(
+      maxWidth: maxWidth,
+      hasTrailing: widget.trailing != null,
+      hidden: widget.presentation == LiquidDockClusterPresentation.hidden,
+      trailingExpanded: widget.trailingExpanded,
+      liquid: widget.liquid,
+      presentation: widget.presentation,
+      theme: widget.theme,
+      metrics: widget.metrics,
+    );
+    final progress = widget.keyboardProgress.clamp(0.0, 1.0);
+    final slots = progress <= 0 || widget.keyboardDismissExtent <= 0
+        ? closed
+        : DockSlots.lerp(
+            closed,
+            DockSlots.resolve(
+              maxWidth: maxWidth,
+              hasTrailing: widget.trailing != null,
+              hidden:
+                  widget.presentation == LiquidDockClusterPresentation.hidden,
+              trailingExpanded: widget.trailingExpanded,
+              liquid: widget.liquid,
+              presentation: widget.presentation,
+              theme: widget.theme,
+              metrics: widget.metrics,
+              keyboardSplit: true,
+              keyboardDismissExtent: widget.keyboardDismissExtent,
+            ),
+            progress,
+          );
     return _DockFrame(
-      slots: DockSlots.resolve(
-        maxWidth: maxWidth,
-        hasTrailing: widget.trailing != null,
-        hidden: widget.presentation == LiquidDockClusterPresentation.hidden,
-        trailingExpanded: widget.trailingExpanded,
-        liquid: widget.liquid,
-        presentation: widget.presentation,
-        theme: widget.theme,
-        metrics: widget.metrics,
-        keyboardSplit: widget.end != null,
-        keyboardDismissExtent: widget.keyboardDismissExtent,
-      ),
+      slots: slots,
       band: widget.topHidden ? 0 : widget.metrics.topSlotExtent,
       row: widget.metrics.clusterExtent,
       between: _between,
@@ -539,7 +566,11 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
         final next = _targets(maxWidth);
+        final followKeyboard =
+            widget.keyboardProgress > 0 && widget.keyboardProgress < 1;
         if (_width == 0 && maxWidth > 0) {
+          _snap(next, maxWidth);
+        } else if (maxWidth > 0 && followKeyboard) {
           _snap(next, maxWidth);
         } else if (maxWidth > 0 &&
             ((maxWidth - _width).abs() > 0.5 || !next.closeTo(_to))) {
@@ -578,7 +609,12 @@ class _DockRowState extends State<DockRow> with SingleTickerProviderStateMixin {
                       ),
                       if (slots.end > 0) ...[
                         SizedBox(width: slots.endGap),
-                        SizedBox(width: slots.end, child: widget.end),
+                        SizedBox(
+                          width: slots.end,
+                          child: ClipRect(
+                            child: widget.end ?? const SizedBox.shrink(),
+                          ),
+                        ),
                       ],
                     ],
                   ),

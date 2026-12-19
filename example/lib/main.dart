@@ -1124,10 +1124,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     if (!_top) {
       return null;
     }
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
-    if (_hideOnKeyboard && keyboard && _searchFocus.hasFocus) {
-      return null;
-    }
     return switch (_accessory) {
       AccessoryKind.media => MediaAccessory(
         playing: _playing,

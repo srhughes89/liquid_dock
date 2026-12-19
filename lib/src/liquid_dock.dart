@@ -96,12 +96,14 @@ class LiquidDock extends StatefulWidget {
 
   /// Hides the previous destination while the software keyboard is open.
   ///
-  /// The destination returns when the keyboard closes. Search stays selected.
+  /// The destination returns with the collapsing keyboard inset, including
+  /// before that inset reaches zero. Search stays selected.
   final bool hideClusterWhenKeyboardOpen;
 
   /// Hides the top accessory while the software keyboard is open.
   ///
-  /// The accessory stays mounted, so its state is kept.
+  /// The accessory stays mounted, so its state is kept. It returns with the
+  /// collapsing keyboard inset.
   final bool hideTopAccessoryWhenKeyboardOpen;
 
   /// Hides Plain navigation and its accessory while the software keyboard is open.
@@ -170,6 +172,12 @@ class _LiquidDockState extends State<LiquidDock> {
   bool _applyingIdentity = false;
   bool _deferNotification = false;
   bool _deferredNotification = false;
+  double _lastKeyboardInset = 0;
+  double _keyboardSessionPeak = 0;
+  bool _keyboardClosing = false;
+  bool _keyboardSettleScheduled = false;
+  bool _keyboardOpenedFromClosed = true;
+  double _keyboardSettleCandidate = 0;
 
   LiquidDockController get _controller => widget.controller ?? _owned!;
 
@@ -287,6 +295,78 @@ class _LiquidDockState extends State<LiquidDock> {
     super.dispose();
   }
 
+  /// Keyboard openness as a fraction of the current session height.
+  ///
+  /// The peak belongs to this opening only. While the inset is rising, the
+  /// peak follows it, so progress stays 1 and the row can animate with its
+  /// own clock. While the inset is falling, progress follows the inset,
+  /// including before it reaches zero. A rebuild at the same inset keeps the
+  /// same fraction. A later keyboard does not reuse the previous height.
+  double _keyboardProgressFor(double inset) {
+    final previous = _lastKeyboardInset;
+    _lastKeyboardInset = inset;
+    if ((inset - previous).abs() > 0.5) {
+      _keyboardSettleCandidate = 0;
+    }
+    if (inset <= 0) {
+      _keyboardSessionPeak = 0;
+      _keyboardClosing = false;
+      _keyboardOpenedFromClosed = true;
+      return 0;
+    }
+    if (inset + 0.5 < previous) {
+      _keyboardClosing = true;
+    } else if (inset > previous + 0.5) {
+      _keyboardClosing = false;
+    }
+    if (_keyboardSessionPeak <= 0) {
+      _keyboardOpenedFromClosed = previous <= 0;
+    }
+    if (inset > _keyboardSessionPeak) {
+      _keyboardSessionPeak = inset;
+    }
+    _scheduleKeyboardSettle(inset);
+    final height = _keyboardSessionPeak;
+    if (height <= 0) {
+      return 1;
+    }
+    return (inset / height).clamp(0.0, 1.0);
+  }
+
+  void _scheduleKeyboardSettle(double inset) {
+    if (_keyboardSettleScheduled) {
+      return;
+    }
+    _keyboardSettleScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _keyboardSettleScheduled = false;
+      if (!mounted || _keyboardClosing) {
+        return;
+      }
+      final current = MediaQuery.maybeOf(context)?.viewInsets.bottom ?? 0;
+      if (current <= 0 || (current - inset).abs() > 0.5) {
+        return;
+      }
+      if ((_keyboardSettleCandidate - current).abs() > 0.5) {
+        _keyboardSettleCandidate = current;
+        _scheduleKeyboardSettle(current);
+        WidgetsBinding.instance.scheduleFrame();
+        return;
+      }
+      final shorter = current + 0.5 < _keyboardSessionPeak;
+      if (shorter && !_keyboardOpenedFromClosed) {
+        return;
+      }
+      if (_keyboardSessionPeak != current) {
+        _keyboardSessionPeak = current;
+        _keyboardOpenedFromClosed = false;
+        setState(() {});
+      } else {
+        _keyboardOpenedFromClosed = false;
+      }
+    });
+  }
+
   bool _primaryFocusInsideDock() {
     final focusContext = FocusManager.instance.primaryFocus?.context;
     if (focusContext is! Element || !focusContext.mounted) {
@@ -355,17 +435,19 @@ class _LiquidDockState extends State<LiquidDock> {
     final themeForLayout = plain
         ? theme.copyWith(topAccessoryHeight: theme.plainAccessoryHeight)
         : theme;
-    final keyboardOpen =
-        (MediaQuery.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
+    final keyboardInset = MediaQuery.maybeOf(context)?.viewInsets.bottom ?? 0;
+    final keyboardProgress = _keyboardProgressFor(keyboardInset);
+    final keyboardOpen = keyboardInset > 0;
     final hidePlainNavigation =
         plain &&
         keyboardOpen &&
         widget.hidePlainNavigationWhenKeyboardOpen &&
         !_primaryFocusInsideDock();
     final hideTop =
-        keyboardOpen &&
+        keyboardProgress > 0 &&
         widget.hideTopAccessoryWhenKeyboardOpen &&
         widget.topAccessory != null;
+    final topReveal = hideTop ? (1 - keyboardProgress).clamp(0.0, 1.0) : 1.0;
     final topBetween =
         widget.topAccessory != null &&
         !plain &&
@@ -390,18 +472,30 @@ class _LiquidDockState extends State<LiquidDock> {
                 ? LiquidDockClusterPresentation.expanded
                 : _controller.clusterPresentation,
             topAccessoryVisible:
-                widget.topAccessory != null && !topBetween && !hideTop,
+                widget.topAccessory != null && !topBetween && topReveal > 0,
             bottomSafeInset: safeInset,
             clearance: widget.clearance,
             textScaler: textScaler,
             labelVisibility: widget.labelVisibility,
           );
-    if (_lastMetrics?.extent != metrics.extent ||
-        _lastMetrics?.contentClearance != metrics.contentClearance) {
-      _lastMetrics = metrics;
+    final revealed = hideTop && topReveal < 1
+        ? LiquidDockMetrics(
+            topSlotExtent: metrics.topSlotExtent * topReveal,
+            clusterExtent: metrics.clusterExtent,
+            trailingExtent: metrics.trailingExtent,
+            bottomGap: metrics.bottomGap,
+            safeInsetInBox: metrics.safeInsetInBox,
+            safeInsetInClearance: metrics.safeInsetInClearance,
+            labelLines: metrics.labelLines,
+            scaledLabelSize: metrics.scaledLabelSize,
+          )
+        : metrics;
+    if (_lastMetrics?.extent != revealed.extent ||
+        _lastMetrics?.contentClearance != revealed.contentClearance) {
+      _lastMetrics = revealed;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          widget.onMetrics?.call(metrics);
+          widget.onMetrics?.call(revealed);
         }
       });
     }
@@ -411,14 +505,14 @@ class _LiquidDockState extends State<LiquidDock> {
       controller: _controller,
       style: widget.style,
       theme: themeForLayout,
-      metrics: metrics,
+      metrics: revealed,
       motion: motion,
       trailing: widget.trailing,
       topAccessory: widget.topAccessory,
       plainBuilder: widget.plainBuilder,
       labelVisibility: widget.labelVisibility,
-      keyboardOpen: keyboardOpen,
-      hideTop: hideTop,
+      keyboardProgress: plain ? (keyboardOpen ? 1 : 0) : keyboardProgress,
+      hideTop: hideTop && topReveal <= 0,
       hideClusterWhenKeyboardOpen: widget.hideClusterWhenKeyboardOpen,
       keyboardDismissLabel: widget.keyboardDismissLabel,
       keyboardDismissIcon: widget.keyboardDismissIcon,
@@ -449,7 +543,7 @@ class _FoundationSurface extends StatelessWidget {
     required this.topAccessory,
     required this.plainBuilder,
     required this.labelVisibility,
-    required this.keyboardOpen,
+    required this.keyboardProgress,
     required this.hideTop,
     required this.hideClusterWhenKeyboardOpen,
     required this.keyboardDismissLabel,
@@ -467,7 +561,7 @@ class _FoundationSurface extends StatelessWidget {
   final Widget? topAccessory;
   final LiquidDockPlainBuilder? plainBuilder;
   final LiquidDockLabelVisibility labelVisibility;
-  final bool keyboardOpen;
+  final double keyboardProgress;
   final bool hideTop;
   final bool hideClusterWhenKeyboardOpen;
   final String keyboardDismissLabel;
@@ -481,7 +575,7 @@ class _FoundationSurface extends StatelessWidget {
     final direction = Directionality.of(context);
     final keyboardSplit =
         !plain &&
-        keyboardOpen &&
+        keyboardProgress > 0 &&
         hideClusterWhenKeyboardOpen &&
         controller.trailingSelected &&
         controller.trailingExpanded &&
@@ -520,6 +614,7 @@ class _FoundationSurface extends StatelessWidget {
             direction,
             keyboardSplit,
             dismissExtent,
+            keyboardProgress,
           );
     return Semantics(
       container: true,
@@ -632,6 +727,7 @@ class _FoundationSurface extends StatelessWidget {
     TextDirection direction,
     bool keyboardSplit,
     double dismissExtent,
+    double keyboardProgress,
   ) {
     final clusterSurface = theme.clusterSurface;
     final cluster = DockCluster(
@@ -669,33 +765,37 @@ class _FoundationSurface extends StatelessWidget {
       top: topChild,
       topHidden: hideTop,
       end: keyboardSplit
-          ? Center(
-              child: SizedBox.square(
-                dimension: dismissExtent,
-                child: DockPlate(
-                  theme: theme,
-                  sigma: theme.opaque
-                      ? 0
-                      : theme.trailingSurface?.blurSigma ??
-                            theme.trailingBlurSigma,
-                  color:
-                      theme.trailingSurface?.fillFor(theme) ??
-                      theme.resolvedFill,
-                  borderColor: theme.trailingSurface?.borderColor,
-                  borderWidth: theme.trailingSurface?.borderWidth,
-                  shadowBlur: theme.trailingSurface?.shadowBlur,
-                  child: _KeyboardDismiss(
-                    label: keyboardDismissLabel,
-                    color: keyboardDismissColor ?? theme.labelColor,
-                    icon: keyboardDismissIcon,
-                    onPressed: () {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                    },
+          ? Opacity(
+              opacity: keyboardProgress.clamp(0.0, 1.0),
+              child: Center(
+                child: SizedBox.square(
+                  dimension: dismissExtent,
+                  child: DockPlate(
+                    theme: theme,
+                    sigma: theme.opaque
+                        ? 0
+                        : theme.trailingSurface?.blurSigma ??
+                              theme.trailingBlurSigma,
+                    color:
+                        theme.trailingSurface?.fillFor(theme) ??
+                        theme.resolvedFill,
+                    borderColor: theme.trailingSurface?.borderColor,
+                    borderWidth: theme.trailingSurface?.borderWidth,
+                    shadowBlur: theme.trailingSurface?.shadowBlur,
+                    child: _KeyboardDismiss(
+                      label: keyboardDismissLabel,
+                      color: keyboardDismissColor ?? theme.labelColor,
+                      icon: keyboardDismissIcon,
+                      onPressed: () {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                      },
+                    ),
                   ),
                 ),
               ),
             )
           : null,
+      keyboardProgress: keyboardSplit ? keyboardProgress : 0,
       keyboardDismissExtent: keyboardSplit ? dismissExtent : 0,
       presentation: presentation,
       trailingExpanded: controller.trailingExpanded,
