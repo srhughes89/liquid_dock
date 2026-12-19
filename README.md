@@ -131,6 +131,8 @@ class _BasicNavigationAppState extends State<BasicNavigationApp> {
 
 The complete file is `example/lib/guides/basic_navigation.dart`. Liquid Dock does not import Material. Icons can be any widget.
 
+Replace the new project's `lib/main.dart` with that example. If you run `flutter test`, also replace or delete the template counter test in `test/widget_test.dart`. Flutter 3.50 templates import `package:material_ui/material_ui.dart`. The examples import `package:flutter/material.dart`, which still provides the same widgets.
+
 If you omit `controller`, the dock creates one and disposes it. If you pass a controller, dispose it yourself. Use one controller per dock.
 
 ## Guides

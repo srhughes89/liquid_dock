@@ -2,6 +2,14 @@
 
 These mistakes showed up while integrating Liquid Dock into a real application. The explanations below stay application-agnostic.
 
+## Template counter test after replacing `main.dart`
+
+**Symptom.** `flutter test` fails with `MyApp isn't a class` after the dock example is pasted into a new project.
+
+**Cause.** `flutter create` leaves a counter test that still pumps `MyApp`.
+
+**Fix.** Replace or delete `test/widget_test.dart`. The dock example is a complete `main()`.
+
 ## Duplicate navigation renderers
 
 **Symptom.** Two bars, two selection indicators, or taps that change one bar and leave the other behind.

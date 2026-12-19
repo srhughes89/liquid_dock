@@ -6,7 +6,7 @@ Liquid Dock supports two to five destinations. The application still decides whi
 
 ## Install
 
-Follow the [README install](../../README.md#install). Then copy `example/lib/guides/basic_navigation.dart` into the application, or paste the example below.
+Follow the [README install](../../README.md#install). Then copy `example/lib/guides/basic_navigation.dart` over `lib/main.dart`, or paste the example below. If the new project still has the template counter test, replace or delete `test/widget_test.dart` before running `flutter test`.
 
 ## What Liquid Dock does
 
