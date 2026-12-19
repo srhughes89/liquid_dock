@@ -1,0 +1,57 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final root = Directory.current;
+
+  test('public documentation inventory is present', () {
+    const required = [
+      'README.md',
+      'CONTRIBUTING.md',
+      'LICENSE',
+      'doc/configuration.md',
+      'doc/troubleshooting.md',
+      'doc/guides/README.md',
+      'doc/guides/01-basic-navigation.md',
+      'doc/guides/02-plain-and-liquid.md',
+      'doc/guides/03-scroll-minimization.md',
+      'doc/guides/04-search.md',
+      'doc/guides/05-keyboard.md',
+      'doc/guides/06-media.md',
+      'doc/guides/07-artwork-colors.md',
+      'doc/guides/08-progress.md',
+      'doc/guides/09-summary-tasks.md',
+      'doc/guides/10-custom-accessory.md',
+      'doc/guides/11-responsive.md',
+      'doc/guides/12-migration.md',
+      'doc/images/glass-light.png',
+      'doc/images/glass-dark.png',
+      'doc/images/scroll-minimize.gif',
+      'doc/images/style-switch.gif',
+      'example/lib/guides/basic_navigation.dart',
+      'example/test/guides_test.dart',
+    ];
+    for (final path in required) {
+      expect(File('${root.path}/$path').existsSync(), isTrue, reason: path);
+    }
+  });
+
+  test('README documents Git install and unavailable pub.dev install', () {
+    final readme = File('${root.path}/README.md').readAsStringSync();
+    expect(readme, contains('https://github.com/srhughes89/liquid_dock.git'));
+    expect(readme, contains('Unavailable until publication'));
+    expect(readme, contains('doc/guides/01-basic-navigation.md'));
+    expect(readme, isNot(contains('Gospel Trumpet')));
+  });
+
+  test('handleScroll is documented with positional offset then delta', () {
+    final api = File('${root.path}/doc/api.md').readAsStringSync();
+    expect(api, contains('controller.handleScroll(40, 12);'));
+    expect(api, isNot(contains('handleScroll(delta:')));
+    final scrollGuide = File(
+      '${root.path}/doc/guides/03-scroll-minimization.md',
+    ).readAsStringSync();
+    expect(scrollGuide, contains('controller.handleScroll(offset, delta);'));
+  });
+}

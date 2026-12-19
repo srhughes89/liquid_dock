@@ -14,7 +14,7 @@ Liquid Dock is a public-oriented Flutter package. Version 0.0.1 is the foundatio
 
 ## Current milestone
 
-The playground closeout is accepted. LD-005A is the authorized Gospel Trumpet integration. Playground features stay frozen unless a change is needed to reproduce an integration defect. Do not publish, and do not merge an application integration without a separate authorization.
+LD-005A is accepted. LD-006A is developer documentation and installation experience. Do not change accepted runtime behavior unless an API defect is separately approved. Playground features stay frozen unless a change is needed to reproduce an integration defect. Do not publish, and do not merge an application integration without a separate authorization.
 
 ## Verification
 

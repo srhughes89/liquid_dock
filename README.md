@@ -1,10 +1,51 @@
 # Liquid Dock
 
-Liquid Dock is a general-purpose Flutter bottom dock. It paints a frosted or plain bar, minimizes on scroll, and places two accessory slots. The application owns the data, the search, and any playback.
+Liquid Dock is a Flutter bottom dock. It paints a floating Liquid bar or a traditional Plain bar, keeps two optional accessory slots, and can minimize when the page scrolls.
 
-Version 0.0.1 is unpublished. Search, media, and the generic accessory pill are in the library. Playground 0.0.9+9 is the accepted example closeout. Product integration is LD-005 and is not a public release.
+The package is simple by default: three destinations and a controller are enough. Search, media, progress, and custom accessories are optional.
+
+Liquid Dock paints and positions the dock. The application owns routing, search results, playback, artwork colors, and scroll forwarding.
+
+Version `0.0.1` is unpublished. The repository is private.
+
+![Liquid Dock in light Liquid mode](doc/images/glass-light.png)
+
+![Liquid Dock in dark Liquid mode](doc/images/glass-dark.png)
+
+## Features
+
+- Two to five destinations, with labels, selected icons, and semantics.
+- Liquid (`glass`) and Plain styles. Switching styles keeps the selected destination.
+- Scroll minimization in Liquid mode. An upward scroll expands the dock at any offset.
+- One trailing slot and one top accessory slot.
+- Optional `LiquidSearchPill`, `LiquidMediaPill`, and `LiquidAccessoryPill`.
+- Custom accessory widgets, including widgets that paint their own surface.
+- Light, dark, opaque, and optional `referenceDark` themes.
+- Safe-area metrics, content clearance, reduced motion, and RTL layout.
+
+![Selection](doc/images/selection.gif)
+
+![Scroll minimization](doc/images/scroll-minimize.gif)
+
+![Plain and Liquid](doc/images/style-switch.gif)
 
 ## Install
+
+### Private Git dependency
+
+This is the current install path. The repository is private, so the machine needs access to `srhughes89/liquid_dock`.
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  liquid_dock:
+    git:
+      url: https://github.com/srhughes89/liquid_dock.git
+      ref: main
+```
+
+Pin `ref` to a commit when you need a reproducible build. Until this documentation is accepted onto `main`, pin the candidate commit from the review request. For a local checkout:
 
 ```yaml
 dependencies:
@@ -12,56 +53,141 @@ dependencies:
     path: ../liquid_dock
 ```
 
-The package is not on pub.dev. Publishing requires a separate approval.
+Then:
 
-## Use
+```sh
+flutter pub get
+```
+
+### pub.dev
+
+**Unavailable until publication.** Do not add a hosted dependency yet.
+
+```yaml
+# Not available. The package is unpublished.
+# dependencies:
+#   liquid_dock: ^0.0.1
+```
+
+## Minimal example
 
 ```dart
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:liquid_dock/liquid_dock.dart';
 
-final controller = LiquidDockController(itemCount: 3);
+void main() => runApp(const BasicNavigationApp());
 
-Widget buildDock() {
-  return LiquidDock(
-    controller: controller,
-    items: const [
-      LiquidDockItem(label: 'Home', icon: Text('H')),
-      LiquidDockItem(label: 'Library', icon: Text('L')),
-      LiquidDockItem(label: 'Create', icon: Text('C')),
-    ],
-    topAccessory: const LiquidAccessoryPill(
-      title: 'Active task',
-      subtitle: 'Step 2 of 4',
-    ),
-    trailing: const LiquidSearchPill(hint: 'Search'),
-  );
+class BasicNavigationApp extends StatefulWidget {
+  const BasicNavigationApp({super.key});
+
+  @override
+  State<BasicNavigationApp> createState() => _BasicNavigationAppState();
+}
+
+class _BasicNavigationAppState extends State<BasicNavigationApp> {
+  final LiquidDockController _controller = LiquidDockController(itemCount: 3);
+  double _clearance = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        extendBody: true,
+        body: ListView(
+          padding: EdgeInsets.only(bottom: _clearance),
+          children: const [
+            ListTile(title: Text('Home')),
+            ListTile(title: Text('Library')),
+            ListTile(title: Text('Create')),
+          ],
+        ),
+        bottomNavigationBar: LiquidDock(
+          controller: _controller,
+          items: const [
+            LiquidDockItem(label: 'Home', icon: Icon(Icons.home_outlined)),
+            LiquidDockItem(
+              label: 'Library',
+              icon: Icon(Icons.library_music_outlined),
+            ),
+            LiquidDockItem(label: 'Create', icon: Icon(Icons.add)),
+          ],
+          onMetrics: (metrics) {
+            if (metrics.contentClearance != _clearance) {
+              setState(() => _clearance = metrics.contentClearance);
+            }
+          },
+        ),
+      ),
+    );
+  }
 }
 ```
 
-The application owns routing, persistence, search, and playback. Pass a scroll notification's delta and offset to `controller.handleScroll`.
+The complete file is `example/lib/guides/basic_navigation.dart`. Liquid Dock does not import Material. Icons can be any widget.
 
-## What this version includes
+If you omit `controller`, the dock creates one and disposes it. If you pass a controller, dispose it yourself. Use one controller per dock.
 
-- Navigation items, selection, and an independent trailing selection.
-- Scroll minimization that can be disabled without blocking a manual collapse.
-- One trailing slot and one top slot. A liquid top accessory moves between the minimized controls.
-- Glass and plain styles, including an opaque fallback.
-- Light, dark, and opaque theme presets. `referenceDark()` is an optional saturated-blue preset, not the default.
-- `LiquidAccessoryPill`, `LiquidMediaPill`, and `LiquidSearchPill`. Custom widgets need none of them.
-- Metrics for safe area, large text, and content clearance.
-- Keyboard activation, semantics, RTL ordering, and reduced-motion durations.
+## Guides
 
-The example app includes the technical lab plus fictional media, tabletop, and mission demonstrations. See `doc/accessories.md` and `doc/api.md`.
+Start with the first guide. Each later guide adds one optional feature.
 
-## What it does not include
+1. [Basic navigation](doc/guides/01-basic-navigation.md)
+2. [Plain and Liquid](doc/guides/02-plain-and-liquid.md)
+3. [Scroll minimization](doc/guides/03-scroll-minimization.md)
+4. [Search](doc/guides/04-search.md)
+5. [Keyboard and query handling](doc/guides/05-keyboard.md)
+6. [Media accessories](doc/guides/06-media.md)
+7. [Artwork-derived Plain colors](doc/guides/07-artwork-colors.md)
+8. [Progress accessories](doc/guides/08-progress.md)
+9. [Summary of active tasks](doc/guides/09-summary-tasks.md)
+10. [Custom accessories](doc/guides/10-custom-accessory.md)
+11. [Phone, tablet, and desktop](doc/guides/11-responsive.md)
+12. [Migrating existing navigation](doc/guides/12-migration.md)
 
-Native iOS plugins, refraction shaders, drag-to-select, icon magnification, a general accessory registry, notification badges, and a scaffold replacement.
+Also see:
 
-## Requirements
+- [Configuration reference](doc/configuration.md)
+- [Troubleshooting](doc/troubleshooting.md)
+- [Public API](doc/api.md)
+- [Accessories](doc/accessories.md)
+- [Platforms](doc/platforms.md)
 
-Dart `^3.14.0` and Flutter `>=3.50.0`. Those are the versions exercised by the tests on the development machine. Broader support is not claimed.
+## Platforms
+
+Checked with Flutter 3.50.1 and Dart 3.14. Older SDKs are not claimed.
+
+| Target | Status |
+| --- | --- |
+| Package analysis and tests | Run on Ubuntu CI and the development Mac |
+| Golden images | Run on macOS CI |
+| Android | Playground and later integration checks ran on an emulator and a physical phone. This is not a device matrix. |
+| iOS | Example launched on an iPhone simulator. Physical iPhone and iPad are not claimed. |
+| macOS | Example debug build |
+| Web | Example release build opened in Chrome. Backdrop blur can differ by browser. |
+| Windows and Linux | Not tested |
+| Screen readers, tablets as a support matrix, and performance budgets | Not claimed |
+
+Details are in [doc/platforms.md](doc/platforms.md).
+
+## What the application still owns
+
+- Routes and the selected page.
+- Search text, filtering, and results.
+- Playback, artwork, and extracted artwork colors.
+- Forwarding scroll offset and delta to `controller.handleScroll(offset, delta)`.
+- Padding scrollable content with `metrics.contentClearance`.
+- Lifting a stacked dock above the keyboard when the dock is not in `Scaffold.bottomNavigationBar`.
 
 ## License
 
-MIT. See `LICENSE`, `NOTICE`, and `doc/provenance.md`.
+MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [doc/provenance.md](doc/provenance.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Do not add copied navigation bars, shaders, screenshots, or private application source.

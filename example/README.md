@@ -10,6 +10,8 @@ flutter pub get
 flutter run
 ```
 
+Copy-and-paste integration examples live in `lib/guides/`. Each file is a complete `main()`. `test/guides_test.dart` pumps those apps. The matching prose is in `doc/guides/`.
+
 This example is not a second production application and it is not published.
 
 ## Android playground APK
