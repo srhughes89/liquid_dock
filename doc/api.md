@@ -71,7 +71,7 @@ A null `minimize` does not overwrite the controller after the first build. A lat
 
 `dark` and `light` are the general-purpose defaults. Their selected color is not a product blue. The dark indicator is a neutral translucent fill with a hairline border, inset from the cluster so it nearly fills the slot. `referenceDark` is an optional preset with selected color `0xFF187DBF`, a darker glass fill, and the same indicator treatment. `maxWidth` limits the dock inside its parent. Null uses the parent width. `dockAlignment` places a narrower dock. The default is `Alignment.bottomCenter`.
 
-`opaque`, or a blur sigma of zero, paints a solid fill and skips the backdrop filter. Glass samples one clipped backdrop filter per surface. Plain rendering skips the filter, paints `fillColor` at full opacity, and keeps a full-width bar. A plain top accessory stays above that bar when the cluster is compact. A liquid top accessory moves into the gap between the compact destination and the trailing control, and the top slot is then left out of `metrics.extent` so the reported height matches the painted box.
+`opaque`, or a blur sigma of zero, paints a solid fill and skips the backdrop filter. Glass samples one clipped backdrop filter per surface. The glass and the content clip to the rounded surface. The shadow stays outside that clip and follows the same outline. Plain rendering skips the filter, paints `fillColor` at full opacity, and keeps a full-width bar. A plain top accessory stays above that bar when the cluster is compact. A liquid top accessory moves into the gap between the compact destination and the trailing control, and the top slot is then left out of `metrics.extent` so the reported height matches the painted box.
 
 ## Metrics
 
@@ -142,4 +142,6 @@ A game, mission, or cart accessory is an `LiquidAccessoryPill` or another widget
 
 Search does not change `selectedIndex`. `LiquidSearchPillState.dismiss` restores the previous destination. Omit `textController` or `focusNode` and the pill owns that object. Supply one and the application owns it.
 
-The dock ignores the keyboard inset. The application lifts a Liquid dock when the keyboard should sit below it. Plain navigation hides, along with its accessory, while the software keyboard is open unless a focused field is inside the dock or `hidePlainNavigationWhenKeyboardOpen` is false. Hiding keeps the selection and accessory state, and the reported clearance drops so the page does not keep a blank band.
+The dock ignores the keyboard inset. The application lifts a Liquid dock when the keyboard should sit below it. `hideClusterWhenKeyboardOpen` hides the previous destination while the keyboard is open and restores it when the keyboard closes. `hideTopAccessoryWhenKeyboardOpen` hides the top accessory for that same interval and keeps it mounted. Plain navigation hides, along with its accessory, while the software keyboard is open unless a focused field is inside the dock or `hidePlainNavigationWhenKeyboardOpen` is false. Hiding keeps the selection and accessory state, and the reported clearance drops so the page does not keep a blank band.
+
+`LiquidDockStyle.plain` is the traditional full-width bar. `LiquidDockStyle.glass` is the floating dock. Switching styles does not reset selection or the minimization preference.

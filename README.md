@@ -2,7 +2,7 @@
 
 Liquid Dock is a general-purpose Flutter bottom dock. It paints a frosted or plain bar, minimizes on scroll, and places two accessory slots. The application owns the data, the search, and any playback.
 
-Version 0.0.1 is unpublished. Search, media, and the generic accessory pill are in the library. Integrating them into a product is a later milestone.
+Version 0.0.1 is unpublished. Search, media, and the generic accessory pill are in the library. Playground 0.0.9+9 is the accepted example closeout. Product integration is LD-005 and is not a public release.
 
 ## Install
 

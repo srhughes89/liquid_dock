@@ -43,3 +43,4 @@ Unpublished.
 - `LiquidDockSlot` exposes style, minimization, keyboard visibility, reduced motion, size, and theme. `LiquidDockAccessory` chooses whether the dock paints the slot surface.
 - Nullable `copyWith` fields can be cleared by passing null. Omitting the argument keeps the current value.
 - Liquid cluster and accessory shadows follow the rounded surface. The slot no longer clips those shadows to a rectangle.
+- Playground 0.0.9+9 at `e6660d956dbda7b6cbf134c08fcd5697e8b63a49` is the accepted playground closeout. The package remains unpublished.

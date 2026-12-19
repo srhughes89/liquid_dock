@@ -21,3 +21,9 @@ Passing analysis on one machine does not mean the package has been run on iOS, A
 Playground 0.0.4+4 at `1c5c278135eb33ae6a8dfe1b9863dbfc1feadb0a` was accepted after physical Android testing. All 23 checklist items passed. An independent review of the emulator evidence also passed. That history was fast-forwarded onto `main`. No public release was made.
 
 LD-QA-034 and LD-QA-035 were recorded as carry-forward refinements and are corrected on the LD-005R.3 branch. LD-005R.3 is not accepted by this note.
+
+## LD-005R.3
+
+Playground 0.0.9+9 at `e6660d956dbda7b6cbf134c08fcd5697e8b63a49` was accepted after physical Android testing. The seven closeout checks for `431458a3ef1c2480acecf24c425028958c06cdb8` passed, and LD-QA-047 was accepted on the correction candidate. CI for that candidate succeeded. The accepted history is the playground closeout on `main`. No public release was made.
+
+Playground features are frozen unless a later change is needed to reproduce an integration defect. LD-005A, the Gospel Trumpet integration, is authorized. The Gospel Trumpet integration is not accepted by this note.

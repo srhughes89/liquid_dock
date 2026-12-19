@@ -88,4 +88,4 @@ Three levels stay supported: a media pill, a generic pill, and any Flutter widge
 
 Destinations expose a selected state. Search exposes a button, then a text field, plus clear and dismiss buttons. Accessory actions and the media play control are buttons with labels. Default colors are the theme's selected and unselected colors, which stay apart from the page in both light and dark presets. The indicator is a separate neutral fill.
 
-Touch targets for search and media actions are 36 pixels when the slot has the room. On a frame where the slot is still the compact circle, the search field drops its buttons rather than overflow. Content that is on screen stays in the semantics tree during the transition.
+Expanded search clear and dismiss controls use a 44 logical pixel target when the slot is at least that tall. A slot at least 48 tall uses a 48 pixel target. On a frame where the slot is still the compact circle, the search field drops its buttons rather than overflow. Content that is on screen stays in the semantics tree during the transition.
