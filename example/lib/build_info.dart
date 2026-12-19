@@ -13,7 +13,7 @@ const playgroundCommit = String.fromEnvironment(
 /// Version name stamped into the playground build.
 const playgroundVersion = String.fromEnvironment(
   'LD_VERSION',
-  defaultValue: '0.0.7+7',
+  defaultValue: '0.0.8+8',
 );
 
 /// Identifies the installed playground build.
@@ -33,9 +33,7 @@ class PlaygroundBuildScreen extends StatelessWidget {
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 8),
-          Text(
-            'Playground for the LD-005R.3 final physical-device corrections.',
-          ),
+          Text('Playground for the LD-005R.3 closeout cleanup.'),
           SizedBox(height: 24),
           _InfoRow(label: 'Version', value: playgroundVersion),
           _InfoRow(label: 'Commit', value: playgroundCommit),

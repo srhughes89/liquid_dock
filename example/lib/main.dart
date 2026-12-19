@@ -80,7 +80,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   bool _showControls = true;
   bool _settingsOpen = false;
   bool _reference = false;
-  bool _libraryContent = false;
   int _align = 1;
   int _count = 3;
   double _maxWidth = 0;
@@ -100,9 +99,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     ('notes', 'Notes', Icons.sticky_note_2_outlined),
     ('activity', 'Activity', Icons.bolt_outlined),
   ];
-  static const _panelHeight = 140.0;
-  static const _panelCount = 12;
-
   @override
   void initState() {
     super.initState();
@@ -475,7 +471,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
                   ),
                 ),
               ),
-              Expanded(child: _libraryContent ? _libraryList() : _panelList()),
+              Expanded(child: _libraryList()),
             ],
           )
         else
@@ -538,131 +534,89 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     );
   }
 
-  Widget _panelList() {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        AnimatedBuilder(
-          animation: _scroll,
-          builder: (context, _) {
-            final offset = _scroll.hasClients ? _scroll.offset : 0.0;
-            return CustomPaint(
-              painter: _PanelPainter(offset: offset, panelHeight: _panelHeight),
-              child: const SizedBox.expand(),
-            );
-          },
-        ),
-        Padding(
-          key: const Key('liquid-dock-example-clearance'),
-          padding: EdgeInsets.only(bottom: _clearance),
-          child: NotificationListener<ScrollNotification>(
-            onNotification: (notification) {
-              if (notification is ScrollUpdateNotification &&
-                  notification.metrics.axis == Axis.vertical) {
-                final offset = notification.metrics.pixels;
-                _controller.handleScroll(offset, offset - _lastOffset);
-                _lastOffset = offset;
-              }
-              return false;
-            },
-            child: ListView.builder(
-              controller: _scroll,
-              itemCount: _panelCount,
-              itemBuilder: (context, index) {
-                final lightPanel = index % _panelColors.length == 4;
-                return SizedBox(
-                  height: _panelHeight,
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
-                      child: Text(
-                        'Panel $index',
-                        style: TextStyle(
-                          color: lightPanel
-                              ? const Color(0xFF111111)
-                              : const Color(0xFFF7F4EF),
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _libraryList() {
     const cards = [
+      (
+        'Harbor catalog',
+        'Placeholder programs kept for the dock demonstration',
+      ),
       ('Evening session', 'Placeholder program · Studio recording'),
       ('North hall', 'Live gathering · 42 minutes'),
       ('Field notes', 'Interview · West corridor'),
       ('Morning reading', 'Spoken word · 18 minutes'),
       ('Workshop', 'Ensemble practice · Room 3'),
       ('Archive reel', 'Transferred tape · 1964'),
+      ('Night ledger', 'Late set · Lower room'),
+      ('Glass hour', 'Instrumental · 31 minutes'),
+      ('South pier', 'Outdoor rehearsal · 24 minutes'),
+      ('Paper room', 'Spoken notes · 16 minutes'),
+      ('Low tide', 'Harbor recording · 28 minutes'),
+      ('Upper hall', 'Ensemble · 47 minutes'),
+      ('Closing bell', 'Short program · 12 minutes'),
+      ('Map room', 'Interview · 35 minutes'),
+      ('West window', 'Solo practice · 21 minutes'),
     ];
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (notification is ScrollUpdateNotification &&
-            notification.metrics.axis == Axis.vertical) {
-          final offset = notification.metrics.pixels;
-          _controller.handleScroll(offset, offset - _lastOffset);
-          _lastOffset = offset;
-        }
-        return false;
-      },
-      child: ListView.separated(
-        controller: _scroll,
-        padding: EdgeInsets.fromLTRB(16, 16, 16, _clearance),
-        itemCount: cards.length,
-        separatorBuilder: (context, index) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final card = cards[index];
-          final base = _panelColors[index % _panelColors.length];
-          final ink = base.computeLuminance() > 0.45
-              ? const Color(0xFF141210)
-              : const Color(0xFFF7F4EF);
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: LinearGradient(
-                colors: [
-                  _panelColors[index % _panelColors.length],
-                  _panelColors[(index + 2) % _panelColors.length],
-                ],
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    card.$1,
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    card.$2,
-                    style: TextStyle(
-                      color: ink.withValues(alpha: 0.86),
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
+    return Padding(
+      key: const Key('liquid-dock-example-clearance'),
+      padding: EdgeInsets.only(bottom: _clearance),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification is ScrollUpdateNotification &&
+              notification.metrics.axis == Axis.vertical) {
+            final offset = notification.metrics.pixels;
+            _controller.handleScroll(offset, offset - _lastOffset);
+            _lastOffset = offset;
+          }
+          return false;
         },
+        child: ListView.separated(
+          controller: _scroll,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          itemCount: cards.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
+            final card = cards[index];
+            final base = _panelColors[index % _panelColors.length];
+            final ink = base.computeLuminance() > 0.45
+                ? const Color(0xFF141210)
+                : const Color(0xFFF7F4EF);
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: LinearGradient(
+                  colors: [
+                    _panelColors[index % _panelColors.length],
+                    _panelColors[(index + 2) % _panelColors.length],
+                  ],
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      card.$1,
+                      style: TextStyle(
+                        color: ink,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      card.$2,
+                      style: TextStyle(
+                        color: ink.withValues(alpha: 0.86),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -737,10 +691,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
                 ? null
                 : () => setState(_controller.expand),
           ),
-          ActionChip(
-            label: Text(_libraryContent ? 'Show panels' : 'Show library list'),
-            onPressed: () => setState(() => _libraryContent = !_libraryContent),
-          ),
         ],
       ),
     );
@@ -792,7 +742,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         plain: plain,
         dark: _dark,
         opaque: _opaque,
-        reference: _reference,
         minimize: _minimize,
         align: _align,
         showIndicator: _showIndicator,
@@ -817,7 +766,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         accessory: _accessory,
         accessoryLabel: _accessoryLabel,
         lab: lab,
-        libraryContent: _libraryContent,
         count: _count,
         maxWidth: _maxWidth,
         blur: _blur,
@@ -839,7 +787,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         },
         onDark: () => setState(() => _dark = !_dark),
         onOpaque: () => setState(() => _opaque = !_opaque),
-        onReference: () => setState(() => _reference = !_reference),
         onMinimize: plain
             ? null
             : () => setState(() {
@@ -898,9 +845,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
           _accessory = kind;
           _top = true;
         }),
-        onLibrary: lab
-            ? () => setState(() => _libraryContent = !_libraryContent)
-            : null,
         onCount: lab ? (value) => setState(() => _count = value.round()) : null,
         onWidth: plain ? null : (value) => setState(() => _maxWidth = value),
         onBlur: plain ? null : (value) => setState(() => _blur = value),
@@ -1295,7 +1239,6 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _count = scene.count;
       _minimize = scene.minimize;
       _reference = scene.reference;
-      _libraryContent = scene.libraryContent;
       _maxWidth = scene.maxWidth;
       _align = 1;
       _blur = 28;
@@ -1610,31 +1553,6 @@ const _panelColors = <Color>[
   Color(0xFFD8C3A5),
   Color(0xFF123C69),
 ];
-
-class _PanelPainter extends CustomPainter {
-  const _PanelPainter({required this.offset, required this.panelHeight});
-
-  final double offset;
-  final double panelHeight;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final first = offset <= 0 ? 0 : (offset / panelHeight).floor();
-    for (var index = first; index < first + 16; index++) {
-      final top = index * panelHeight - offset;
-      canvas.drawRect(
-        Rect.fromLTWH(0, top, size.width, panelHeight),
-        Paint()..color = _panelColors[index % _panelColors.length],
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PanelPainter oldDelegate) {
-    return oldDelegate.offset != offset ||
-        oldDelegate.panelHeight != panelHeight;
-  }
-}
 
 class _CustomAccessory extends StatelessWidget {
   const _CustomAccessory({required this.color});

@@ -11,7 +11,6 @@ class PlaygroundSettings {
     required this.plain,
     required this.dark,
     required this.opaque,
-    required this.reference,
     required this.minimize,
     required this.align,
     required this.showIndicator,
@@ -36,7 +35,6 @@ class PlaygroundSettings {
     required this.accessory,
     required this.accessoryLabel,
     required this.lab,
-    required this.libraryContent,
     required this.count,
     required this.maxWidth,
     required this.blur,
@@ -48,7 +46,6 @@ class PlaygroundSettings {
     required this.onStyle,
     required this.onDark,
     required this.onOpaque,
-    required this.onReference,
     required this.onMinimize,
     required this.onAlign,
     required this.onIndicator,
@@ -71,7 +68,6 @@ class PlaygroundSettings {
     required this.onCustomDismiss,
     required this.onCustomTrailing,
     required this.onAccessory,
-    required this.onLibrary,
     required this.onCount,
     required this.onWidth,
     required this.onBlur,
@@ -93,9 +89,6 @@ class PlaygroundSettings {
 
   /// Whether the dock skips blur.
   final bool opaque;
-
-  /// Whether the saturated reference preset is selected.
-  final bool reference;
 
   /// Scroll minimization preference.
   final LiquidDockMinimize minimize;
@@ -169,9 +162,6 @@ class PlaygroundSettings {
   /// Whether Lab is the current demonstration.
   final bool lab;
 
-  /// Whether Lab shows the library list instead of colored panels.
-  final bool libraryContent;
-
   /// Number of Lab destinations, from 2 to 5.
   final int count;
 
@@ -204,9 +194,6 @@ class PlaygroundSettings {
 
   /// Toggles the opaque surface.
   final VoidCallback onOpaque;
-
-  /// Toggles the reference preset.
-  final VoidCallback onReference;
 
   /// Toggles scroll minimization. Null while Plain is selected.
   final VoidCallback? onMinimize;
@@ -274,9 +261,6 @@ class PlaygroundSettings {
   /// Selects an accessory demonstration.
   final ValueChanged<AccessoryKind> onAccessory;
 
-  /// Toggles Lab's library list. Null outside Lab.
-  final VoidCallback? onLibrary;
-
   /// Changes the Lab destination count. Null outside Lab.
   final ValueChanged<double>? onCount;
 
@@ -330,404 +314,408 @@ class SettingsPanel extends StatelessWidget {
         : 'Lab only. Switch to Lab to change this. It has no effect here.';
     return Material(
       color: scheme.surface,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Settings',
-                  style: TextStyle(
-                    color: scheme.onSurface,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 4, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Settings',
+                    style: TextStyle(
+                      color: scheme.onSurface,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Close settings',
-                onPressed: data.onClose,
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-          Text(
-            'Changes apply immediately. These controls demonstrate the library. They are not a second navigation API.',
-            style: TextStyle(color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: data.onReset,
-              child: const Text('Reset to defaults'),
+                IconButton(
+                  tooltip: 'Close settings',
+                  onPressed: data.onClose,
+                  icon: const Icon(Icons.close),
+                ),
+              ],
             ),
           ),
-          const _Heading('Appearance'),
-          const _Note(
-            'Choose the navigation family and the surface. Liquid floats and can blur. Plain is a full-width bar.',
-          ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ChoiceChip(
-                label: const Text('Liquid'),
-                selected: !data.plain,
-                onSelected: (_) => data.onStyle(false),
-              ),
-              ChoiceChip(
-                label: const Text('Plain'),
-                selected: data.plain,
-                onSelected: (_) => data.onStyle(true),
-              ),
-            ],
-          ),
-          const _Note(
-            'Liquid is the floating dock. Plain is the traditional bar and does not minimize.',
-          ),
-          _switch(
-            context,
-            label: 'Dark theme',
-            description: 'Switches the playground and the dock between light and dark surfaces.',
-            value: data.dark,
-            onChanged: (_) => data.onDark(),
-          ),
-          _switch(
-            context,
-            label: 'Opaque',
-            description: 'Skips backdrop blur and paints a solid dock. Useful where blur is unavailable.',
-            value: data.opaque,
-            onChanged: (_) => data.onOpaque(),
-          ),
-          _switch(
-            context,
-            label: 'Reference',
-            description: 'Uses the saturated reference preset instead of the neutral default.',
-            value: data.reference,
-            onChanged: (_) => data.onReference(),
-          ),
-          const _Heading('Navigation'),
-          const _Note(
-            'Minimization, alignment, width, and the minimized indicator apply to Liquid. Plain keeps the choices for when you switch back.',
-          ),
-          _switch(
-            context,
-            label: 'Minimize while scrolling',
-            description: data.plain ? 'Plain does not minimize. $plainNote' : 'Scrolling the page down collapses Liquid. Scrolling up expands it.',
-            value: data.minimize == LiquidDockMinimize.onScrollDown,
-            onChanged: data.onMinimize == null
-                ? null
-                : (_) => data.onMinimize!(),
-          ),
-          const _Note('Where the floating dock sits.'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final entry in const [
-                (0, 'Left'),
-                (1, 'Center'),
-                (2, 'Right'),
-              ])
-                ChoiceChip(
-                  label: Text(entry.$2),
-                  selected: data.align == entry.$1,
-                  onSelected: data.onAlign == null
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              children: [
+                Text(
+                  'Changes apply immediately. These controls demonstrate the library. They are not a second navigation API.',
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: data.onReset,
+                    child: const Text('Reset to defaults'),
+                  ),
+                ),
+                const _Heading('Appearance'),
+                const _Note(
+                  'Choose the navigation family and the surface. Liquid floats and can blur. Plain is a full-width bar.',
+                ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Liquid'),
+                      selected: !data.plain,
+                      onSelected: (_) => data.onStyle(false),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Plain'),
+                      selected: data.plain,
+                      onSelected: (_) => data.onStyle(true),
+                    ),
+                  ],
+                ),
+                const _Note(
+                  'Liquid is the floating dock. Plain is the traditional bar and does not minimize.',
+                ),
+                _switch(
+                  context,
+                  label: 'Dark theme',
+                  description: 'Switches the playground and the dock between light and dark surfaces.',
+                  value: data.dark,
+                  onChanged: (_) => data.onDark(),
+                ),
+                _switch(
+                  context,
+                  label: 'Opaque',
+                  description: 'Skips backdrop blur and paints a solid dock. Useful where blur is unavailable.',
+                  value: data.opaque,
+                  onChanged: (_) => data.onOpaque(),
+                ),
+                const _Heading('Navigation'),
+                const _Note(
+                  'Minimization, alignment, width, and the minimized indicator apply to Liquid. Plain keeps the choices for when you switch back.',
+                ),
+                _switch(
+                  context,
+                  label: 'Minimize while scrolling',
+                  description: data.plain
+                      ? 'Plain does not minimize. $plainNote'
+                      : 'Scrolling the page down collapses Liquid. Scrolling up expands it.',
+                  value: data.minimize == LiquidDockMinimize.onScrollDown,
+                  onChanged: data.onMinimize == null
                       ? null
-                      : (_) => data.onAlign!(entry.$1),
+                      : (_) => data.onMinimize!(),
                 ),
-            ],
-          ),
-          if (data.plain)
-            Text(plainNote, style: TextStyle(color: scheme.onSurfaceVariant)),
-          _switch(
-            context,
-            label: 'Minimized indicator',
-            description: data.plain
-                ? 'The minimized indicator is a Liquid control. $plainNote'
-                : 'Draws the selection indicator inside a minimized destination circle.',
-            value: data.showIndicator,
-            onChanged: data.onIndicator == null
-                ? null
-                : (_) => data.onIndicator!(),
-          ),
-          const _Heading('Search'),
-          _switch(
-            context,
-            label: 'Search',
-            description: data.lab
-                ? 'Adds a separate Search control beside the Lab destinations. It does not use one of the counted destinations.'
-                : 'Shows Search. Plain places it in the bar and types on the page. Liquid can keep it trailing or in the row.',
-            value: data.search,
-            onChanged: (_) => data.onSearch(),
-          ),
-          _switch(
-            context,
-            label: 'Search trails',
-            description: data.plain
-                ? 'Plain always keeps Search in the bar. $plainNote'
-                : 'Search is a trailing control. The previous destination stays selected.',
-            value: data.searchTrails,
-            onChanged: data.onSearchPlacement == null
-                ? null
-                : (value) => data.onSearchPlacement!(value),
-          ),
-          _switch(
-            context,
-            label: 'Search in the row',
-            description: data.plain
-                ? 'Plain already types on the page. $plainNote'
-                : 'Search is a destination in the row, and the page shows the field.',
-            value: !data.searchTrails,
-            onChanged: data.onSearchPlacement == null
-                ? null
-                : (value) => data.onSearchPlacement!(!value),
-          ),
-          _switch(
-            context,
-            label: 'Autofocus search',
-            description: 'Requests the keyboard as soon as Search is selected. Off waits for another tap.',
-            value: data.autofocusSearch,
-            onChanged: (_) => data.onAutofocus(),
-          ),
-          _switch(
-            context,
-            label: 'Keyboard hides accessory',
-            description: 'Removes the top accessory while the keyboard is open. The query and accessory state stay.',
-            value: data.hideAccessory,
-            onChanged: (_) => data.onHideAccessory(),
-          ),
-          _switch(
-            context,
-            label: 'Keyboard hides previous',
-            description: 'While Liquid Search is open, hides the previous destination and shows a dismiss control. The query stays.',
-            value: data.hidePrevious,
-            onChanged: (_) => data.onHidePrevious(),
-          ),
-          _switch(
-            context,
-            label: 'Hide Plain with keyboard',
-            description: 'Hides the Plain bar and its accessory while the software keyboard is open, then restores them. Turn this off to lift the Plain bar above the keyboard instead. Liquid Search still sits above the keyboard.',
-            value: data.hidePlainNavigation,
-            onChanged: (_) => data.onHidePlainNavigation(),
-          ),
-          _switch(
-            context,
-            label: 'Custom dismiss icon',
-            description: data.plain
-                ? 'The dismiss control belongs to Liquid Search. $plainNote'
-                : 'Replaces the default keyboard glyph. The query is still kept.',
-            value: data.customDismiss,
-            onChanged: data.onCustomDismiss == null
-                ? null
-                : (_) => data.onCustomDismiss!(),
-          ),
-          const _Heading('Accessories'),
-          const _Note(
-            'The top slot can be a ready-made media pill, a configured pill, or a fully custom widget. Search can occupy the trailing slot.',
-          ),
-          _switch(
-            context,
-            label: 'Top accessory',
-            description: 'Shows or hides the accessory above the navigation.',
-            value: data.top,
-            onChanged: (_) => data.onTop(),
-          ),
-          _switch(
-            context,
-            label: 'Trailing slot',
-            description: 'Shows the trailing control. In Lab, Search uses this slot when Search is on.',
-            value: data.trailing,
-            onChanged: (_) => data.onTrailing(),
-          ),
-          const _Note('Which demonstration occupies the top slot.'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final kind in AccessoryKind.values)
-                ChoiceChip(
-                  label: Text(data.accessoryLabel(kind)),
-                  selected: data.accessory == kind,
-                  onSelected: (_) => data.onAccessory(kind),
+                const _Note('Where the floating dock sits.'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final entry in const [
+                      (0, 'Left'),
+                      (1, 'Center'),
+                      (2, 'Right'),
+                    ])
+                      ChoiceChip(
+                        label: Text(entry.$2),
+                        selected: data.align == entry.$1,
+                        onSelected: data.onAlign == null
+                            ? null
+                            : (_) => data.onAlign!(entry.$1),
+                      ),
+                  ],
                 ),
-            ],
-          ),
-          _switch(
-            context,
-            label: 'Artwork colors',
-            description: data.plain
-                ? 'Plain media uses the recording palette for its background and text.'
-                : 'Artwork colors are a Plain accessory feature. $plainNote',
-            value: data.artwork,
-            onChanged: data.onArtwork == null ? null : (_) => data.onArtwork!(),
-          ),
-          _switch(
-            context,
-            label: 'Add action',
-            description: 'Shows the save action on the media accessory.',
-            value: data.addAction,
-            onChanged: (_) => data.onAdd(),
-          ),
-          _switch(
-            context,
-            label: 'Rewind action',
-            description: 'Shows rewind on the media accessory.',
-            value: data.rewindAction,
-            onChanged: (_) => data.onRewind(),
-          ),
-          _switch(
-            context,
-            label: 'Tight corners',
-            description: data.plain
-                ? 'Uses a 6-pixel top radius on the Plain media surface.'
-                : 'Corner overrides apply to the Plain media surface. $plainNote',
-            value: data.tightCorners,
-            onChanged: data.onTightCorners == null
-                ? null
-                : (_) => data.onTightCorners!(),
-          ),
-          _switch(
-            context,
-            label: 'Larger actions',
-            description: 'Gives accessory actions a larger touch target.',
-            value: data.largeActions,
-            onChanged: (_) => data.onLargeActions(),
-          ),
-          _switch(
-            context,
-            label: 'Horizontal progress',
-            description: 'The active mission uses a tracked bar. Off uses the circular indicator.',
-            value: data.horizontalProgress,
-            onChanged: (_) => data.onHorizontalProgress(),
-          ),
-          _switch(
-            context,
-            label: 'Several missions',
-            description: 'Replaces the single mission with a summary that opens the mission list.',
-            value: data.severalMissions,
-            onChanged: (_) => data.onSeveralMissions(),
-          ),
-          _switch(
-            context,
-            label: 'Cart paints surface',
-            description: 'The cart paints its own background. Off asks the dock for the Plain or glass surface, without a second container.',
-            value: data.cartOwnsSurface,
-            onChanged: (_) => data.onCartSurface(),
-          ),
-          _switch(
-            context,
-            label: 'Custom trailing',
-            description:
-                'Replaces Search in the trailing slot with a custom widget.',
-            value: data.customTrailing,
-            onChanged: (_) => data.onCustomTrailing(),
-          ),
-          const _Heading('Advanced customization'),
-          const _Note(
-            'Renderer, geometry, and motion. Plain ignores blur, opacity, and width.',
-          ),
-          _slider(
-            context,
-            label: data.maxWidth <= 0
-                ? 'Dock width: full'
-                : 'Dock width: ${data.maxWidth.round()} px',
-            description: data.plain ? 'Plain is always full width. $plainNote' : 'Maximum width of the floating dock. Full uses the theme default.',
-            value: data.maxWidth,
-            min: 0,
-            max: 640,
-            onChanged: data.onWidth,
-          ),
-          _slider(
-            context,
-            label: 'Blur: ${data.blur.round()} px',
-            description: data.plain
-                ? 'Plain does not blur. $plainNote'
-                : 'Backdrop blur radius. Zero skips the filter.',
-            value: data.blur,
-            max: 50,
-            onChanged: data.onBlur,
-          ),
-          _slider(
-            context,
-            label: 'Radius: ${data.radius.round()} px',
-            description: 'Corner radius of the floating dock.',
-            value: data.radius,
-            min: 12,
-            max: 40,
-            onChanged: data.onRadius,
-          ),
-          _slider(
-            context,
-            label: 'Indicator: ${data.indicatorMs.round()} ms',
-            description: 'How long the selection indicator takes to move.',
-            value: data.indicatorMs,
-            max: 600,
-            onChanged: data.onIndicatorMs,
-          ),
-          _slider(
-            context,
-            label:
-                'Glass opacity: ${data.opacity <= 0 ? 'theme' : data.opacity.toStringAsFixed(2)}',
-            description: data.plain
-                ? 'Plain paints an opaque bar. $plainNote'
-                : 'Opacity of the glass fill. Theme uses the preset.',
-            value: data.opacity,
-            onChanged: data.onOpacity,
-          ),
-          _slider(
-            context,
-            label: 'Accessory gap: ${data.compactGap.round()} px',
-            description: 'Space between a minimized destination and the accessory beside it.',
-            value: data.compactGap,
-            max: 28,
-            onChanged: data.onGap,
-          ),
-          _slider(
-            context,
-            label: 'Minimize: ${data.minimizeMs.round()} ms',
-            description: 'How long Liquid takes to collapse or expand.',
-            value: data.minimizeMs,
-            max: 400,
-            onChanged: data.onMinimizeMs,
-          ),
-          const _Heading('Lab controls'),
-          const _Note(
-            'Destination count is a Lab demonstration. Media, Games, and Mission keep their own destinations.',
-          ),
-          _slider(
-            context,
-            key: const Key('lab-destination-count'),
-            label: 'Lab destinations: ${data.count}',
-            description: data.lab
-                ? 'Adds or removes Home, Library, Create, Notes, and Activity, in that order. Search, when on, stays a separate control. The library accepts 2 to 5 destinations.'
-                : labNote!,
-            value: data.count.toDouble(),
-            min: 2,
-            max: 5,
-            divisions: 3,
-            onChanged: data.onCount,
-          ),
-          _switch(
-            context,
-            label: 'Library',
-            description: data.lab
-                ? 'Shows the library cards instead of the colored panels.'
-                : 'The library list is a Lab page. ${labNote!}',
-            value: data.libraryContent,
-            onChanged: data.onLibrary == null ? null : (_) => data.onLibrary!(),
-          ),
-          const _Heading('Build information'),
-          const _Note(
-            'The installed playground version and the commit it was built from.',
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: data.onBuildInfo,
-              child: const Text('Build info'),
+                if (data.plain)
+                  Text(
+                    plainNote,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                _switch(
+                  context,
+                  label: 'Minimized indicator',
+                  description: data.plain
+                      ? 'The minimized indicator is a Liquid control. $plainNote'
+                      : 'Draws the selection indicator inside a minimized destination circle.',
+                  value: data.showIndicator,
+                  onChanged: data.onIndicator == null
+                      ? null
+                      : (_) => data.onIndicator!(),
+                ),
+                const _Heading('Search'),
+                _switch(
+                  context,
+                  label: 'Search',
+                  description: data.lab
+                      ? 'Adds a separate Search control beside the Lab destinations. It does not use one of the counted destinations.'
+                      : 'Shows Search. Plain places it in the bar and types on the page. Liquid can keep it trailing or in the row.',
+                  value: data.search,
+                  onChanged: (_) => data.onSearch(),
+                ),
+                _switch(
+                  context,
+                  label: 'Search trails',
+                  description: data.plain
+                      ? 'Plain always keeps Search in the bar. $plainNote'
+                      : 'Search is a trailing control. The previous destination stays selected.',
+                  value: data.searchTrails,
+                  onChanged: data.onSearchPlacement == null
+                      ? null
+                      : (value) => data.onSearchPlacement!(value),
+                ),
+                _switch(
+                  context,
+                  label: 'Search in the row',
+                  description: data.plain
+                      ? 'Plain already types on the page. $plainNote'
+                      : 'Search is a destination in the row, and the page shows the field.',
+                  value: !data.searchTrails,
+                  onChanged: data.onSearchPlacement == null
+                      ? null
+                      : (value) => data.onSearchPlacement!(!value),
+                ),
+                _switch(
+                  context,
+                  label: 'Autofocus search',
+                  description: 'Requests the keyboard as soon as Search is selected. Off waits for another tap.',
+                  value: data.autofocusSearch,
+                  onChanged: (_) => data.onAutofocus(),
+                ),
+                _switch(
+                  context,
+                  label: 'Keyboard hides accessory',
+                  description: 'Removes the top accessory while the keyboard is open. The query and accessory state stay.',
+                  value: data.hideAccessory,
+                  onChanged: (_) => data.onHideAccessory(),
+                ),
+                _switch(
+                  context,
+                  label: 'Keyboard hides previous',
+                  description: 'While Liquid Search is open, hides the previous destination and shows a dismiss control. The query stays.',
+                  value: data.hidePrevious,
+                  onChanged: (_) => data.onHidePrevious(),
+                ),
+                _switch(
+                  context,
+                  label: 'Hide Plain with keyboard',
+                  description: 'Hides the Plain bar and its accessory while the software keyboard is open, then restores them. Turn this off to lift the Plain bar above the keyboard instead. Liquid Search still sits above the keyboard.',
+                  value: data.hidePlainNavigation,
+                  onChanged: (_) => data.onHidePlainNavigation(),
+                ),
+                _switch(
+                  context,
+                  label: 'Custom dismiss icon',
+                  description: data.plain
+                      ? 'The dismiss control belongs to Liquid Search. $plainNote'
+                      : 'Replaces the default keyboard glyph. The query is still kept.',
+                  value: data.customDismiss,
+                  onChanged: data.onCustomDismiss == null
+                      ? null
+                      : (_) => data.onCustomDismiss!(),
+                ),
+                const _Heading('Accessories'),
+                const _Note(
+                  'The top slot can be a ready-made media pill, a configured pill, or a fully custom widget. Search can occupy the trailing slot.',
+                ),
+                _switch(
+                  context,
+                  label: 'Top accessory',
+                  description:
+                      'Shows or hides the accessory above the navigation.',
+                  value: data.top,
+                  onChanged: (_) => data.onTop(),
+                ),
+                _switch(
+                  context,
+                  label: 'Trailing slot',
+                  description: 'Shows the trailing control. In Lab, Search uses this slot when Search is on.',
+                  value: data.trailing,
+                  onChanged: (_) => data.onTrailing(),
+                ),
+                const _Note('Which demonstration occupies the top slot.'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final kind in AccessoryKind.values)
+                      ChoiceChip(
+                        label: Text(data.accessoryLabel(kind)),
+                        selected: data.accessory == kind,
+                        onSelected: (_) => data.onAccessory(kind),
+                      ),
+                  ],
+                ),
+                _switch(
+                  context,
+                  label: 'Artwork colors',
+                  description: data.plain
+                      ? 'Plain media uses the recording palette for its background and text.'
+                      : 'Artwork colors are a Plain accessory feature. $plainNote',
+                  value: data.artwork,
+                  onChanged: data.onArtwork == null
+                      ? null
+                      : (_) => data.onArtwork!(),
+                ),
+                _switch(
+                  context,
+                  label: 'Add action',
+                  description: 'Shows the save action on the media accessory.',
+                  value: data.addAction,
+                  onChanged: (_) => data.onAdd(),
+                ),
+                _switch(
+                  context,
+                  label: 'Rewind action',
+                  description: 'Shows rewind on the media accessory.',
+                  value: data.rewindAction,
+                  onChanged: (_) => data.onRewind(),
+                ),
+                _switch(
+                  context,
+                  label: 'Tight corners',
+                  description: data.plain
+                      ? 'Uses a 6-pixel top radius on the Plain media surface.'
+                      : 'Corner overrides apply to the Plain media surface. $plainNote',
+                  value: data.tightCorners,
+                  onChanged: data.onTightCorners == null
+                      ? null
+                      : (_) => data.onTightCorners!(),
+                ),
+                _switch(
+                  context,
+                  label: 'Larger actions',
+                  description: 'Gives accessory actions a larger touch target.',
+                  value: data.largeActions,
+                  onChanged: (_) => data.onLargeActions(),
+                ),
+                _switch(
+                  context,
+                  label: 'Horizontal progress',
+                  description: 'The active mission uses a tracked bar. Off uses the circular indicator.',
+                  value: data.horizontalProgress,
+                  onChanged: (_) => data.onHorizontalProgress(),
+                ),
+                _switch(
+                  context,
+                  label: 'Several missions',
+                  description: 'Replaces the single mission with a summary that opens the mission list.',
+                  value: data.severalMissions,
+                  onChanged: (_) => data.onSeveralMissions(),
+                ),
+                _switch(
+                  context,
+                  label: 'Cart paints surface',
+                  description: 'The cart paints its own background. Off asks the dock for the Plain or glass surface, without a second container.',
+                  value: data.cartOwnsSurface,
+                  onChanged: (_) => data.onCartSurface(),
+                ),
+                _switch(
+                  context,
+                  label: 'Custom trailing',
+                  description: 'Replaces Search in the trailing slot with a custom widget.',
+                  value: data.customTrailing,
+                  onChanged: (_) => data.onCustomTrailing(),
+                ),
+                const _Heading('Advanced customization'),
+                const _Note(
+                  'Renderer, geometry, and motion. Plain ignores blur, opacity, and width.',
+                ),
+                _slider(
+                  context,
+                  label: data.maxWidth <= 0
+                      ? 'Dock width: full'
+                      : 'Dock width: ${data.maxWidth.round()} px',
+                  description: data.plain
+                      ? 'Plain is always full width. $plainNote'
+                      : 'Maximum width of the floating dock. Full uses the theme default.',
+                  value: data.maxWidth,
+                  min: 0,
+                  max: 640,
+                  onChanged: data.onWidth,
+                ),
+                _slider(
+                  context,
+                  label: 'Blur: ${data.blur.round()} px',
+                  description: data.plain
+                      ? 'Plain does not blur. $plainNote'
+                      : 'Backdrop blur radius. Zero skips the filter.',
+                  value: data.blur,
+                  max: 50,
+                  onChanged: data.onBlur,
+                ),
+                _slider(
+                  context,
+                  label: 'Radius: ${data.radius.round()} px',
+                  description: 'Corner radius of the floating dock.',
+                  value: data.radius,
+                  min: 12,
+                  max: 40,
+                  onChanged: data.onRadius,
+                ),
+                _slider(
+                  context,
+                  label: 'Indicator: ${data.indicatorMs.round()} ms',
+                  description:
+                      'How long the selection indicator takes to move.',
+                  value: data.indicatorMs,
+                  max: 600,
+                  onChanged: data.onIndicatorMs,
+                ),
+                _slider(
+                  context,
+                  label:
+                      'Glass opacity: ${data.opacity <= 0 ? 'theme' : data.opacity.toStringAsFixed(2)}',
+                  description: data.plain
+                      ? 'Plain paints an opaque bar. $plainNote'
+                      : 'Opacity of the glass fill. Theme uses the preset.',
+                  value: data.opacity,
+                  onChanged: data.onOpacity,
+                ),
+                _slider(
+                  context,
+                  label: 'Accessory gap: ${data.compactGap.round()} px',
+                  description: 'Space between a minimized destination and the accessory beside it.',
+                  value: data.compactGap,
+                  max: 28,
+                  onChanged: data.onGap,
+                ),
+                _slider(
+                  context,
+                  label: 'Minimize: ${data.minimizeMs.round()} ms',
+                  description: 'How long Liquid takes to collapse or expand.',
+                  value: data.minimizeMs,
+                  max: 400,
+                  onChanged: data.onMinimizeMs,
+                ),
+                const _Heading('Lab controls'),
+                const _Note(
+                  'Destination count is a Lab demonstration. Media, Games, and Mission keep their own destinations.',
+                ),
+                _slider(
+                  context,
+                  key: const Key('lab-destination-count'),
+                  label: 'Lab destinations: ${data.count}',
+                  description: data.lab
+                      ? 'Adds or removes Home, Library, Create, Notes, and Activity, in that order. Search, when on, stays a separate control. The library accepts 2 to 5 destinations.'
+                      : labNote!,
+                  value: data.count.toDouble(),
+                  min: 2,
+                  max: 5,
+                  divisions: 3,
+                  onChanged: data.onCount,
+                ),
+                const _Heading('Build information'),
+                const _Note(
+                  'The installed playground version and the commit it was built from.',
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: data.onBuildInfo,
+                    child: const Text('Build info'),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

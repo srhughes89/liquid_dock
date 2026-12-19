@@ -1,8 +1,8 @@
 # Example
 
-An interactive Material shell for the dock. It scrolls colored panels behind the dock and exposes style, minimization, theme, accessory, and timing controls. Scroll notifications from the list call `handleScroll`. The example is not a second production application.
+An interactive Material shell for the dock. Lab scrolls a library list behind the dock and exposes style, minimization, theme, accessory, and timing controls. Scroll notifications from the list call `handleScroll`. The example is not a second production application.
 
-The colored panels are painted edge to edge so the glass keeps sampling the page. Readable labels live in a list whose bottom inset is `metrics.contentClearance` from `onMetrics`. That keeps the labels above the dock without teaching the library about this app's layout.
+The list's bottom inset is `metrics.contentClearance` from `onMetrics`. That keeps the last card above the dock without teaching the library about this app's layout.
 
 ```sh
 cd example
@@ -22,7 +22,7 @@ From the repository root, with Flutter 3.50 or newer and an Android SDK availabl
 cd example
 flutter build apk --release \
   --dart-define=LD_COMMIT="$(git rev-parse HEAD)" \
-  --dart-define=LD_VERSION=0.0.7+7
+  --dart-define=LD_VERSION=0.0.8+8
 ```
 
 Omit `--split-per-abi`. The universal package is `example/build/app/outputs/flutter-apk/app-release.apk`. Release builds are signed with the machine debug keystore. Do not add a production keystore or `key.properties`.

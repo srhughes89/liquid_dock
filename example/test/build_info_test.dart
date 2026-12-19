@@ -42,6 +42,7 @@ void main() {
       400,
       scrollable: sheet,
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Build info'));
     await tester.pumpAndSettle();
 

@@ -1729,6 +1729,20 @@ class CartAccessory extends StatelessWidget {
   Widget build(BuildContext context) {
     final slot = LiquidDockSlot.maybeOf(context);
     final minimized = slot?.minimized ?? false;
+    final plain = slot?.style == LiquidDockStyle.plain;
+    final background = !ownSurface
+        ? null
+        : plain
+        ? (slot?.theme?.brightness == Brightness.light
+              ? const Color(0xFFE4D3BC)
+              : const Color(0xFF3C342C))
+        : const Color(0xFF2A2622);
+    // The caller-owned fill chooses its own ink. The dock theme does not.
+    final foreground = background == null
+        ? ink
+        : background.computeLuminance() > 0.45
+        ? const Color(0xFF141210)
+        : const Color(0xFFF7F4EF);
     final content = Row(
       children: [
         Expanded(
@@ -1739,7 +1753,11 @@ class CartAccessory extends StatelessWidget {
             child: Row(
               children: [
                 if (minimized) ...[
-                  Icon(Icons.shopping_cart_outlined, color: ink, size: 18),
+                  Icon(
+                    Icons.shopping_cart_outlined,
+                    color: foreground,
+                    size: 18,
+                  ),
                   const SizedBox(width: 6),
                 ],
                 Flexible(
@@ -1747,7 +1765,10 @@ class CartAccessory extends StatelessWidget {
                     minimized ? '$count' : '$count items in the cart',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: ink, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: foreground,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -1763,7 +1784,10 @@ class CartAccessory extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
                 'Review',
-                style: TextStyle(color: ink, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  color: foreground,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -1776,12 +1800,6 @@ class CartAccessory extends StatelessWidget {
     if (!ownSurface) {
       return body;
     }
-    final plain = slot?.style == LiquidDockStyle.plain;
-    final background = plain
-        ? (slot?.theme?.brightness == Brightness.light
-              ? const Color(0xFFE4D3BC)
-              : const Color(0xFF3C342C))
-        : const Color(0xFF2A2622);
     return LayoutBuilder(
       builder: (context, constraints) {
         final filled =
@@ -1789,7 +1807,7 @@ class CartAccessory extends StatelessWidget {
         return DecoratedBox(
           key: const Key('cart-own-surface'),
           decoration: BoxDecoration(
-            color: background,
+            color: background!,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
           ),
           child: filled ? SizedBox.expand(child: body) : body,

@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lab'));
     await tester.pumpAndSettle();
-    expect(find.text('Panel 0'), findsOneWidget);
+    expect(find.text('Harbor catalog'), findsOneWidget);
     expect(find.textContaining('Content clearance'), findsOneWidget);
     final padding = tester.widget<Padding>(
       find.byKey(const Key('liquid-dock-example-clearance')),
@@ -89,7 +89,7 @@ void main() {
 
     await tester.tap(find.text('Lab'));
     await tester.pumpAndSettle();
-    expect(find.text('Panel 0'), findsOneWidget);
+    expect(find.text('Harbor catalog'), findsOneWidget);
   });
 
   testWidgets('large text keeps the media and mission pages laid out', (
