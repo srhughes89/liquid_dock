@@ -377,7 +377,11 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
     final buttons = showClear ? 1 : 0;
     final fixed = iconExtent + hit * buttons;
     final gap = inner >= fixed + fieldMin + 8 * (buttons + 1) ? 8.0 : 0.0;
-    final glyph = SizedBox.square(dimension: iconExtent, child: icon);
+    final glyph = SizedBox.square(
+      key: const Key('liquid-dock-search-glyph'),
+      dimension: iconExtent,
+      child: icon,
+    );
     if (inner < iconExtent) {
       return Center(
         child: FittedBox(fit: BoxFit.scaleDown, child: glyph),
@@ -447,8 +451,12 @@ class LiquidSearchPillState extends State<LiquidSearchPill> {
                 label: widget.clearLabel,
                 extent: math.min(hit, height),
                 visual: math.min(16.0, hit * 0.4),
+                alignVisualToTrailing: true,
                 onPressed: _clear,
-                child: widget.clearIcon ?? AccessoryGlyph.clear(color: color),
+                child: KeyedSubtree(
+                  key: const Key('liquid-dock-search-clear-glyph'),
+                  child: widget.clearIcon ?? AccessoryGlyph.clear(color: color),
+                ),
               ),
             ],
           ],
@@ -465,6 +473,7 @@ class _IconButton extends StatelessWidget {
     required this.visual,
     required this.onPressed,
     required this.child,
+    this.alignVisualToTrailing = false,
   });
 
   final String label;
@@ -472,6 +481,13 @@ class _IconButton extends StatelessWidget {
   final double visual;
   final VoidCallback onPressed;
   final Widget child;
+
+  /// Places the glyph on the trailing edge of the unchanged hit target.
+  ///
+  /// The clear mark is smaller than the leading search icon. Centering it in
+  /// the 44–48 pixel target left extra trailing space. Trailing alignment
+  /// matches the leading icon inset and still keeps the full target.
+  final bool alignVisualToTrailing;
 
   @override
   Widget build(BuildContext context) {
@@ -484,7 +500,10 @@ class _IconButton extends StatelessWidget {
         child: SizedBox(
           width: extent,
           height: extent,
-          child: Center(
+          child: Align(
+            alignment: alignVisualToTrailing
+                ? AlignmentDirectional.centerEnd
+                : Alignment.center,
             child: SizedBox.square(dimension: visual, child: child),
           ),
         ),

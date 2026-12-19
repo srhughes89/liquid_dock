@@ -33,6 +33,7 @@ Unpublished.
 - A Plain accessory uses an opaque top-rounded surface. `LiquidArtworkStyle` can replace that surface. Liquid mode ignores it.
 - `LiquidAccessoryAction` carries an icon, callback, size, and separate visibility for Plain, expanded Liquid, and minimized Liquid.
 - An expanded search field keeps the same outer bounds when text or the clear button appears. The keyboard dismiss control draws a keyboard glyph.
+- The expanded search clear mark sits on the trailing edge of its hit target so the leading and trailing icon insets match. The target stays at least 44 logical pixels, including in RTL.
 - `LiquidDockItem.id` keeps the selected destination when a new list reorders it. The minimized selection indicator is visible unless `compactIndicator` is `hidden`.
 - `LiquidMediaPill.placePrimaryLast` puts caller actions before play and pause. The keyboard dismiss glyph draws key marks and a downward chevron.
 - The keyboard dismiss glyph uses `labelColor` or `keyboardDismissColor`, not the navigation selection color.

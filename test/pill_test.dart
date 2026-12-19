@@ -228,6 +228,66 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('search clear glyph matches the leading icon inset', (
+    tester,
+  ) async {
+    Future<void> expectBalanced({required bool rtl}) async {
+      final controller = LiquidDockController(itemCount: 3);
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(size: Size(400, 800)),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: 360,
+                child: LiquidDock(
+                  controller: controller,
+                  items: items,
+                  trailing: const LiquidSearchPill(hint: 'Find something'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('Search'));
+      await tester.pumpAndSettle();
+      final empty = tester.getRect(
+        find.byKey(const Key('liquid-dock-search-field')),
+      );
+      await tester.enterText(find.byType(EditableText), 'harbor');
+      await tester.pump();
+      final filled = tester.getRect(
+        find.byKey(const Key('liquid-dock-search-field')),
+      );
+      expect(filled, empty);
+      final search = tester.getRect(
+        find.byKey(const Key('liquid-dock-search-glyph')),
+      );
+      final clear = tester.getRect(
+        find.byKey(const Key('liquid-dock-search-clear-glyph')),
+      );
+      final leading = rtl
+          ? filled.right - search.right
+          : search.left - filled.left;
+      final trailing = rtl
+          ? clear.left - filled.left
+          : filled.right - clear.right;
+      expect(leading, closeTo(12, 0.5));
+      expect(trailing, closeTo(leading, 0.5));
+      final target = tester.getSize(find.bySemanticsLabel('Clear search'));
+      expect(target.width, greaterThanOrEqualTo(44));
+      expect(target.height, greaterThanOrEqualTo(44));
+      expect(tester.takeException(), isNull);
+    }
+
+    await expectBalanced(rtl: false);
+    await expectBalanced(rtl: true);
+  });
+
   testWidgets('search clear empties the field and keeps it open', (
     tester,
   ) async {
