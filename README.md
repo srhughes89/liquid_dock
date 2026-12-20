@@ -23,11 +23,21 @@ Version `0.0.1` is unpublished. The repository is private.
 - Light, dark, opaque, and optional `referenceDark` themes.
 - Safe-area metrics, content clearance, reduced motion, and RTL layout.
 
+![Plain navigation](doc/images/plain-light.png)
+
+![Minimized Liquid navigation](doc/images/glass-minimized.png)
+
+![Search](doc/images/search-expanded.png)
+
+![Now Playing minimized](doc/images/media-minimized.png)
+
 ![Selection](doc/images/selection.gif)
 
-![Scroll minimization](doc/images/scroll-minimize.gif)
+![Scroll minimization and direction-based expansion](doc/images/scroll-minimize.gif)
 
 ![Plain and Liquid](doc/images/style-switch.gif)
+
+![Search and keyboard](doc/images/search-keyboard.gif)
 
 ## Install
 
@@ -156,9 +166,11 @@ Also see:
 
 - [Configuration reference](doc/configuration.md)
 - [Troubleshooting](doc/troubleshooting.md)
+- [Known limitations](doc/limitations.md)
 - [Public API](doc/api.md)
 - [Accessories](doc/accessories.md)
 - [Platforms](doc/platforms.md)
+- [Roadmap](doc/roadmap.md)
 
 ## Platforms
 
@@ -184,7 +196,8 @@ Details are in [doc/platforms.md](doc/platforms.md).
 - Playback, artwork, and extracted artwork colors.
 - Forwarding scroll offset and delta to `controller.handleScroll(offset, delta)`.
 - Padding scrollable content with `metrics.contentClearance`.
-- Lifting a stacked dock above the keyboard when the dock is not in `Scaffold.bottomNavigationBar`.
+- Padding `Scaffold.bottomNavigationBar` with `viewInsets.bottom`. The scaffold resizes the body. It does not lift the bar.
+- Lifting a stacked dock above the keyboard once, with `resizeToAvoidBottomInset: false`.
 
 ## License
 

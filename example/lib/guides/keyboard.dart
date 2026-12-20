@@ -29,10 +29,11 @@ class _KeyboardGuideAppState extends State<KeyboardGuideApp> {
 
   @override
   Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return MaterialApp(
       home: Scaffold(
-        // Scaffold already lifts bottomNavigationBar above the keyboard.
-        // Do not add MediaQuery.viewInsets yourself.
+        // Scaffold resizes the body. It does not lift bottomNavigationBar.
+        // Pad the bar once. Do not also add the inset to the body.
         body: ListenableBuilder(
           listenable: _query,
           builder: (context, _) {
@@ -43,27 +44,30 @@ class _KeyboardGuideAppState extends State<KeyboardGuideApp> {
             );
           },
         ),
-        bottomNavigationBar: LiquidDock(
-          controller: _controller,
-          hideClusterWhenKeyboardOpen: true,
-          hideTopAccessoryWhenKeyboardOpen: true,
-          items: const [
-            LiquidDockItem(label: 'Home', icon: Icon(Icons.home_outlined)),
-            LiquidDockItem(
-              label: 'Library',
-              icon: Icon(Icons.library_music_outlined),
+        bottomNavigationBar: Padding(
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: LiquidDock(
+            controller: _controller,
+            hideClusterWhenKeyboardOpen: true,
+            hideTopAccessoryWhenKeyboardOpen: true,
+            items: const [
+              LiquidDockItem(label: 'Home', icon: Icon(Icons.home_outlined)),
+              LiquidDockItem(
+                label: 'Library',
+                icon: Icon(Icons.library_music_outlined),
+              ),
+              LiquidDockItem(label: 'Create', icon: Icon(Icons.add)),
+            ],
+            trailing: LiquidSearchPill(
+              textController: _query,
+              focusNode: _focus,
+              autofocusOnSelect: true,
+              hint: 'Search',
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => _focus.unfocus(),
+              onClear: () => setState(() {}),
+              onDismiss: () => setState(() {}),
             ),
-            LiquidDockItem(label: 'Create', icon: Icon(Icons.add)),
-          ],
-          trailing: LiquidSearchPill(
-            textController: _query,
-            focusNode: _focus,
-            autofocusOnSelect: true,
-            hint: 'Search',
-            onChanged: (_) => setState(() {}),
-            onSubmitted: (_) => _focus.unfocus(),
-            onClear: () => setState(() {}),
-            onDismiss: () => setState(() {}),
           ),
         ),
       ),

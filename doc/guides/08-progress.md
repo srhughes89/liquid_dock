@@ -4,6 +4,7 @@ Use `LiquidAccessoryPill` for a task that is not media.
 
 ![Progress accessory](../images/progress-expanded.png)
 
+
 ```dart
 LiquidAccessoryPill(
   title: 'Uploading rehearsal',

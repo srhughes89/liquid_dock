@@ -9,6 +9,7 @@ Replace the old bar. Keep the application's page switch.
 5. Drive the page from `controller.selectedIndex`, or from `onChanged`.
 6. Forward scroll if Liquid minimization is wanted.
 7. Pad content with `onMetrics` clearance.
+8. If Search can open the keyboard, pad `bottomNavigationBar` with `viewInsets.bottom`. The scaffold resizes the body. It does not lift the bar.
 
 ```dart
 bottomNavigationBar: LiquidDock(

@@ -28,6 +28,7 @@ class _SearchGuideAppState extends State<SearchGuideApp> {
 
   @override
   Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return MaterialApp(
       home: Scaffold(
         appBar: AppBar(
@@ -58,30 +59,33 @@ class _SearchGuideAppState extends State<SearchGuideApp> {
             );
           },
         ),
-        bottomNavigationBar: LiquidDock(
-          controller: _controller,
-          items: [
-            const LiquidDockItem(
-              label: 'Home',
-              icon: Icon(Icons.home_outlined),
-            ),
-            const LiquidDockItem(
-              label: 'Library',
-              icon: Icon(Icons.library_music_outlined),
-            ),
-            if (_searchAsDestination)
-              const LiquidDockItem(label: 'Search', icon: Icon(Icons.search))
-            else
-              const LiquidDockItem(label: 'Create', icon: Icon(Icons.add)),
-          ],
-          trailing: _searchAsDestination
-              ? null
-              : LiquidSearchPill(
-                  textController: _query,
-                  hint: 'Find a recording',
-                  autofocusOnSelect: true,
-                  onChanged: (_) => setState(() {}),
-                ),
+        bottomNavigationBar: Padding(
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: LiquidDock(
+            controller: _controller,
+            items: [
+              const LiquidDockItem(
+                label: 'Home',
+                icon: Icon(Icons.home_outlined),
+              ),
+              const LiquidDockItem(
+                label: 'Library',
+                icon: Icon(Icons.library_music_outlined),
+              ),
+              if (_searchAsDestination)
+                const LiquidDockItem(label: 'Search', icon: Icon(Icons.search))
+              else
+                const LiquidDockItem(label: 'Create', icon: Icon(Icons.add)),
+            ],
+            trailing: _searchAsDestination
+                ? null
+                : LiquidSearchPill(
+                    textController: _query,
+                    hint: 'Find a recording',
+                    autofocusOnSelect: true,
+                    onChanged: (_) => setState(() {}),
+                  ),
+          ),
         ),
       ),
     );

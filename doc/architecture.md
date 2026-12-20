@@ -20,7 +20,7 @@ Collapse and expand animate the cluster height and the cluster width. The cluste
 
 `LiquidDockMetrics.resolve` is the only height calculation. The widget sizes itself from that result and reports it through `onMetrics`.
 
-`keyboardInset` is checked and then ignored. The scaffold avoids the keyboard, or the application adds `viewInsets` when it stacks the dock itself.
+`keyboardInset` is checked and then ignored. A scaffold resizes its body and leaves `bottomNavigationBar` at the scaffold bottom. The application lifts that bar, or a stacked dock, with `viewInsets`. Only one owner should apply the inset.
 
 `reportSafeInset` leaves the bottom safe padding out of the box and adds it to `contentClearance`. `includeSafeInset` puts that padding inside the box, and clearance equals the box height.
 

@@ -6,6 +6,8 @@ Search can be a trailing control or an ordinary destination. Those are different
 
 ![Search expand](../images/search-expand.gif)
 
+![Search and keyboard](../images/search-keyboard.gif)
+
 ## Trailing Search
 
 Put `LiquidSearchPill` in `trailing`. It is not a destination index. `selectedIndex` stays on the previous item while Search is open.
@@ -24,6 +26,8 @@ LiquidDock(
 ```
 
 `autofocusOnSelect` defaults to `false`. The first tap then selects Search and expands the field. A later tap in the field requests the keyboard. Set `autofocusOnSelect: true` when the first tap should open the keyboard.
+
+If the dock sits in `Scaffold.bottomNavigationBar`, pad that slot with `MediaQuery.viewInsetsOf(context).bottom`. The scaffold resizes the body. It does not lift the bar. See [Keyboard and query handling](05-keyboard.md).
 
 Plain mode paints trailing Search as another destination cell. It does not expand into a field.
 

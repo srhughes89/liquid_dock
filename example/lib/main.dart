@@ -1241,9 +1241,14 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _radius = 28;
       _indicatorMs = 300;
       _minimizeMs = 180;
+      _missionFleet = scene.missionFleet;
+      _settingsOpen = scene.settingsOpen;
+      _liquidSearchTrailing = true;
     });
     _controller.setMinimize(scene.minimize);
-    _controller.bindItemCount(scene.count);
+    _controller.bindItemCount(
+      scene.experience == DockExperience.lab ? scene.count : _items.length,
+    );
     _controller.selectItem(0);
     _searchText.clear();
     if (scene.trailingExpanded) {
@@ -1334,18 +1339,103 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _evidenceRoot = reviewOutputDirectory(evidenceDirectory);
       debugPrint('LD-004 evidence $_evidenceRoot');
       await _settle(const Duration(milliseconds: 400));
-      for (final scene in reviewScenes) {
+      final scenes = publicCaptureEnabled ? publicReviewScenes : reviewScenes;
+      for (final scene in scenes) {
         debugPrint('LD-004 capture ${scene.fileName}');
         await _applyScene(scene);
         await _grab(scene.fileName);
       }
       debugPrint('LD-004 capture animations');
-      await _recordAnimations();
+      if (publicCaptureEnabled) {
+        await _recordPublicAnimations();
+      } else {
+        await _recordAnimations();
+      }
       await endReviewCapture(0);
     } catch (error, stack) {
       debugPrint('LD-004 capture failed: $error\n$stack');
       await endReviewCapture(1);
     }
+  }
+
+  Future<void> _recordPublicAnimations() async {
+    const phone = Size(390, 844);
+    const media = ReviewScene(
+      fileName: 'unused',
+      title: '',
+      detail: '',
+      size: phone,
+      experience: DockExperience.media,
+      accessory: AccessoryKind.media,
+      search: true,
+      top: true,
+      trailing: true,
+      showControls: true,
+    );
+
+    await _applyScene(media);
+    setState(() => _indicatorMs = 480);
+    await _record('selection', () async {
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      _controller.selectItem(1);
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      _controller.selectItem(2);
+    }, length: const Duration(milliseconds: 2200));
+
+    await _applyScene(media);
+    setState(() => _minimizeMs = 480);
+    await _settle(const Duration(milliseconds: 400));
+    await _record('scroll-minimize', () async {
+      await _scroll.animateTo(
+        280,
+        duration: const Duration(milliseconds: 800),
+        curve: Curves.easeInOut,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 280));
+      await _scroll.animateTo(
+        40,
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeInOut,
+      );
+    }, length: const Duration(milliseconds: 2400));
+
+    await _applyScene(media);
+    setState(() => _minimizeMs = 480);
+    await _record('style-switch', () async {
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      setState(() => _style = LiquidDockStyle.plain);
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      setState(() => _style = LiquidDockStyle.glass);
+    }, length: const Duration(milliseconds: 1800));
+
+    await _applyScene(media);
+    await _record('search-expand', () async {
+      await Future<void>.delayed(const Duration(milliseconds: 160));
+      _controller.selectTrailing(expanded: true);
+      setState(() {});
+    }, length: const Duration(milliseconds: 1400));
+
+    await _applyScene(media);
+    setState(() => _minimizeMs = 480);
+    await _record('media-minimize', () async {
+      await Future<void>.delayed(const Duration(milliseconds: 160));
+      _controller.collapse();
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      _controller.expand();
+    }, length: const Duration(milliseconds: 2000));
+
+    await _applyScene(media);
+    await _record('search-keyboard', () async {
+      await Future<void>.delayed(const Duration(milliseconds: 160));
+      _controller.selectTrailing(expanded: true);
+      _searchFocus.requestFocus();
+      setState(() {});
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      _searchFocus.unfocus();
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      _controller.clearTrailing();
+      setState(() {});
+    }, length: const Duration(milliseconds: 2400));
   }
 
   Future<void> _recordAnimations() async {

@@ -2,7 +2,7 @@
 
 Any widget can occupy a slot. Built-in pills are optional.
 
-![Custom accessory](../images/custom-pill.png)
+![Custom cart accessory](../images/custom-cart.png)
 
 A custom accessory should read `LiquidDockSlot` and change layout when `minimized` is true.
 

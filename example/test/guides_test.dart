@@ -13,6 +13,7 @@ import 'package:liquid_dock_example/guides/progress.dart';
 import 'package:liquid_dock_example/guides/responsive.dart';
 import 'package:liquid_dock_example/guides/scroll_minimization.dart';
 import 'package:liquid_dock_example/guides/search.dart';
+import 'package:liquid_dock_example/guides/stacked_keyboard.dart';
 import 'package:liquid_dock_example/guides/summary_tasks.dart';
 
 void main() {
@@ -73,6 +74,12 @@ void main() {
     await tester.enterText(find.byType(EditableText), 'harbor');
     await tester.pump();
     expect(find.text('Results for harbor'), findsOneWidget);
+  });
+
+  testWidgets('stacked keyboard guide builds the overlay dock', (tester) async {
+    await pumpApp(tester, const StackedKeyboardApp());
+    expect(find.byType(LiquidDock), findsOneWidget);
+    expect(find.byType(LiquidSearchPill), findsOneWidget);
   });
 
   testWidgets('media guide toggles playback', (tester) async {

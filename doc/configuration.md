@@ -13,7 +13,7 @@ This page lists public configuration. Defaults match the current library. Liquid
 | Media and task accessories | Places and styles optional pills | Owns playback, progress, and task lists |
 | Artwork colors | Uses `LiquidArtworkStyle` in Plain mode | Extracts or chooses the colors |
 | Safe area and clearance | Reports metrics | Pads content and chooses `LiquidDockClearance` |
-| Keyboard inset | Ignores it in dock height | Relies on `Scaffold`, or lifts a stacked dock |
+| Keyboard inset | Ignores it in dock height | Pads a scaffold bar, or lifts a stacked dock |
 | Theme persistence | No | Yes |
 | Controller lifetime | Creates and disposes an omitted controller | Disposes a supplied controller |
 
@@ -168,7 +168,12 @@ Destination order, Search, and accessory actions follow the ambient text directi
 
 ## Keyboard
 
-The dock ignores `viewInsets`. A scaffold lifts `bottomNavigationBar`. A stacked dock must add the keyboard inset itself. Do not add that inset twice.
+The dock ignores `viewInsets` in every layout. One owner lifts the dock.
+
+- Standard `Scaffold.bottomNavigationBar`: leave `resizeToAvoidBottomInset` true so the body resizes. Pad the bar with `viewInsets.bottom`. The scaffold does not lift the bar. Do not also add `viewInsets` to the body padding.
+- Stacked overlay: set `resizeToAvoidBottomInset` false and position the dock at `bottom: viewInsets.bottom`.
+
+Keyboard dismiss hides the software keyboard and keeps Search selected. `LiquidSearchPillState.dismiss` restores the previous destination. See [guides/05-keyboard.md](guides/05-keyboard.md).
 
 ## Controller ownership and disposal
 

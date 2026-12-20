@@ -9,6 +9,9 @@ import 'frame_sink_stub.dart' if (dart.library.io) 'frame_sink_io.dart';
 /// True only for the visual-review build (`--dart-define=LD_CAPTURE=true`).
 const reviewCaptureEnabled = bool.fromEnvironment('LD_CAPTURE');
 
+/// True when public documentation stills should use the catalog playground.
+const publicCaptureEnabled = bool.fromEnvironment('LD_PUBLIC');
+
 /// Directory that receives review stills. Empty unless capture is requested.
 const evidenceDirectory = String.fromEnvironment('LD_EVIDENCE');
 
@@ -37,6 +40,8 @@ class ReviewScene {
     this.accessory = AccessoryKind.media,
     this.search = false,
     this.scrollOffset = 0,
+    this.missionFleet = false,
+    this.settingsOpen = false,
   });
 
   /// PNG file name inside the evidence directory.
@@ -102,6 +107,12 @@ class ReviewScene {
   /// Vertical offset applied after the page is showing, so a still can
   /// show content that has moved under the dock.
   final double scrollOffset;
+
+  /// Whether the mission catalog shows the multi-task summary accessory.
+  final bool missionFleet;
+
+  /// Whether the Settings sheet is open.
+  final bool settingsOpen;
 }
 
 /// Stills for the LD-003 visual review. These are example configurations,
@@ -430,6 +441,199 @@ const reviewScenes = <ReviewScene>[
     top: true,
     trailing: true,
     scrollOffset: 280,
+  ),
+];
+
+/// Public documentation stills from the current catalog playground.
+const publicReviewScenes = <ReviewScene>[
+  ReviewScene(
+    fileName: 'glass-light.png',
+    title: 'Light Liquid navigation',
+    detail: 'Catalog playground, light Liquid, Now Playing, Search, Settings.',
+    size: Size(390, 844),
+    dark: false,
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'glass-dark.png',
+    title: 'Dark Liquid navigation',
+    detail: 'Catalog playground, dark Liquid, Now Playing, Search, Settings.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'plain-light.png',
+    title: 'Plain navigation',
+    detail: 'Catalog playground, light Plain bar, Now Playing, Search.',
+    size: Size(390, 844),
+    style: LiquidDockStyle.plain,
+    dark: false,
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'plain-dark.png',
+    title: 'Plain navigation — dark',
+    detail: 'Catalog playground, dark Plain bar.',
+    size: Size(390, 844),
+    style: LiquidDockStyle.plain,
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'glass-expanded.png',
+    title: 'Expanded Liquid navigation',
+    detail: 'Expanded destinations with Now Playing above the row.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'glass-minimized.png',
+    title: 'Minimized Liquid navigation',
+    detail: 'Now Playing sits between the destination circle and Search.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    collapsed: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'search-expanded.png',
+    title: 'Search expanded',
+    detail: 'The field is open beside the previous destination.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    trailingExpanded: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'media-expanded.png',
+    title: 'Now Playing expanded',
+    detail: 'Expanded Now Playing on the catalog playground.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'media-minimized.png',
+    title: 'Now Playing minimized',
+    detail: 'Minimized Now Playing between the circles.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    collapsed: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'progress-expanded.png',
+    title: 'Generic accessory progress',
+    detail: 'Mission accessory with a progress indicator.',
+    size: Size(390, 844),
+    experience: DockExperience.mission,
+    accessory: AccessoryKind.mission,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'tasks-expanded.png',
+    title: 'Multiple active tasks',
+    detail: 'Mission fleet summary accessory.',
+    size: Size(390, 844),
+    experience: DockExperience.mission,
+    accessory: AccessoryKind.mission,
+    search: true,
+    top: true,
+    trailing: true,
+    missionFleet: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'custom-cart.png',
+    title: 'Custom cart accessory',
+    detail: 'Custom cart widget in the top slot.',
+    size: Size(390, 844),
+    experience: DockExperience.game,
+    accessory: AccessoryKind.bare,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'tablet.png',
+    title: 'Tablet layout',
+    detail: '1024×768 catalog playground.',
+    size: Size(1024, 768),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'desktop.png',
+    title: 'Desktop layout',
+    detail: '1280×800 catalog playground.',
+    size: Size(1280, 800),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+  ),
+  ReviewScene(
+    fileName: 'settings.png',
+    title: 'Settings menu',
+    detail: 'Catalog playground with Settings open.',
+    size: Size(390, 844),
+    experience: DockExperience.media,
+    accessory: AccessoryKind.media,
+    search: true,
+    top: true,
+    trailing: true,
+    showControls: true,
+    settingsOpen: true,
   ),
 ];
 

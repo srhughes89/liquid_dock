@@ -2,29 +2,36 @@
 
 Formal acceptance happens at milestone boundaries. Related work inside a milestone does not wait for a separate approval.
 
+This page is a historical milestone record plus the current remaining work. Current package behavior is defined by the library, `doc/api.md`, and the developer guides.
+
 | Milestone | Outcome |
 | --- | --- |
 | LD-001 | Discovery and architecture. Conditionally accepted. |
-| LD-002 | Independent project, controller, metrics, and foundation surface. This repository. |
+| LD-002 | Independent project, controller, metrics, and foundation surface. |
 | LD-003 | Glass and plain renderers, selection animation, minimization animation, and theming. |
 | LD-004 | Accessory widgets, Search, media, accessibility pass, and the interactive example. Accepted with the playground closeout. |
 | LD-005 | Two real application integrations, visual comparison, and device performance. The example is not the second application. LD-005A is accepted on physical Android. LD-005B is not started. |
-| LD-006 | Public GitHub, pub.dev, documentation site, and controlled releases. |
+| LD-006 | Developer documentation, public GitHub, pub.dev, documentation site, and controlled releases. LD-006A is the documentation and installation experience. Publishing is not authorized. |
 
-A public 0.x preview can happen before LD-005 if it contains a usable dock. Stable 1.0 waits for two real consumers.
+A public 0.x preview can happen before LD-005B if it contains a usable dock. Stable 1.0 waits for two real consumers.
 
-Playground development is closed. New playground features stay frozen unless they are needed to reproduce an integration defect. LD-005A is accepted on physical Android. Physical iOS, tablet, accessibility, and performance qualification remain open. The repository stays private. Publishing to pub.dev is not authorized. LD-005B is not started.
+## Current package behavior
+
+- Liquid and Plain navigation, Search, media, generic accessories, and custom slots are in the library.
+- The playground is closed. New playground features stay frozen unless they are needed to reproduce an integration defect.
+- The repository stays private. Publishing to pub.dev is not authorized.
+- LD-005B is not started.
+- Physical iOS, a tablet support matrix, screen-reader qualification, and performance budgets remain open.
 
 ## Deferred, still tracked
 
-These do not block LD-003 acceptance and stay on the roadmap:
+These do not block the current unpublished library:
 
-- Reference-application integration and a visual-parity comparison. LD-005.
-- Android, Windows, and Linux validation.
+- A second real application integration. LD-005B.
+- Physical iOS, Windows, and Linux validation.
 - Physical-device performance profiling.
 - An older Flutter and Dart floor. The current floor stays at the validated SDK.
-- Built-in Search and Now Playing widgets. Accepted with the playground closeout.
 
 ## 0.0.1
 
-Foundation only. Not the public preview and not a name reservation publish.
+Unpublished library. Not a pub.dev preview and not a name reservation publish.

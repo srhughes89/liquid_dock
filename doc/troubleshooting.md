@@ -35,9 +35,25 @@ Do not add the bottom padding yourself on top of the reported clearance.
 
 **Symptom.** Search jumps too far above the keyboard, or a blank band appears.
 
-**Cause.** The dock is in `Scaffold.bottomNavigationBar`, and the application also adds `MediaQuery.viewInsets.bottom`.
+**Cause.** The keyboard inset was applied twice, or it was not applied to the dock at all.
 
-**Fix.** Let the scaffold lift the bar. Add the keyboard inset only when the dock is stacked outside that slot. Liquid Dock does not add the inset to its height.
+**Fix.** Scaffold resizes the body. It does not lift `bottomNavigationBar`. If the dock is in that slot, pad the bar with `viewInsets.bottom` and do not also pad the body with the keyboard inset. If the dock is stacked, set `resizeToAvoidBottomInset` false and add the inset once. Liquid Dock does not add the inset to its height. See [guides/05-keyboard.md](guides/05-keyboard.md).
+
+## Search field hidden behind the keyboard
+
+**Symptom.** Search opens, the keyboard appears, and the field is covered.
+
+**Cause.** The dock is in `Scaffold.bottomNavigationBar` with no keyboard padding. Flutter 3.50 leaves that bar at the bottom of the scaffold.
+
+**Fix.** Pad the bar with `MediaQuery.viewInsetsOf(context).bottom`. See `example/lib/guides/keyboard.dart`.
+
+## Keyboard dismiss leaves Search open
+
+**Symptom.** The software keyboard hides, but Search stays selected.
+
+**Cause.** Keyboard dismiss and Search dismiss are different actions.
+
+**Fix.** The dock keyboard-dismiss control hides the keyboard and keeps Search selected. Call `LiquidSearchPillState.dismiss`, select a destination, or call `clearTrailing` to leave Search. The field's trailing mark clears the query. It does not leave Search.
 
 ## Missing Search autofocus
 

@@ -67,7 +67,7 @@ A null `minimize` does not overwrite the controller after the first build. A lat
 
 ## Theme
 
-`LiquidDockTheme.dark`, `.light`, `.opaqueDark`, `.opaqueLight`, and `.referenceDark`. `LiquidDockTheme.forBrightness` returns the matching translucent preset. This is not a Material `ThemeExtension`.
+`LiquidDockTheme.dark()`, `.light()`, `.opaqueDark()`, `.opaqueLight()`, and `.referenceDark()` are constructors. `LiquidDockTheme.forBrightness` returns the matching translucent preset. This is not a Material `ThemeExtension`.
 
 `dark` and `light` are the general-purpose defaults. Their selected color is not a product blue. The dark indicator is a neutral translucent fill with a hairline border, inset from the cluster so it nearly fills the slot. `referenceDark` is an optional preset with selected color `0xFF187DBF`, a darker glass fill, and the same indicator treatment. `maxWidth` limits the dock inside its parent. Null uses the parent width. `dockAlignment` places a narrower dock. The default is `Alignment.bottomCenter`.
 
@@ -77,7 +77,7 @@ A null `minimize` does not overwrite the controller after the first build. A lat
 
 ```dart
 final metrics = LiquidDockMetrics.resolve(
-  theme: LiquidDockTheme.light,
+  theme: const LiquidDockTheme.light(),
   presentation: controller.clusterPresentation,
   topAccessoryVisible: true,
   bottomSafeInset: MediaQuery.paddingOf(context).bottom,
@@ -88,7 +88,7 @@ final metrics = LiquidDockMetrics.resolve(
 
 `metrics.extent` is the settled box height. `metrics.contentClearance` is the space the body should keep free. During an animation the painted height moves toward that extent.
 
-`onMetrics` reports that clearance after layout. Pad important content by it. Decorative content can keep drawing under the dock so the glass has a background to sample. The example paints its colored panels edge to edge and insets only the label list.
+`onMetrics` reports that clearance after layout. Pad important content by it. Decorative content can keep drawing under the dock so the glass has a background to sample. The playground catalog can keep scrolling under the dock and insets only the list that must stay readable.
 
 ## Rendering
 
@@ -144,6 +144,6 @@ A game, mission, or cart accessory is an `LiquidAccessoryPill` or another widget
 
 Search does not change `selectedIndex`. `LiquidSearchPillState.dismiss` restores the previous destination. Omit `textController` or `focusNode` and the pill owns that object. Supply one and the application owns it. A tap anywhere in the expanded field requests focus and shows the software keyboard.
 
-The dock ignores the keyboard inset. The application lifts a Liquid dock when the keyboard should sit below it. `hideClusterWhenKeyboardOpen` hides the previous destination while the keyboard is open and restores it with the collapsing inset. `hideTopAccessoryWhenKeyboardOpen` hides the top accessory for that same interval and keeps it mounted. Plain navigation hides, along with its accessory, while the software keyboard is open unless a focused field is inside the dock or `hidePlainNavigationWhenKeyboardOpen` is false. Hiding keeps the selection and accessory state, and the reported clearance drops so the page does not keep a blank band.
+The dock ignores the keyboard inset. A scaffold resizes its body and does not lift `bottomNavigationBar`. The application pads that bar, or lifts a stacked dock, with `viewInsets`. Keyboard dismiss hides the keyboard and keeps Search selected. Search dismiss restores the previous destination. `hideClusterWhenKeyboardOpen` hides the previous destination while the keyboard is open and restores it with the collapsing inset. `hideTopAccessoryWhenKeyboardOpen` hides the top accessory for that same interval and keeps it mounted. Plain navigation hides, along with its accessory, while the software keyboard is open unless a focused field is inside the dock or `hidePlainNavigationWhenKeyboardOpen` is false. Hiding keeps the selection and accessory state, and the reported clearance drops so the page does not keep a blank band.
 
 `LiquidDockStyle.plain` is the traditional full-width bar. `LiquidDockStyle.glass` is the floating dock. Switching styles does not reset selection or the minimization preference.

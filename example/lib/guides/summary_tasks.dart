@@ -55,11 +55,8 @@ class _SummaryTasksAppState extends State<SummaryTasksApp> {
               ? null
               : LiquidAccessoryPill(
                   title: '${_tasks.length} tasks running',
-                  subtitle: _tasks.first,
+                  subtitle: 'Next: ${_tasks.first}',
                   leading: const Icon(Icons.hourglass_top),
-                  progressIndicator: LiquidAccessoryProgress(
-                    value: 1 - (_tasks.length / 3),
-                  ),
                 ),
         ),
       ),

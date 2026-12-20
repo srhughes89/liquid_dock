@@ -30,11 +30,11 @@ The resting control is a circle. Tapping it, or calling `LiquidSearchPillState.o
 
 Pass `textController` and `focusNode` when the application should own them. The pill creates and disposes whichever you omit. Do not dispose a controller the pill created. The pill does not dispose one you passed in.
 
-`onChanged` and `onSubmitted` report text. They do not filter, search, or route. The clear button empties the field and keeps it focused. The dismiss button restores the previous destination and unfocuses.
+`onChanged` and `onSubmitted` report text. They do not filter, search, or route. The clear button empties the field and keeps Search selected. `LiquidSearchPillState.dismiss` restores the previous destination and unfocuses. Selecting a destination also leaves Search.
 
-The dock does not add the keyboard inset to its height. Lift a Liquid dock from the scaffold when the keyboard should sit below it. The previous destination, keyboard-dismiss control, and a top accessory hidden by `hideTopAccessoryWhenKeyboardOpen` follow the keyboard inset while it opens and closes. Plain navigation hides by default while the keyboard is open, unless the focused field is inside the dock. `hidePlainNavigationWhenKeyboardOpen: false` leaves that bar for the application to position. A focused search does not hide the top accessory on its own. Keep the accessory mounted and set `hideTopAccessoryWhenKeyboardOpen` when it should leave with the keyboard. The example exposes that as "Keyboard hides accessory", on by default.
+The dock does not add the keyboard inset to its height. A standard `Scaffold.bottomNavigationBar` must be padded with `viewInsets` once. The scaffold resizes the body and does not lift the bar. A stacked dock must add `viewInsets` once and set `resizeToAvoidBottomInset: false`. Keyboard dismiss hides the keyboard and keeps Search selected. Search dismiss restores the previous destination. The previous destination, keyboard-dismiss control, and a top accessory hidden by `hideTopAccessoryWhenKeyboardOpen` follow the keyboard inset while it opens and closes. Plain navigation hides by default while the keyboard is open, unless the focused field is inside the dock. `hidePlainNavigationWhenKeyboardOpen: false` leaves that bar for the application to position. A focused search does not hide the top accessory on its own. Keep the accessory mounted and set `hideTopAccessoryWhenKeyboardOpen` when it should leave with the keyboard. The example exposes that as "Keyboard hides accessory", on by default.
 
-Labels, icons, hint, and colors are constructor arguments. The resting control's semantic label defaults to "Search". The field is a text field. Clear and dismiss are buttons. The layout follows the ambient text direction.
+Labels, icons, hint, and colors are constructor arguments. The resting control's semantic label defaults to "Search". The field is a text field. Clear is a button. The layout follows the ambient text direction.
 
 ## Media
 
@@ -54,7 +54,7 @@ LiquidAccessoryPill(
   subtitle: 'In progress',
   progress: 0.62,
   onPressed: openMission,
-  actions: [pauseButton],
+  accessoryActions: [pauseAction],
 )
 ```
 
@@ -88,6 +88,6 @@ Three levels stay supported: a media pill, a generic pill, and any Flutter widge
 
 ## Accessibility
 
-Destinations expose a selected state. Search exposes a button, then a text field, plus clear and dismiss buttons. Accessory actions and the media play control are buttons with labels. Default colors are the theme's selected and unselected colors, which stay apart from the page in both light and dark presets. The indicator is a separate neutral fill.
+Destinations expose a selected state. Search exposes a button, then a text field, plus a clear button. The dock keyboard-dismiss control hides the keyboard and keeps Search selected. Accessory actions and the media play control are buttons with labels. Default colors are the theme's selected and unselected colors, which stay apart from the page in both light and dark presets. The indicator is a separate neutral fill.
 
-Expanded search clear and dismiss controls use a 44 logical pixel target when the slot is at least that tall. A slot at least 48 tall uses a 48 pixel target. The clear mark sits on the trailing edge of that target so its inset matches the leading search icon. The layout follows the ambient text direction. On a frame where the slot is still the compact circle, the search field drops its buttons rather than overflow. Content that is on screen stays in the semantics tree during the transition.
+The expanded search clear control uses a 44 logical pixel target when the slot is at least that tall. A slot at least 48 tall uses a 48 pixel target. The clear mark sits on the trailing edge of that target so its inset matches the leading search icon. The layout follows the ambient text direction. On a frame where the slot is still the compact circle, the search field drops its buttons rather than overflow. Content that is on screen stays in the semantics tree during the transition.
