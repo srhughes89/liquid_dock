@@ -11,7 +11,7 @@ This page is a historical milestone record plus the current remaining work. Curr
 | LD-003 | Glass and plain renderers, selection animation, minimization animation, and theming. |
 | LD-004 | Accessory widgets, Search, media, accessibility pass, and the interactive example. Accepted with the playground closeout. |
 | LD-005 | Two real application integrations, visual comparison, and device performance. The example is not the second application. LD-005A is accepted on physical Android. LD-005B is not started. |
-| LD-006 | Developer documentation, public GitHub, pub.dev, documentation site, and controlled releases. LD-006A is the documentation and installation experience. Publishing is not authorized. |
+| LD-006 | Developer documentation, public GitHub, pub.dev, documentation site, and controlled releases. LD-006A is accepted. Publishing is not authorized. |
 
 A public 0.x preview can happen before LD-005B if it contains a usable dock. Stable 1.0 waits for two real consumers.
 
@@ -20,6 +20,7 @@ A public 0.x preview can happen before LD-005B if it contains a usable dock. Sta
 - Liquid and Plain navigation, Search, media, generic accessories, and custom slots are in the library.
 - The playground is closed. New playground features stay frozen unless they are needed to reproduce an integration defect.
 - The repository stays private. Publishing to pub.dev is not authorized.
+- LD-005A.2, an independent Gospel Trumpet adoption test, is authorized and not accepted.
 - LD-005B is not started.
 - Physical iOS, a tablet support matrix, screen-reader qualification, and performance budgets remain open.
 

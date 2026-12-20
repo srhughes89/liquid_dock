@@ -41,3 +41,9 @@ Accepted library history on `main`:
 - `ed6a38f211fd4fc3a62f05157a714c14087be10b` lets accessory actions use a separate group gap. Default `spacing` remains 8. Null `actionSpacing` keeps that existing gap.
 
 Physical Android acceptance covers the packaged Gospel Trumpet integration on the reviewed phone. This note does not qualify physical iOS, tablet layout, accessibility, or performance. The repository stays private. No pub.dev release was made. LD-005B, the second application integration, is not started.
+
+## LD-006A
+
+The operator accepted LD-006A.R1 at `fe4af43f46a34548e8b295471b13c4b5417a7b69`. That candidate refreshed the public screenshots and GIFs, corrected the multiple-task example, and reconciled keyboard and safe-area documentation with executable examples.
+
+Accepted documentation covers the README, progressive guides, configuration reference, troubleshooting, known limitations, and CI-checked examples. The library runtime stayed at the LD-005A baseline `8d3397c4620b568402d39437b847ecf624db0466`. The repository stays private. No pub.dev release was made. LD-005A.2 is authorized as an independent Gospel Trumpet adoption test and is not accepted by this note.

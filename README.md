@@ -55,7 +55,7 @@ dependencies:
       ref: main
 ```
 
-Pin `ref` to a commit when you need a reproducible build. Until this documentation is accepted onto `main`, pin the candidate commit from the review request. For a local checkout:
+Pin `ref` to a commit when you need a reproducible build. For a local checkout:
 
 ```yaml
 dependencies:
@@ -98,6 +98,8 @@ class _BasicNavigationAppState extends State<BasicNavigationApp> {
   final LiquidDockController _controller = LiquidDockController(itemCount: 3);
   double _clearance = 0;
 
+  static const _pages = ['Home', 'Library', 'Create'];
+
   @override
   void dispose() {
     _controller.dispose();
@@ -109,13 +111,23 @@ class _BasicNavigationAppState extends State<BasicNavigationApp> {
     return MaterialApp(
       home: Scaffold(
         extendBody: true,
-        body: ListView(
-          padding: EdgeInsets.only(bottom: _clearance),
-          children: const [
-            ListTile(title: Text('Home')),
-            ListTile(title: Text('Library')),
-            ListTile(title: Text('Create')),
-          ],
+        body: ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) {
+            return ListView(
+              padding: EdgeInsets.only(bottom: _clearance),
+              children: [
+                const SizedBox(height: 24),
+                Text(
+                  _pages[_controller.selectedIndex],
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                for (var i = 0; i < 20; i++)
+                  ListTile(title: Text('Item ${i + 1}')),
+              ],
+            );
+          },
         ),
         bottomNavigationBar: LiquidDock(
           controller: _controller,

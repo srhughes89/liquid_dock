@@ -62,6 +62,7 @@ void main() {
     expect(readme, contains('https://github.com/srhughes89/liquid_dock.git'));
     expect(readme, contains('Unavailable until publication'));
     expect(readme, contains('doc/guides/01-basic-navigation.md'));
+    expect(readme, contains('_pages[_controller.selectedIndex]'));
     expect(readme, isNot(contains('Gospel Trumpet')));
   });
 
