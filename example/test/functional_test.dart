@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_dock/liquid_dock.dart';
 import 'package:liquid_dock_example/main.dart';
 
+import 'settle.dart';
+
 void main() {
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(400, 900);
@@ -19,12 +21,12 @@ void main() {
     expect(find.text('Listening room'), findsOneWidget);
 
     await tester.tap(find.text('Library'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Library'), findsWidgets);
     expect(find.text('Nothing saved yet. Add a recording.'), findsOneWidget);
 
     await tester.tap(find.text('Radio'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Morning harbor'), findsOneWidget);
     expect(find.text('Listening room'), findsNothing);
   });
@@ -32,17 +34,17 @@ void main() {
   testWidgets('plain and liquid keep the same destination', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Library'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     await tester.tap(find.text('Plain'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Library'), findsWidgets);
     expect(find.text('Nothing saved yet. Add a recording.'), findsOneWidget);
     expect(find.text('Search'), findsWidgets);
 
     await tester.tap(find.text('Liquid'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Nothing saved yet. Add a recording.'), findsOneWidget);
     expect(find.text('Search recordings'), findsNothing);
   });
@@ -57,14 +59,14 @@ void main() {
         matching: find.bySemanticsLabel('Search'),
       ),
     );
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Search recordings'), findsOneWidget);
     await tester.enterText(find.byType(EditableText), 'lantern');
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Lantern hour'), findsWidgets);
     expect(find.text('North hall · live recording · 42 minutes'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Clear search'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Evening session'), findsWidgets);
   });
 
@@ -81,23 +83,23 @@ void main() {
     await tester.pump();
     expect(find.text('Saved Evening session'), findsOneWidget);
     await tester.tap(find.text('Library'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Evening session'), findsWidgets);
 
     await tester.tap(find.text('Home'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     await tester.tap(find.bySemanticsLabel('Rewind 30 seconds'));
     await tester.pump();
     expect(find.text('Position 1:45'), findsOneWidget);
 
-    await tester.tap(find.text('North hall · live'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('liquid-dock-accessory-body')));
+    await settlePlayground(tester);
     expect(find.text('Now playing'), findsOneWidget);
     await tester.tap(find.text('Forward 30 seconds'));
     await tester.pump();
     expect(find.text('Position 2:15'), findsWidgets);
     await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Listening room'), findsOneWidget);
     expect(find.text('Position 2:15'), findsOneWidget);
   });
@@ -105,24 +107,24 @@ void main() {
   testWidgets('games and missions open and update', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Games'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     await tester.tap(find.text('Table'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Harbor Raid'), findsWidgets);
     await tester.tap(find.bySemanticsLabel('Resume game'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Resumed Harbor Raid'), findsWidgets);
     await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Table'), findsWidgets);
 
     await tester.tap(find.text('Mission'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     await tester.tap(find.bySemanticsLabel('Pause mission'));
     await tester.pump();
     expect(find.text('Mission paused'), findsOneWidget);
     await tester.tap(find.text('Projects'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     expect(find.text('Archive the west wing'), findsOneWidget);
     expect(find.text('Measure the tide marks'), findsNothing);
   });

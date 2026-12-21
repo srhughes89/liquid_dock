@@ -48,6 +48,8 @@ export 'src/accessories/liquid_accessory_pill.dart'
         LiquidAccessoryPill,
         LiquidAccessoryPresentation,
         LiquidAccessoryStyle;
+export 'src/accessories/liquid_accessory_text_scroll.dart'
+    show LiquidAccessoryTextScroll, LiquidAccessoryTextScrollPolicy;
 export 'src/accessories/liquid_artwork_style.dart' show LiquidArtworkStyle;
 export 'src/accessories/liquid_media_pill.dart' show LiquidMediaPill;
 export 'src/accessories/liquid_search_pill.dart'

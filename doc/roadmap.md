@@ -21,6 +21,7 @@ A public 0.x preview can happen before LD-005B if it contains a usable dock. Sta
 - The playground is closed. New playground features stay frozen unless they are needed to reproduce an integration defect.
 - The repository stays private. Publishing to pub.dev is not authorized.
 - LD-005A.2, the independent second Gospel Trumpet adoption, is accepted on physical Android.
+- LD-007 accessory text scrolling is in progress and is not accepted.
 - LD-005B is not started.
 - Physical iOS, tablet layout, LIVE stream, sleep-timer, a tablet support matrix, screen-reader qualification, and performance budgets remain open.
 - The malformed Sunday School catalog-sync response is a separate backend maintenance issue.

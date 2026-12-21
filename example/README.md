@@ -24,7 +24,7 @@ From the repository root, with Flutter 3.50 or newer and an Android SDK availabl
 cd example
 flutter build apk --release \
   --dart-define=LD_COMMIT="$(git rev-parse HEAD)" \
-  --dart-define=LD_VERSION=0.0.9+9
+  --dart-define=LD_VERSION=0.0.10+10
 ```
 
 Omit `--split-per-abi`. The universal package is `example/build/app/outputs/flutter-apk/app-release.apk`. Release builds are signed with the machine debug keystore. Do not add a production keystore or `key.properties`.

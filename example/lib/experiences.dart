@@ -358,6 +358,15 @@ const demoTracks = <DemoTrack>[
   ),
 ];
 
+/// Long accessory titles used to demonstrate marquee scrolling.
+const demoMediaAccessoryTitle = 'Evening session from the north hall archive';
+
+/// Long game name used to demonstrate marquee scrolling.
+const demoGameAccessoryTitle = 'Harbor Raid across the western quay';
+
+/// Long mission title used to demonstrate marquee scrolling.
+const demoMissionAccessoryTitle = 'North pier survey of the outer breakwater';
+
 /// Now Playing built with [LiquidMediaPill].
 class MediaAccessory extends StatelessWidget {
   /// Creates the media demonstration accessory.
@@ -374,6 +383,7 @@ class MediaAccessory extends StatelessWidget {
     this.largeActions = false,
     this.saved = false,
     this.placePrimaryLast = true,
+    this.textScroll = LiquidAccessoryTextScroll.recommended,
     this.onAdd,
     this.onRewind,
     this.onOpen,
@@ -421,14 +431,18 @@ class MediaAccessory extends StatelessWidget {
   /// Opens the player demonstration.
   final VoidCallback? onOpen;
 
+  /// Title and subtitle scrolling. The playground defaults to the recommended policy.
+  final LiquidAccessoryTextScroll textScroll;
+
   @override
   Widget build(BuildContext context) {
     final actionColor = artworkAdaptive
         ? (track.artwork.foreground ?? ink)
         : ink;
     return LiquidMediaPill(
-      title: track.title,
+      title: demoMediaAccessoryTitle,
       subtitle: track.subtitle,
+      textScroll: textScroll,
       playing: playing,
       onPlayPause: onPlayPause,
       playIconSize: largeActions ? 36 : 34,
@@ -474,6 +488,7 @@ class GameAccessory extends StatelessWidget {
     required this.onOpen,
     required this.live,
     required this.ink,
+    this.textScroll = LiquidAccessoryTextScroll.recommended,
   });
 
   /// Marks the session active and opens the table.
@@ -488,14 +503,20 @@ class GameAccessory extends StatelessWidget {
   /// Foreground color.
   final Color ink;
 
+  /// Title and subtitle scrolling. The playground defaults to the recommended policy.
+  final LiquidAccessoryTextScroll textScroll;
+
   @override
   Widget build(BuildContext context) {
     final session = live ? 'Active' : 'Paused';
     return LiquidAccessoryPill(
-      title: 'Harbor Raid',
-      subtitle: '$session · Round 3',
+      title: demoGameAccessoryTitle,
+      subtitle: '$session · Round 3 on the western quay',
       onPressed: onOpen,
-      semanticLabel: 'Harbor Raid, $session, round 3. Open scoreboard.',
+      textScroll: textScroll,
+      textScrollActive: live,
+      semanticLabel:
+          '$demoGameAccessoryTitle, $session, round 3. Open scoreboard.',
       style: LiquidAccessoryStyle(titleColor: ink),
       artwork: const SizedBox(
         width: 36,
@@ -533,6 +554,7 @@ class MissionAccessory extends StatelessWidget {
     required this.onPause,
     required this.ink,
     this.circular = true,
+    this.textScroll = LiquidAccessoryTextScroll.recommended,
   });
 
   /// 0–1 progress owned by the example.
@@ -553,13 +575,21 @@ class MissionAccessory extends StatelessWidget {
   /// Circular ring when true. A horizontal bar when false.
   final bool circular;
 
+  /// Title and subtitle scrolling. The playground defaults to the recommended policy.
+  final LiquidAccessoryTextScroll textScroll;
+
   @override
   Widget build(BuildContext context) {
     final percent = (progress * 100).round();
     final status = paused ? 'Paused' : 'In progress';
     return LiquidAccessoryPill(
+      key: const Key('mission-accessory-title'),
+      title: demoMissionAccessoryTitle,
+      subtitle: '$status on the outer breakwater',
+      textScroll: textScroll,
+      textScrollActive: !paused,
       semanticLabel:
-          'North pier survey. $status. $percent percent. Open mission.',
+          '$demoMissionAccessoryTitle. $status. $percent percent. Open mission.',
       progressIndicator: LiquidAccessoryProgress(
         value: progress,
         label: '$percent%',
@@ -591,40 +621,6 @@ class MissionAccessory extends StatelessWidget {
           onPressed: onPause,
         ),
       ],
-      builder: (context, presentation) {
-        final showStatus = presentation.maxWidth >= 128;
-        return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'North pier survey',
-              key: const Key('mission-accessory-title'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: ink,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                height: 1.1,
-              ),
-            ),
-            if (showStatus) ...[
-              const SizedBox(height: 2),
-              Text(
-                status,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: ink.withValues(alpha: 0.72),
-                  fontSize: 12,
-                  height: 1.1,
-                ),
-              ),
-            ],
-          ],
-        );
-      },
     );
   }
 }

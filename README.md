@@ -19,6 +19,7 @@ Version `0.0.1` is unpublished. The repository is private.
 - Scroll minimization in Liquid mode. An upward scroll expands the dock at any offset.
 - One trailing slot and one top accessory slot.
 - Optional `LiquidSearchPill`, `LiquidMediaPill`, and `LiquidAccessoryPill`.
+- Optional accessory title and subtitle scrolling, with reduced-motion ellipsis.
 - Custom accessory widgets, including widgets that paint their own surface.
 - Light, dark, opaque, and optional `referenceDark` themes.
 - Safe-area metrics, content clearance, reduced motion, and RTL layout.
@@ -206,7 +207,7 @@ Details are in [doc/platforms.md](doc/platforms.md).
 
 - Routes and the selected page.
 - Search text, filtering, and results.
-- Playback, artwork, and extracted artwork colors.
+- Playback, artwork, extracted artwork colors, and whether a generic accessory is active for text scrolling.
 - Forwarding scroll offset and delta to `controller.handleScroll(offset, delta)`.
 - Padding scrollable content with `metrics.contentClearance`.
 - Padding `Scaffold.bottomNavigationBar` with `viewInsets.bottom`. The scaffold resizes the body. It does not lift the bar.

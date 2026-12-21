@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_dock_example/build_info.dart';
 import 'package:liquid_dock_example/main.dart';
 
+import 'settle.dart';
+
 void main() {
   testWidgets('build info names the version, commit, and application', (
     tester,
@@ -32,7 +34,7 @@ void main() {
     await tester.pump();
 
     await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     final sheet = find.descendant(
       of: find.byType(ListView).last,
       matching: find.byType(Scrollable),
@@ -42,9 +44,9 @@ void main() {
       400,
       scrollable: sheet,
     );
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     await tester.tap(find.text('Build info'));
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
 
     expect(find.text(playgroundCommit), findsOneWidget);
     expect(find.text('Media, Game, Mission, and Lab'), findsOneWidget);

@@ -44,6 +44,18 @@ The subtitle stays when the dock minimizes if the slot is wide enough (at least 
 
 `controls` replaces the default play button when the application draws its own.
 
+Title and subtitle stay on one line. The default is ellipsis. Pass `textScroll` to opt into marquee scrolling. `LiquidAccessoryTextScroll.recommended` scrolls each overflowing line while `playing` is true. The application does not create an animation controller.
+
+```dart
+LiquidMediaPill(
+  title: 'Evening session from the north hall archive',
+  subtitle: 'North hall',
+  playing: playing,
+  onPlayPause: togglePlayback,
+  textScroll: LiquidAccessoryTextScroll.recommended,
+)
+```
+
 `LiquidAccessoryStyle.spacing` is the gap between artwork, title, and the action group. `actionSpacing` is the gap between consecutive actions. Null `actionSpacing` uses `spacing`. `LiquidAccessoryAction.spacing` overrides the gap before that one action. The same rules apply to media and generic pills in Plain and Liquid, including a third action and later ones. Icon size and the independent hit target stay unchanged.
 
 ## Generic pill
@@ -59,6 +71,18 @@ LiquidAccessoryPill(
 ```
 
 `leading`, `artwork`, `title`, `subtitle`, `child`, `builder`, `actions`, and `progress` are all optional. `builder` receives a `LiquidAccessoryPresentation` with `compact`, `betweenControls`, `maxWidth`, `maxHeight`, `style`, `keyboardVisible`, and `reduceMotion`, so custom content can change with the slot. A `child` or `builder` replaces the title column.
+
+`textScroll` configures title and subtitle independently. `LiquidAccessoryTextScrollPolicy.disabled` keeps the ellipsis. `whenOverflowing` scrolls whenever the line is wider than its slot. `whenActive` also requires `textScrollActive`. Speed, initial delay, repeat delay, and repeat gap are fields on `LiquidAccessoryTextScroll`. Reduced motion keeps the ellipsis. Semantics still expose the complete title.
+
+```dart
+LiquidAccessoryPill(
+  title: 'Harbor Raid across the western quay',
+  subtitle: 'Active · Round 3',
+  textScroll: LiquidAccessoryTextScroll.recommended,
+  textScrollActive: sessionLive,
+  onPressed: openScoreboard,
+)
+```
 
 `progress` draws a determinate horizontal bar with a track. `LiquidAccessoryProgress` can instead draw a ring, optional center text such as `62%` or `4/12`, an indeterminate indicator, and its own colors and size. The number stays application-owned. A tap on the indicator does not activate the pill body.
 

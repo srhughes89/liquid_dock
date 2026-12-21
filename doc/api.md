@@ -138,6 +138,23 @@ LiquidDock(
 
 A game, mission, or cart accessory is an `LiquidAccessoryPill` or another widget the application builds. The package does not define those types.
 
+`LiquidAccessoryPill.textScroll` and `LiquidMediaPill.textScroll` default to disabled ellipsis. `LiquidAccessoryTextScrollPolicy` is `disabled`, `whenOverflowing`, or `whenActive`. Title and subtitle policies are independent. Media `whenActive` follows `playing`. A generic pill uses `textScrollActive`. The pills own the ticker. Reduced motion keeps the ellipsis. Semantics keep the complete title.
+
+```dart
+LiquidMediaPill(
+  title: 'Evening session from the north hall archive',
+  playing: playing,
+  onPlayPause: togglePlayback,
+  textScroll: LiquidAccessoryTextScroll.recommended,
+)
+
+LiquidAccessoryPill(
+  title: 'North pier survey of the outer breakwater',
+  textScroll: LiquidAccessoryTextScroll.recommended,
+  textScrollActive: missionRunning,
+)
+```
+
 `progress` is a determinate horizontal bar. `progressIndicator` adds a ring, center text, indeterminate motion, colors, stroke, extent, and separate visibility for Plain, expanded Liquid, and minimized Liquid. The value and any center text belong to the application.
 
 `LiquidDockSlot` reports `style`, `minimized`, `keyboardVisible`, `reduceMotion`, `maxWidth`, `maxHeight`, and `theme`. `LiquidDockAccessory` asks the dock to paint the Plain or glass surface, or to leave the surface to the child. Omit it and Liquid slots stay plated while Plain slots stay unplated, which is how the built-in pills avoid a second background.

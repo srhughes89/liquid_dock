@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_dock_example/main.dart';
 
+import 'settle.dart';
+
 void main() {
   testWidgets('interactive controls', (tester) async {
     tester.view.physicalSize = const Size(400, 900);
@@ -13,7 +15,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const LiquidDockExampleApp());
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/example_controls.png'),
@@ -26,7 +28,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const LiquidDockExampleApp());
-    await tester.pumpAndSettle();
+    await settlePlayground(tester);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/example_wide.png'),

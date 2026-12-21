@@ -32,6 +32,17 @@ LiquidMediaPill(
 - `LiquidAccessoryAction.primary` stays visible while minimized.
 - `placePrimaryLast: true` puts caller actions before play and pause.
 - `LiquidAccessoryStyle.spacing` defaults to 8. `actionSpacing` null uses that same gap. `LiquidAccessoryAction.spacing` overrides one gap.
+- Title and subtitle keep the ellipsis unless `textScroll` opts in. `LiquidAccessoryTextScroll.recommended` scrolls an overflowing line while `playing` is true. Pause stops the motion. Reduced motion keeps the ellipsis.
+
+```dart
+LiquidMediaPill(
+  title: 'Evening session from the north hall archive',
+  subtitle: 'North hall',
+  playing: _playing,
+  onPlayPause: () => setState(() => _playing = !_playing),
+  textScroll: LiquidAccessoryTextScroll.recommended,
+)
+```
 
 Complete file: `example/lib/guides/media.dart`.
 

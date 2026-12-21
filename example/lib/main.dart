@@ -68,6 +68,13 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   double _missionProgress = 0.62;
   bool _missionCircular = true;
   bool _missionFleet = false;
+  LiquidAccessoryTextScrollPolicy _titleScroll =
+      LiquidAccessoryTextScrollPolicy.whenActive;
+  LiquidAccessoryTextScrollPolicy _subtitleScroll =
+      LiquidAccessoryTextScrollPolicy.whenActive;
+  double _scrollSpeed = 32;
+  double _scrollInitialDelayMs = 1200;
+  double _scrollRepeatDelayMs = 1200;
   bool _gameLive = false;
   bool _cartOwnSurface = false;
   int _cartCount = 3;
@@ -760,6 +767,11 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         largeActions: _largeActions,
         horizontalProgress: !_missionCircular,
         severalMissions: _missionFleet,
+        titleScroll: _titleScroll,
+        subtitleScroll: _subtitleScroll,
+        scrollSpeed: _scrollSpeed,
+        scrollInitialDelayMs: _scrollInitialDelayMs,
+        scrollRepeatDelayMs: _scrollRepeatDelayMs,
         cartOwnsSurface: _cartOwnSurface,
         customDismiss: _customDismiss,
         customTrailing: _customTrailing,
@@ -835,6 +847,13 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         onHorizontalProgress: () =>
             setState(() => _missionCircular = !_missionCircular),
         onSeveralMissions: () => setState(() => _missionFleet = !_missionFleet),
+        onTitleScroll: (value) => setState(() => _titleScroll = value),
+        onSubtitleScroll: (value) => setState(() => _subtitleScroll = value),
+        onScrollSpeed: (value) => setState(() => _scrollSpeed = value),
+        onScrollInitialDelayMs: (value) =>
+            setState(() => _scrollInitialDelayMs = value),
+        onScrollRepeatDelayMs: (value) =>
+            setState(() => _scrollRepeatDelayMs = value),
         onCartSurface: () => setState(() => _cartOwnSurface = !_cartOwnSurface),
         onCustomDismiss: plain
             ? null
@@ -888,6 +907,11 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _customDismiss = false;
       _missionCircular = true;
       _missionFleet = false;
+      _titleScroll = LiquidAccessoryTextScrollPolicy.whenActive;
+      _subtitleScroll = LiquidAccessoryTextScrollPolicy.whenActive;
+      _scrollSpeed = 32;
+      _scrollInitialDelayMs = 1200;
+      _scrollRepeatDelayMs = 1200;
       _gameLive = false;
       _cartOwnSurface = false;
       _cartCount = 3;
@@ -1120,6 +1144,16 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
     );
   }
 
+  LiquidAccessoryTextScroll get _textScroll {
+    return LiquidAccessoryTextScroll(
+      title: _titleScroll,
+      subtitle: _subtitleScroll,
+      speed: _scrollSpeed,
+      initialDelay: Duration(milliseconds: _scrollInitialDelayMs.round()),
+      repeatDelay: Duration(milliseconds: _scrollRepeatDelayMs.round()),
+    );
+  }
+
   Widget? _topAccessory(BuildContext context) {
     if (!_top) {
       return null;
@@ -1134,6 +1168,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
         tightCorners: _tightCorners,
         largeActions: _largeActions,
         saved: _saved.contains(demoTracks[_track].title),
+        textScroll: _textScroll,
         ink: _ink,
         onPlayPause: _togglePlay,
         onAdd: _toggleSaved,
@@ -1143,6 +1178,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       AccessoryKind.game => GameAccessory(
         ink: _ink,
         live: _gameLive,
+        textScroll: _textScroll,
         onResume: () => _openGame(context, resume: true),
         onOpen: () => _openGame(context, resume: false),
       ),
@@ -1157,6 +1193,7 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
                 progress: _missionProgress,
                 paused: _missionPaused,
                 circular: _missionCircular,
+                textScroll: _textScroll,
                 ink: _ink,
                 onOpen: () => _openMission(context),
                 onPause: _toggleMission,

@@ -5,6 +5,7 @@ import '../liquid_dock_configuration.dart';
 import 'accessory_glyphs.dart';
 import 'liquid_accessory_action.dart';
 import 'liquid_accessory_pill.dart';
+import 'liquid_accessory_text_scroll.dart';
 import 'liquid_artwork_style.dart';
 
 /// Media convenience built on [LiquidAccessoryPill].
@@ -36,6 +37,7 @@ class LiquidMediaPill extends StatelessWidget {
     this.style,
     this.playLabel = 'Play',
     this.pauseLabel = 'Pause',
+    this.textScroll = const LiquidAccessoryTextScroll(),
   });
 
   /// Artwork widget. Null leaves the leading slot empty.
@@ -89,6 +91,11 @@ class LiquidMediaPill extends StatelessWidget {
   /// Spoken label while playing.
   final String pauseLabel;
 
+  /// Title and subtitle scrolling. The default keeps the current ellipsis.
+  ///
+  /// [LiquidAccessoryTextScrollPolicy.whenActive] follows [playing].
+  final LiquidAccessoryTextScroll textScroll;
+
   @override
   Widget build(BuildContext context) {
     final plain = LiquidDockChrome.styleOf(context) == LiquidDockStyle.plain;
@@ -123,6 +130,8 @@ class LiquidMediaPill extends StatelessWidget {
       style: style,
       artworkStyle: artworkStyle,
       semanticLabel: subtitle == null ? title : '$title, $subtitle',
+      textScroll: textScroll,
+      textScrollActive: playing,
       accessoryActions: controls == null
           ? (placePrimaryLast
                 ? <LiquidAccessoryAction>[...accessoryActions, play]

@@ -29,6 +29,11 @@ class PlaygroundSettings {
     required this.largeActions,
     required this.horizontalProgress,
     required this.severalMissions,
+    required this.titleScroll,
+    required this.subtitleScroll,
+    required this.scrollSpeed,
+    required this.scrollInitialDelayMs,
+    required this.scrollRepeatDelayMs,
     required this.cartOwnsSurface,
     required this.customDismiss,
     required this.customTrailing,
@@ -64,6 +69,11 @@ class PlaygroundSettings {
     required this.onLargeActions,
     required this.onHorizontalProgress,
     required this.onSeveralMissions,
+    required this.onTitleScroll,
+    required this.onSubtitleScroll,
+    required this.onScrollSpeed,
+    required this.onScrollInitialDelayMs,
+    required this.onScrollRepeatDelayMs,
     required this.onCartSurface,
     required this.onCustomDismiss,
     required this.onCustomTrailing,
@@ -143,6 +153,21 @@ class PlaygroundSettings {
 
   /// Whether the mission accessory summarizes several missions.
   final bool severalMissions;
+
+  /// Title scrolling policy for the current accessory.
+  final LiquidAccessoryTextScrollPolicy titleScroll;
+
+  /// Subtitle scrolling policy for the current accessory.
+  final LiquidAccessoryTextScrollPolicy subtitleScroll;
+
+  /// Marquee speed in logical pixels per second.
+  final double scrollSpeed;
+
+  /// Delay before the first scroll, in milliseconds.
+  final double scrollInitialDelayMs;
+
+  /// Delay between scroll cycles, in milliseconds.
+  final double scrollRepeatDelayMs;
 
   /// Whether the cart paints its own background.
   final bool cartOwnsSurface;
@@ -248,6 +273,21 @@ class PlaygroundSettings {
 
   /// Toggles the multi-mission summary.
   final VoidCallback onSeveralMissions;
+
+  /// Selects the title scrolling policy.
+  final ValueChanged<LiquidAccessoryTextScrollPolicy> onTitleScroll;
+
+  /// Selects the subtitle scrolling policy.
+  final ValueChanged<LiquidAccessoryTextScrollPolicy> onSubtitleScroll;
+
+  /// Changes marquee speed.
+  final ValueChanged<double> onScrollSpeed;
+
+  /// Changes the delay before the first scroll.
+  final ValueChanged<double> onScrollInitialDelayMs;
+
+  /// Changes the delay between scroll cycles.
+  final ValueChanged<double> onScrollRepeatDelayMs;
 
   /// Toggles the cart's own background.
   final VoidCallback onCartSurface;
@@ -601,6 +641,86 @@ class SettingsPanel extends StatelessWidget {
                   description: 'Replaces the single mission with a summary that opens the mission list.',
                   value: data.severalMissions,
                   onChanged: (_) => data.onSeveralMissions(),
+                ),
+                const _Heading('Accessory text scrolling'),
+                const _Note(
+                  'Long titles stay on one line. Off keeps the ellipsis. Overflow scrolls whenever the line is too wide. Active scrolls only while media is playing, a game is live, or a mission is running. Reduced motion keeps the ellipsis.',
+                ),
+                const _Note('Title scrolling'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final entry in const [
+                      (LiquidAccessoryTextScrollPolicy.disabled, 'Title off'),
+                      (
+                        LiquidAccessoryTextScrollPolicy.whenOverflowing,
+                        'Title on overflow',
+                      ),
+                      (
+                        LiquidAccessoryTextScrollPolicy.whenActive,
+                        'Title when active',
+                      ),
+                    ])
+                      ChoiceChip(
+                        label: Text(entry.$2),
+                        selected: data.titleScroll == entry.$1,
+                        onSelected: (_) => data.onTitleScroll(entry.$1),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const _Note('Subtitle scrolling'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final entry in const [
+                      (
+                        LiquidAccessoryTextScrollPolicy.disabled,
+                        'Subtitle off',
+                      ),
+                      (
+                        LiquidAccessoryTextScrollPolicy.whenOverflowing,
+                        'Subtitle on overflow',
+                      ),
+                      (
+                        LiquidAccessoryTextScrollPolicy.whenActive,
+                        'Subtitle when active',
+                      ),
+                    ])
+                      ChoiceChip(
+                        label: Text(entry.$2),
+                        selected: data.subtitleScroll == entry.$1,
+                        onSelected: (_) => data.onSubtitleScroll(entry.$1),
+                      ),
+                  ],
+                ),
+                _slider(
+                  context,
+                  label: 'Scroll speed: ${data.scrollSpeed.round()} px/s',
+                  description: 'How quickly overflowing accessory text moves. Artwork, progress, and actions stay still.',
+                  value: data.scrollSpeed,
+                  min: 8,
+                  max: 80,
+                  onChanged: data.onScrollSpeed,
+                ),
+                _slider(
+                  context,
+                  label:
+                      'Initial delay: ${data.scrollInitialDelayMs.round()} ms',
+                  description: 'How long overflowing text waits before the first scroll.',
+                  value: data.scrollInitialDelayMs,
+                  max: 3000,
+                  onChanged: data.onScrollInitialDelayMs,
+                ),
+                _slider(
+                  context,
+                  label: 'Repeat delay: ${data.scrollRepeatDelayMs.round()} ms',
+                  description: 'How long the title waits at the start before scrolling again.',
+                  value: data.scrollRepeatDelayMs,
+                  max: 3000,
+                  onChanged: data.onScrollRepeatDelayMs,
                 ),
                 _switch(
                   context,

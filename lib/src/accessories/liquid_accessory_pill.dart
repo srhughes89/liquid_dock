@@ -10,6 +10,7 @@ import '../liquid_dock_unset.dart';
 import '../rendering/dock_row.dart';
 import 'liquid_accessory_action.dart';
 import 'liquid_accessory_progress.dart';
+import 'liquid_accessory_text_scroll.dart';
 import 'liquid_artwork_style.dart';
 
 /// How much room an accessory has, and whether the dock is minimized.
@@ -229,6 +230,8 @@ class LiquidAccessoryPill extends StatelessWidget {
     this.onPressed,
     this.style,
     this.semanticLabel,
+    this.textScroll = const LiquidAccessoryTextScroll(),
+    this.textScrollActive = false,
   });
 
   /// Optional widget before the body. [artwork] is used when this is null.
@@ -279,6 +282,15 @@ class LiquidAccessoryPill extends StatelessWidget {
 
   /// Spoken label for the body. Falls back to [title].
   final String? semanticLabel;
+
+  /// Title and subtitle scrolling. The default keeps the current ellipsis.
+  final LiquidAccessoryTextScroll textScroll;
+
+  /// Active state used by [LiquidAccessoryTextScrollPolicy.whenActive].
+  ///
+  /// Media pills pass playback here. A game or mission passes its own active
+  /// flag. Ignored when the policy is not [LiquidAccessoryTextScrollPolicy.whenActive].
+  final bool textScrollActive;
 
   @override
   Widget build(BuildContext context) {
@@ -412,10 +424,17 @@ class LiquidAccessoryPill extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (title != null)
-              Text(
-                title!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              LiquidAccessoryScrollingText(
+                text: title!,
+                policy: textScroll.title,
+                active: textScrollActive,
+                reduceMotion:
+                    presentation.reduceMotion ||
+                    (MediaQuery.maybeDisableAnimationsOf(context) ?? false),
+                speed: textScroll.speed,
+                initialDelay: textScroll.initialDelay,
+                repeatDelay: textScroll.repeatDelay,
+                repeatGap: textScroll.repeatGap,
                 style: TextStyle(
                   color: titleColor,
                   fontSize: resolved.titleSize,
@@ -424,10 +443,17 @@ class LiquidAccessoryPill extends StatelessWidget {
                 ),
               ),
             if (showSubtitle)
-              Text(
-                subtitle!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              LiquidAccessoryScrollingText(
+                text: subtitle!,
+                policy: textScroll.subtitle,
+                active: textScrollActive,
+                reduceMotion:
+                    presentation.reduceMotion ||
+                    (MediaQuery.maybeDisableAnimationsOf(context) ?? false),
+                speed: textScroll.speed,
+                initialDelay: textScroll.initialDelay,
+                repeatDelay: textScroll.repeatDelay,
+                repeatGap: textScroll.repeatGap,
                 style: TextStyle(
                   color: (resolved.subtitleColor ?? titleColor)?.withValues(
                     alpha: resolved.subtitleColor == null ? 0.72 : 1,

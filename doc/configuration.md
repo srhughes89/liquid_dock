@@ -138,6 +138,21 @@ Expanded navigation always paints the indicator. `compactIndicator: hidden` leav
 | `LiquidMediaPill.artworkExtent` | 36 | Artwork square |
 | `LiquidMediaPill.placePrimaryLast` | false | True puts caller actions before play |
 | `onPlayPause`, `onPressed`, action `onPressed` | null | Application callbacks. The package does not name the action. |
+| `LiquidMediaPill.textScroll` | disabled | Opt-in title and subtitle scrolling. `whenActive` follows `playing`. |
+| `LiquidAccessoryPill.textScroll` | disabled | Same configuration for a generic pill. |
+| `LiquidAccessoryPill.textScrollActive` | false | Active flag for `whenActive`. Media pills pass `playing`. |
+
+## Accessory text scrolling
+
+| Field | Default | Notes |
+| --- | --- | --- |
+| `title` / `subtitle` | `disabled` | `disabled`, `whenOverflowing`, or `whenActive` |
+| `speed` | 32 | Logical pixels per second |
+| `initialDelay` | 1200 ms | Wait before the first scroll |
+| `repeatDelay` | 1200 ms | Wait after a cycle returns to the start |
+| `repeatGap` | 32 | Gap between the end of one copy and the next |
+
+`LiquidAccessoryTextScroll.recommended` sets both lines to `whenActive`. Text that fits, a disabled policy, paused or inactive state, and reduced motion do not animate. Artwork, progress, and actions stay still.
 
 Secondary actions hide while minimized unless `showWhenMinimized` is true. `LiquidAccessoryAction.primary` stays visible.
 
