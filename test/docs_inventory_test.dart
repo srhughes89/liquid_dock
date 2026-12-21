@@ -66,6 +66,10 @@ void main() {
     expect(readme, contains('Unavailable until publication'));
     expect(readme, contains('The repository is public'));
     expect(readme, contains('SECURITY.md'));
+    final review = File('${root.path}/doc/provenance-review.md')
+        .readAsStringSync();
+    expect(review, contains('Release qualification'));
+    expect(review, contains('does not claim a legally certified clean-room'));
     expect(readme, contains('doc/guides/01-basic-navigation.md'));
     expect(readme, contains('_pages[_controller.selectedIndex]'));
     expect(readme, isNot(contains('Gospel Trumpet')));

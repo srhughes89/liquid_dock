@@ -57,3 +57,4 @@ Unpublished.
 - The playground demonstration default is overflow title scrolling. Subtitles stay still. Library defaults remain disabled.
 - LD-007 overflow scrolling is accepted at `99eaf55a52e4ba8c7cd3438d9422790e595749e1`. The standalone scrolling-text export is merged. The package remains unpublished.
 - Public documentation now describes GitHub installation without credentials. pub.dev publication remains pending. Application-specific acceptance notes stay outside this repository.
+- Unresolved provenance questions are recorded as release qualification items. The review is not a legally certified clean-room finding.

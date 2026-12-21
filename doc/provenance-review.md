@@ -19,11 +19,24 @@ Private reference captures, the reference-application source, and private licens
 
 ## Unresolved provenance questions
 
+These questions are release qualification items. They stay open until the operator records a decision. This review does not claim a legally certified clean-room implementation.
+
 - Liquid Dock implements a documented dock behavior that was specified from private reference screenshots. Matching layout, motion, or theme tokens is not, by itself, a finding that source was copied, and it is not a finding that the work is legally independent.
 - A line comparison against the local `liquid_tabbar_minimize` 1.0.9 tree found no identical files. Most shared distinctive lines are ordinary Flutter boilerplate. A few scroll-lock identifiers and the `handleScroll(offset, delta)` signature also appear in that upstream tree. The surrounding Liquid Dock controller code is not a copy of that file. Whether those overlaps need any further legal review remains open.
 - `LiquidDockTheme.referenceDark` uses a selected blue sampled from the private reference screenshots. Public light and dark defaults do not use that blue.
 - The official published archive of the upstream package was not re-verified in this review.
 - This record does not decide copyright ownership of the separate reference application.
+
+## Release qualification
+
+Before a pub.dev release or a stable 1.0, record a decision for each item:
+
+- [ ] Whether behavioral similarity to the private reference screenshots requires any further action.
+- [ ] Whether the shared scroll-lock identifiers and `handleScroll(offset, delta)` signature require any further action.
+- [ ] Whether the official published archive of the compared upstream package must be verified, or the local-tree comparison is sufficient.
+- [ ] That copyright for the separate reference application stays outside this package.
+
+Leaving these boxes open is intentional. Checking them requires an operator decision. It does not, by itself, create a legal certification.
 
 ## Licensing
 

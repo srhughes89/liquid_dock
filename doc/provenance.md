@@ -6,7 +6,7 @@ The Dart in this repository was written for Liquid Dock from the behavioral spec
 
 Version 0.0.1 contains no copied renderer, shader, screenshot, or example asset. `NOTICE` records that there is no third-party source in this version.
 
-Rewriting behavior is not, by itself, a legal finding that the work is a clean-room implementation. The 2026-12-21 review is recorded in `doc/provenance-review.md`. Verified findings and unresolved questions are listed separately.
+Rewriting behavior is not, by itself, a legal finding that the work is a clean-room implementation. The 2026-12-21 review is recorded in `doc/provenance-review.md`. Verified findings and unresolved questions are listed separately. The unresolved questions are release qualification items. They do not certify a clean-room implementation.
 
 ## External material
 
