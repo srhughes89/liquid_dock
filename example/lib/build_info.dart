@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 /// commit so a local run still identifies that revision.
 const playgroundCommit = String.fromEnvironment(
   'LD_COMMIT',
-  defaultValue: '1c5c278135eb33ae6a8dfe1b9863dbfc1feadb0a',
+  defaultValue: 'bce182a8004cb85057aec942d08298ad60b0e60f',
 );
 
 /// Version name stamped into the playground build.

@@ -27,3 +27,5 @@ Public behavior changes need a changelog entry and a test. Deferred features lis
 ## Commits
 
 Keep commits focused. Do not commit credentials, local device captures, or a private application.
+
+Report vulnerabilities privately. See [SECURITY.md](SECURITY.md).

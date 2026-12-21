@@ -6,7 +6,7 @@ Accepted for LD-002.
 
 ## Decision
 
-Ship an independent implementation written from the specification. Keep reference-application notes outside the public tree. Record third-party material in `NOTICE`. Require a similarity and license review before public distribution.
+Ship an independent implementation written from the specification. Keep reference-application notes outside the public tree. Record third-party material in `NOTICE`. Record the similarity and license review in `doc/provenance-review.md`.
 
 ## Consequences
 

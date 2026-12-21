@@ -2,7 +2,7 @@
 
 These limits apply to the current unpublished `0.0.1` library.
 
-- The package is not on pub.dev. Installation uses the private Git repository or a local path.
+- The package is not on pub.dev. Installation uses the public Git repository or a local path.
 - Destinations are limited to 2 through 5.
 - Liquid Dock does not own routing, search results, playback, artwork color extraction, or settings persistence.
 - The dock does not attach itself to a scroll view. The application forwards `handleScroll(offset, delta)`.

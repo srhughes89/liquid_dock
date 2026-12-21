@@ -8,3 +8,5 @@ doc/api/
 doc/evidence/
 **/test/failures/
 .DS_Store
+AGENTS.md
+doc/release-checklist.md

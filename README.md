@@ -6,7 +6,7 @@ The package is simple by default: three destinations and a controller are enough
 
 Liquid Dock paints and positions the dock. The application owns routing, search results, playback, artwork colors, and scroll forwarding.
 
-Version `0.0.1` is unpublished. The repository is private.
+Version `0.0.1` is unpublished. The GitHub repository is public.
 
 ![Liquid Dock in light Liquid mode](doc/images/glass-light.png)
 
@@ -43,9 +43,9 @@ Version `0.0.1` is unpublished. The repository is private.
 
 ## Install
 
-### Private Git dependency
+### Git dependency
 
-This is the current install path. The repository is private, so the machine needs access to `srhughes89/liquid_dock`.
+This is the current install path. The repository is public, so GitHub credentials are not required.
 
 ```yaml
 dependencies:
@@ -57,7 +57,7 @@ dependencies:
       ref: main
 ```
 
-Pin `ref` to a commit when you need a reproducible build. For a local checkout:
+Pin `ref` to a commit when you need a reproducible build. The accepted library closeout on `main` is `bce182a8004cb85057aec942d08298ad60b0e60f`. For a local checkout:
 
 ```yaml
 dependencies:
@@ -216,7 +216,11 @@ Details are in [doc/platforms.md](doc/platforms.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [doc/provenance.md](doc/provenance.md).
+MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE), [doc/provenance.md](doc/provenance.md), and [doc/provenance-review.md](doc/provenance-review.md).
+
+## Security
+
+See [SECURITY.md](SECURITY.md). Report vulnerabilities privately.
 
 ## Contributing
 

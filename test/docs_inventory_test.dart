@@ -10,6 +10,8 @@ void main() {
       'README.md',
       'CONTRIBUTING.md',
       'LICENSE',
+      'SECURITY.md',
+      'doc/provenance-review.md',
       'doc/configuration.md',
       'doc/troubleshooting.md',
       'doc/guides/README.md',
@@ -62,10 +64,35 @@ void main() {
     final readme = File('${root.path}/README.md').readAsStringSync();
     expect(readme, contains('https://github.com/srhughes89/liquid_dock.git'));
     expect(readme, contains('Unavailable until publication'));
+    expect(readme, contains('The repository is public'));
+    expect(readme, contains('SECURITY.md'));
     expect(readme, contains('doc/guides/01-basic-navigation.md'));
     expect(readme, contains('_pages[_controller.selectedIndex]'));
     expect(readme, isNot(contains('Gospel Trumpet')));
+    expect(readme, isNot(contains('repository is private')));
+    expect(readme, isNot(contains('machine needs access')));
   });
+
+  test(
+    'consumer documentation omits private-repository and application notes',
+    () {
+      const paths = [
+        'README.md',
+        'CHANGELOG.md',
+        'doc/acceptance.md',
+        'doc/limitations.md',
+        'doc/platforms.md',
+        'doc/roadmap.md',
+        'doc/provenance.md',
+      ];
+      for (final path in paths) {
+        final text = File('${root.path}/$path').readAsStringSync();
+        expect(text, isNot(contains('Gospel Trumpet')), reason: path);
+        expect(text, isNot(contains('repository is private')), reason: path);
+        expect(text, isNot(contains('stays private')), reason: path);
+      }
+    },
+  );
 
   test('handleScroll is documented with positional offset then delta', () {
     final api = File('${root.path}/doc/api.md').readAsStringSync();
