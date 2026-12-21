@@ -89,7 +89,7 @@ A custom bar that does not use `LiquidAccessoryPill` can place `LiquidAccessoryS
 ```dart
 LiquidAccessoryScrollingText(
   text: title,
-  policy: LiquidAccessoryTextScrollPolicy.whenActive,
+  policy: LiquidAccessoryTextScrollPolicy.whenOverflowing,
   active: playing,
   style: titleStyle,
 )

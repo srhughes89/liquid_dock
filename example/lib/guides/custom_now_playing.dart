@@ -89,8 +89,7 @@ class _CustomNowPlayingBar extends StatelessWidget {
                 children: [
                   LiquidAccessoryScrollingText(
                     text: _title,
-                    policy: LiquidAccessoryTextScrollPolicy.whenActive,
-                    active: playing,
+                    policy: LiquidAccessoryTextScrollPolicy.whenOverflowing,
                     style: const TextStyle(
                       color: Color(0xFFF5F5F7),
                       fontSize: 15,

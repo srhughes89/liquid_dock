@@ -158,8 +158,7 @@ LiquidAccessoryPill(
 
 LiquidAccessoryScrollingText(
   text: 'Evening session from the north hall archive',
-  policy: LiquidAccessoryTextScrollPolicy.whenActive,
-  active: playing,
+  policy: LiquidAccessoryTextScrollPolicy.whenOverflowing,
   style: titleStyle,
 )
 ```

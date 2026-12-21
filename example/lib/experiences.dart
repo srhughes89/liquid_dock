@@ -368,6 +368,11 @@ const demoGameAccessoryTitle =
 /// Long mission title used to demonstrate marquee scrolling.
 const demoMissionAccessoryTitle = 'North pier survey of the outer breakwater';
 
+/// Playground demonstration default: overflowing titles scroll while paused or playing.
+const demoAccessoryTextScroll = LiquidAccessoryTextScroll(
+  title: LiquidAccessoryTextScrollPolicy.whenOverflowing,
+);
+
 /// Now Playing built with [LiquidMediaPill].
 class MediaAccessory extends StatelessWidget {
   /// Creates the media demonstration accessory.
@@ -384,7 +389,7 @@ class MediaAccessory extends StatelessWidget {
     this.largeActions = false,
     this.saved = false,
     this.placePrimaryLast = true,
-    this.textScroll = LiquidAccessoryTextScroll.recommended,
+    this.textScroll = demoAccessoryTextScroll,
     this.onAdd,
     this.onRewind,
     this.onOpen,
@@ -432,7 +437,7 @@ class MediaAccessory extends StatelessWidget {
   /// Opens the player demonstration.
   final VoidCallback? onOpen;
 
-  /// Title and subtitle scrolling. The playground defaults to the recommended policy.
+  /// Title and subtitle scrolling. The playground defaults to overflow title scrolling.
   final LiquidAccessoryTextScroll textScroll;
 
   @override
@@ -489,7 +494,7 @@ class GameAccessory extends StatelessWidget {
     required this.onOpen,
     required this.live,
     required this.ink,
-    this.textScroll = LiquidAccessoryTextScroll.recommended,
+    this.textScroll = demoAccessoryTextScroll,
   });
 
   /// Marks the session active and opens the table.
@@ -504,7 +509,7 @@ class GameAccessory extends StatelessWidget {
   /// Foreground color.
   final Color ink;
 
-  /// Title and subtitle scrolling. The playground defaults to the recommended policy.
+  /// Title and subtitle scrolling. The playground defaults to overflow title scrolling.
   final LiquidAccessoryTextScroll textScroll;
 
   @override
@@ -555,7 +560,7 @@ class MissionAccessory extends StatelessWidget {
     required this.onPause,
     required this.ink,
     this.circular = true,
-    this.textScroll = LiquidAccessoryTextScroll.recommended,
+    this.textScroll = demoAccessoryTextScroll,
   });
 
   /// 0–1 progress owned by the example.
@@ -576,7 +581,7 @@ class MissionAccessory extends StatelessWidget {
   /// Circular ring when true. A horizontal bar when false.
   final bool circular;
 
-  /// Title and subtitle scrolling. The playground defaults to the recommended policy.
+  /// Title and subtitle scrolling. The playground defaults to overflow title scrolling.
   final LiquidAccessoryTextScroll textScroll;
 
   @override

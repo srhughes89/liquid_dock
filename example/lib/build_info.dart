@@ -13,7 +13,7 @@ const playgroundCommit = String.fromEnvironment(
 /// Version name stamped into the playground build.
 const playgroundVersion = String.fromEnvironment(
   'LD_VERSION',
-  defaultValue: '0.0.10+10',
+  defaultValue: '0.0.11+11',
 );
 
 /// Identifies the installed playground build.

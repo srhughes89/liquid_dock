@@ -125,44 +125,42 @@ void main() {
     expect(find.text('Recording'), findsOneWidget);
   });
 
-  testWidgets('custom Now Playing bar scrolls the title while playing', (
-    tester,
-  ) async {
-    await pumpApp(tester, const CustomNowPlayingApp());
-    expect(find.byType(LiquidAccessoryScrollingText), findsOneWidget);
-    expect(find.text('North hall'), findsOneWidget);
-    expect(
-      find.bySemanticsLabel('Evening session from the north hall archive'),
-      findsOneWidget,
-    );
-    final paused = tester
-        .getTopLeft(
-          find.text('Evening session from the north hall archive').first,
-        )
-        .dx;
-
-    await tester.tap(find.byTooltip('Play'));
-    await tester.pump();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1600));
-    expect(find.text('Playing archive session'), findsOneWidget);
-    expect(
-      tester
+  testWidgets(
+    'custom Now Playing bar scrolls an overflowing title while paused',
+    (tester) async {
+      await pumpApp(tester, const CustomNowPlayingApp());
+      expect(find.byType(LiquidAccessoryScrollingText), findsOneWidget);
+      expect(find.text('North hall'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Evening session from the north hall archive'),
+        findsOneWidget,
+      );
+      expect(find.text('Paused'), findsOneWidget);
+      final start = tester
           .getTopLeft(
             find.text('Evening session from the north hall archive').first,
           )
-          .dx,
-      lessThan(paused),
-    );
+          .dx;
 
-    await tester.tap(find.byTooltip('Pause'));
-    await tester.pump();
-    expect(find.text('Paused'), findsOneWidget);
-    expect(
-      find.text('Evening session from the north hall archive'),
-      findsOneWidget,
-    );
-  });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1600));
+      expect(
+        tester
+            .getTopLeft(
+              find.text('Evening session from the north hall archive').first,
+            )
+            .dx,
+        lessThan(start),
+      );
+
+      await tester.tap(find.byTooltip('Play'));
+      await tester.pump();
+      expect(find.text('Playing archive session'), findsOneWidget);
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pump();
+      expect(find.text('Paused'), findsOneWidget);
+    },
+  );
 
   testWidgets('responsive guide labels a phone width', (tester) async {
     await pumpApp(tester, const ResponsiveGuideApp());

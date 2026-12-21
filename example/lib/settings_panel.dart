@@ -644,7 +644,7 @@ class SettingsPanel extends StatelessWidget {
                 ),
                 const _Heading('Accessory text scrolling'),
                 const _Note(
-                  'Long titles stay on one line. Off keeps the ellipsis. Overflow scrolls whenever the line is too wide. Active scrolls only while media is playing, a game is live, or a mission is running. Reduced motion keeps the ellipsis.',
+                  'Long titles stay on one line. The playground starts with overflow title scrolling, including while playback is paused. Off keeps the ellipsis. Active scrolls only while media is playing, a game is live, or a mission is running. Subtitles stay still unless you turn them on. Reduced motion keeps the ellipsis.',
                 ),
                 const _Note('Title scrolling'),
                 Wrap(

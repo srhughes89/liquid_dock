@@ -69,9 +69,9 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
   bool _missionCircular = true;
   bool _missionFleet = false;
   LiquidAccessoryTextScrollPolicy _titleScroll =
-      LiquidAccessoryTextScrollPolicy.whenActive;
+      LiquidAccessoryTextScrollPolicy.whenOverflowing;
   LiquidAccessoryTextScrollPolicy _subtitleScroll =
-      LiquidAccessoryTextScrollPolicy.whenActive;
+      LiquidAccessoryTextScrollPolicy.disabled;
   double _scrollSpeed = 32;
   double _scrollInitialDelayMs = 1200;
   double _scrollRepeatDelayMs = 1200;
@@ -907,8 +907,8 @@ class _LiquidDockExampleAppState extends State<LiquidDockExampleApp> {
       _customDismiss = false;
       _missionCircular = true;
       _missionFleet = false;
-      _titleScroll = LiquidAccessoryTextScrollPolicy.whenActive;
-      _subtitleScroll = LiquidAccessoryTextScrollPolicy.whenActive;
+      _titleScroll = LiquidAccessoryTextScrollPolicy.whenOverflowing;
+      _subtitleScroll = LiquidAccessoryTextScrollPolicy.disabled;
       _scrollSpeed = 32;
       _scrollInitialDelayMs = 1200;
       _scrollRepeatDelayMs = 1200;

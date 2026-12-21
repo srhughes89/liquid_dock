@@ -55,13 +55,12 @@ A custom Now Playing bar can sit above the dock, keep its own artwork, subtitle,
 ```dart
 LiquidAccessoryScrollingText(
   text: 'Evening session from the north hall archive',
-  policy: LiquidAccessoryTextScrollPolicy.whenActive,
-  active: playing,
+  policy: LiquidAccessoryTextScrollPolicy.whenOverflowing,
   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
 )
 ```
 
-The subtitle stays a normal ellipsis `Text`. Pause sets `active` to false and stops the motion. Reduced motion keeps the ellipsis.
+The subtitle stays a normal ellipsis `Text`. An overflowing title scrolls while playback is paused or playing. Reduced motion keeps the ellipsis.
 
 Complete files: `example/lib/guides/custom_accessory.dart` and `example/lib/guides/custom_now_playing.dart`.
 
