@@ -92,23 +92,27 @@ class LiquidAccessoryTextScroll {
       Object.hash(title, subtitle, speed, initialDelay, repeatDelay, repeatGap);
 }
 
-/// One accessory line that can marquee when it overflows.
+/// One line that can marquee when it overflows.
 ///
-/// The pills own this widget. Applications configure [LiquidAccessoryTextScroll]
-/// and do not create a controller.
+/// Applications can place this widget in a custom bar. The pills also use it
+/// for title and subtitle. The widget owns its ticker. Defaults match
+/// [LiquidAccessoryTextScroll]: disabled ellipsis, speed 32, and 1200 ms
+/// delays. Reduced motion keeps the ellipsis. Semantics expose [text] unless
+/// [excludeSemantics] is true.
 class LiquidAccessoryScrollingText extends StatefulWidget {
   /// Creates a scrolling line.
   const LiquidAccessoryScrollingText({
     super.key,
     required this.text,
     required this.style,
-    required this.policy,
-    required this.active,
-    required this.reduceMotion,
-    required this.speed,
-    required this.initialDelay,
-    required this.repeatDelay,
-    required this.repeatGap,
+    this.policy = LiquidAccessoryTextScrollPolicy.disabled,
+    this.active = false,
+    this.reduceMotion,
+    this.speed = 32,
+    this.initialDelay = const Duration(milliseconds: 1200),
+    this.repeatDelay = const Duration(milliseconds: 1200),
+    this.repeatGap = 32,
+    this.excludeSemantics = false,
   });
 
   /// Full line. Semantics keep this string even while the paint is clipped.
@@ -120,11 +124,13 @@ class LiquidAccessoryScrollingText extends StatefulWidget {
   /// When this line may scroll.
   final LiquidAccessoryTextScrollPolicy policy;
 
-  /// Caller or playback active state. Used only by [whenActive].
+  /// Caller or playback active state. Used only by [LiquidAccessoryTextScrollPolicy.whenActive].
   final bool active;
 
   /// When true, the line uses ellipsis and does not animate.
-  final bool reduceMotion;
+  ///
+  /// Null follows [MediaQueryData.disableAnimations].
+  final bool? reduceMotion;
 
   /// Logical pixels per second.
   final double speed;
@@ -137,6 +143,11 @@ class LiquidAccessoryScrollingText extends StatefulWidget {
 
   /// Gap between repeated copies.
   final double repeatGap;
+
+  /// When true, this line does not add its own semantics node.
+  ///
+  /// The pills set this because they already label the complete title.
+  final bool excludeSemantics;
 
   @override
   State<LiquidAccessoryScrollingText> createState() =>
@@ -167,8 +178,16 @@ class _LiquidAccessoryScrollingTextState
     }
   }
 
-  bool get _shouldScroll =>
-      _policyAllows && _overflows && !widget.reduceMotion && widget.speed > 0;
+  bool _reduceMotion(BuildContext context) {
+    return widget.reduceMotion ??
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+  }
+
+  bool _shouldScroll(BuildContext context) =>
+      _policyAllows &&
+      _overflows &&
+      !_reduceMotion(context) &&
+      widget.speed > 0;
 
   double get _gap => widget.repeatGap < 0 ? 0.0 : widget.repeatGap;
 
@@ -202,7 +221,7 @@ class _LiquidAccessoryScrollingTextState
     return LayoutBuilder(
       builder: (context, constraints) {
         _measure(constraints.maxWidth, direction, scaler, style);
-        final want = _shouldScroll;
+        final want = _shouldScroll(context);
         if (want != _wantScroll) {
           _wantScroll = want;
           _scheduleTickerSync();
@@ -215,7 +234,11 @@ class _LiquidAccessoryScrollingTextState
                 style: widget.style,
               )
             : _marquee(constraints.maxWidth, direction);
-        return ExcludeSemantics(child: line);
+        final painted = ExcludeSemantics(child: line);
+        if (widget.excludeSemantics) {
+          return painted;
+        }
+        return Semantics(label: widget.text, child: painted);
       },
     );
   }

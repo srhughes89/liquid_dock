@@ -154,6 +154,8 @@ Expanded navigation always paints the indicator. `compactIndicator: hidden` leav
 
 `LiquidAccessoryTextScroll.recommended` sets both lines to `whenActive`. Text that fits, a disabled policy, paused or inactive state, and reduced motion do not animate. Artwork, progress, and actions stay still.
 
+`LiquidAccessoryScrollingText` uses the same defaults. Its `policy` defaults to `disabled`. `active` defaults to false. Null `reduceMotion` follows the ambient `MediaQuery`.
+
 Secondary actions hide while minimized unless `showWhenMinimized` is true. `LiquidAccessoryAction.primary` stays visible.
 
 ## Search

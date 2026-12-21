@@ -20,6 +20,7 @@ Version `0.0.1` is unpublished. The repository is private.
 - One trailing slot and one top accessory slot.
 - Optional `LiquidSearchPill`, `LiquidMediaPill`, and `LiquidAccessoryPill`.
 - Optional accessory title and subtitle scrolling, with reduced-motion ellipsis.
+- `LiquidAccessoryScrollingText` for a custom bar that keeps its own layout.
 - Custom accessory widgets, including widgets that paint their own surface.
 - Light, dark, opaque, and optional `referenceDark` themes.
 - Safe-area metrics, content clearance, reduced motion, and RTL layout.

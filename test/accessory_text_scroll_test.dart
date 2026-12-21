@@ -483,6 +483,107 @@ void main() {
     expect(find.bySemanticsLabel(longTitle), findsOneWidget);
   });
 
+  testWidgets('standalone scrolling text keeps the complete title', (
+    tester,
+  ) async {
+    await pumpPill(
+      tester,
+      const SizedBox(
+        width: 160,
+        child: LiquidAccessoryScrollingText(
+          text: longTitle,
+          policy: LiquidAccessoryTextScrollPolicy.whenOverflowing,
+          initialDelay: Duration.zero,
+          style: TextStyle(fontSize: 14),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.bySemanticsLabel(longTitle), findsOneWidget);
+    expect(tester.hasRunningAnimations, isTrue);
+  });
+
+  testWidgets('standalone reduced motion follows MediaQuery', (tester) async {
+    await pumpPill(
+      tester,
+      const SizedBox(
+        width: 160,
+        child: LiquidAccessoryScrollingText(
+          text: longTitle,
+          policy: LiquidAccessoryTextScrollPolicy.whenOverflowing,
+          initialDelay: Duration.zero,
+          style: TextStyle(fontSize: 14),
+        ),
+      ),
+      reduceMotion: true,
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(longTitle), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(
+      tester.widget<Text>(find.text(longTitle)).overflow,
+      TextOverflow.ellipsis,
+    );
+  });
+
+  testWidgets('standalone active-only scrolling waits for the caller', (
+    tester,
+  ) async {
+    await pumpPill(
+      tester,
+      const SizedBox(
+        width: 160,
+        child: LiquidAccessoryScrollingText(
+          text: longTitle,
+          policy: LiquidAccessoryTextScrollPolicy.whenActive,
+          active: false,
+          initialDelay: Duration.zero,
+          style: TextStyle(fontSize: 14),
+        ),
+      ),
+    );
+    expect(tester.hasRunningAnimations, isFalse);
+
+    await pumpPill(
+      tester,
+      const SizedBox(
+        width: 160,
+        child: LiquidAccessoryScrollingText(
+          text: longTitle,
+          policy: LiquidAccessoryTextScrollPolicy.whenActive,
+          active: true,
+          initialDelay: Duration.zero,
+          style: TextStyle(fontSize: 14),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isTrue);
+  });
+
+  testWidgets('disposing standalone scrolling text releases the ticker', (
+    tester,
+  ) async {
+    await pumpPill(
+      tester,
+      const SizedBox(
+        width: 160,
+        child: LiquidAccessoryScrollingText(
+          text: longTitle,
+          policy: LiquidAccessoryTextScrollPolicy.whenOverflowing,
+          initialDelay: Duration.zero,
+          style: TextStyle(fontSize: 14),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('disposing the pill releases the ticker', (tester) async {
     await pumpPill(
       tester,

@@ -435,6 +435,7 @@ class LiquidAccessoryPill extends StatelessWidget {
                 initialDelay: textScroll.initialDelay,
                 repeatDelay: textScroll.repeatDelay,
                 repeatGap: textScroll.repeatGap,
+                excludeSemantics: true,
                 style: TextStyle(
                   color: titleColor,
                   fontSize: resolved.titleSize,
@@ -454,6 +455,7 @@ class LiquidAccessoryPill extends StatelessWidget {
                 initialDelay: textScroll.initialDelay,
                 repeatDelay: textScroll.repeatDelay,
                 repeatGap: textScroll.repeatGap,
+                excludeSemantics: true,
                 style: TextStyle(
                   color: (resolved.subtitleColor ?? titleColor)?.withValues(
                     alpha: resolved.subtitleColor == null ? 0.72 : 1,

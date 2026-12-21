@@ -12,7 +12,7 @@ This page describes current support. Earlier milestone notes remain in `doc/acce
 | Example web release build | Passed in earlier milestone checks |
 | Example macOS debug build | Passed |
 | Example iOS simulator | Debug build launched on iPhone 17 Pro |
-| Android emulator and a physical phone | Playground, LD-005A, and LD-005A.2 integration checks ran. This is not a device matrix. Physical iOS, tablet layout, LIVE stream, and sleep-timer qualification remain open. |
+| Android emulator and a physical phone | Playground, LD-005A, LD-005A.2, and LD-007 checks ran. This is not a device matrix. Physical iOS, tablet layout, LIVE stream, and sleep-timer qualification remain open. |
 | Fresh-project Git install | A temporary Flutter 3.50.1 app installed the private Git dependency and compiled the documented examples on macOS |
 | Physical iPhone, iPad, screen readers, and performance budgets | Not claimed |
 | Windows and Linux | Not tested |

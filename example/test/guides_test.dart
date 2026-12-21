@@ -5,6 +5,7 @@ import 'package:liquid_dock/liquid_dock.dart';
 import 'package:liquid_dock_example/guides/artwork_colors.dart';
 import 'package:liquid_dock_example/guides/basic_navigation.dart';
 import 'package:liquid_dock_example/guides/custom_accessory.dart';
+import 'package:liquid_dock_example/guides/custom_now_playing.dart';
 import 'package:liquid_dock_example/guides/keyboard.dart';
 import 'package:liquid_dock_example/guides/media.dart';
 import 'package:liquid_dock_example/guides/migration.dart';
@@ -122,6 +123,45 @@ void main() {
   testWidgets('custom accessory guide reads minimized state', (tester) async {
     await pumpApp(tester, const CustomAccessoryApp());
     expect(find.text('Recording'), findsOneWidget);
+  });
+
+  testWidgets('custom Now Playing bar scrolls the title while playing', (
+    tester,
+  ) async {
+    await pumpApp(tester, const CustomNowPlayingApp());
+    expect(find.byType(LiquidAccessoryScrollingText), findsOneWidget);
+    expect(find.text('North hall'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Evening session from the north hall archive'),
+      findsOneWidget,
+    );
+    final paused = tester
+        .getTopLeft(
+          find.text('Evening session from the north hall archive').first,
+        )
+        .dx;
+
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1600));
+    expect(find.text('Playing archive session'), findsOneWidget);
+    expect(
+      tester
+          .getTopLeft(
+            find.text('Evening session from the north hall archive').first,
+          )
+          .dx,
+      lessThan(paused),
+    );
+
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pump();
+    expect(find.text('Paused'), findsOneWidget);
+    expect(
+      find.text('Evening session from the north hall archive'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('responsive guide labels a phone width', (tester) async {

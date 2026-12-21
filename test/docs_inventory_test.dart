@@ -48,6 +48,7 @@ void main() {
       'doc/images/media-minimize.gif',
       'doc/limitations.md',
       'example/lib/guides/stacked_keyboard.dart',
+      'example/lib/guides/custom_now_playing.dart',
       'example/test/keyboard_layout_test.dart',
       'example/lib/guides/basic_navigation.dart',
       'example/test/guides_test.dart',

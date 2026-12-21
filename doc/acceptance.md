@@ -63,3 +63,13 @@ The Sunday School `/all_sunday_schools` catalog-sync response remains a separate
 The successful Android release procedure for this application is Gradle `assembleRelease` with Android Studio JBR 21. `flutter build apk --release` failed AGP 9.3.1 lint on JDK 17 because that lint calls `List.removeLast()`. Lint stayed enabled. Java 17 remained the compile target.
 
 Physical Android acceptance covers the reviewed phone. Physical iOS, tablet layout, LIVE stream, and sleep-timer qualification remain untested. The application integration is not merged to its main branch. Liquid Dock stays private and unpublished. Neither Gospel Trumpet application was released to production. LD-005B is not started.
+
+## LD-007
+
+The operator accepted playground 0.0.10+10 at `ec6d1a9dd9cfead00e0f68cbb2a535e78a5130e9` after physical Android review. All 21 acceptance checks passed.
+
+The accepted APK is `playground-0.0.10+10-ec6d1a9.apk`, 48816138 bytes, SHA-256 `6c95b1a14b7a7f8169219af3d4a2b14f9b80a61c884ec4f1a477de6ed7605a48`. The evidence archive is `ld-007-evidence.zip`, SHA-256 `0595742357dab81fc96a4aace8f6df1372ad2be37f449461663c1283a16e9729`. Both stay outside the repository.
+
+`LiquidAccessoryTextScroll` and `LiquidAccessoryTextScrollPolicy` were public on that candidate. The scrolling line widget was not independently exported. Exposing `LiquidAccessoryScrollingText` is a runtime and API change and is submitted for review before any merge onto `main`. Pill defaults and the accepted scrolling behavior stay unchanged.
+
+The repository stays private. No pub.dev release was made. Neither Gospel Trumpet application is merged. LD-005B is not started.

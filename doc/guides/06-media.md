@@ -44,6 +44,8 @@ LiquidMediaPill(
 )
 ```
 
+A custom Now Playing bar that is not a `LiquidMediaPill` can use `LiquidAccessoryScrollingText` for the title and leave the subtitle still. See [Custom accessory widgets](10-custom-accessory.md).
+
 Complete file: `example/lib/guides/media.dart`.
 
 Next: [Artwork-derived Plain colors](07-artwork-colors.md).

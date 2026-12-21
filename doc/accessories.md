@@ -84,6 +84,19 @@ LiquidAccessoryPill(
 )
 ```
 
+A custom bar that does not use `LiquidAccessoryPill` can place `LiquidAccessoryScrollingText` on the title line. The widget owns the ticker. Pass `policy` and `active`. Leave speed and delays at the defaults unless the bar needs different timing. Keep the subtitle, artwork, and actions outside that widget so they stay still.
+
+```dart
+LiquidAccessoryScrollingText(
+  text: title,
+  policy: LiquidAccessoryTextScrollPolicy.whenActive,
+  active: playing,
+  style: titleStyle,
+)
+```
+
+Complete file: `example/lib/guides/custom_now_playing.dart`.
+
 `progress` draws a determinate horizontal bar with a track. `LiquidAccessoryProgress` can instead draw a ring, optional center text such as `62%` or `4/12`, an indeterminate indicator, and its own colors and size. The number stays application-owned. A tap on the indicator does not activate the pill body.
 
 A null `LiquidAccessoryStyle` leaves the pill transparent and the dock plate shows through. Set `fillColor`, `blurSigma`, or `borderColor` when the pill should paint its own surface, including outside a dock.

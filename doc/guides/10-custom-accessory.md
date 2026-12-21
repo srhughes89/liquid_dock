@@ -50,6 +50,19 @@ class RecordingChip extends StatelessWidget {
 - `useDockSurface: true` asks the dock to paint the slot surface.
 - `useDockSurface: false` is for a child that already paints its own surface. The dock then does not add a second background.
 
-Complete file: `example/lib/guides/custom_accessory.dart`.
+A custom Now Playing bar can sit above the dock, keep its own artwork, subtitle, and buttons, and put `LiquidAccessoryScrollingText` on the title:
+
+```dart
+LiquidAccessoryScrollingText(
+  text: 'Evening session from the north hall archive',
+  policy: LiquidAccessoryTextScrollPolicy.whenActive,
+  active: playing,
+  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+)
+```
+
+The subtitle stays a normal ellipsis `Text`. Pause sets `active` to false and stops the motion. Reduced motion keeps the ellipsis.
+
+Complete files: `example/lib/guides/custom_accessory.dart` and `example/lib/guides/custom_now_playing.dart`.
 
 Next: [Responsive layouts](11-responsive.md).

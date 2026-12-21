@@ -140,6 +140,8 @@ A game, mission, or cart accessory is an `LiquidAccessoryPill` or another widget
 
 `LiquidAccessoryPill.textScroll` and `LiquidMediaPill.textScroll` default to disabled ellipsis. `LiquidAccessoryTextScrollPolicy` is `disabled`, `whenOverflowing`, or `whenActive`. Title and subtitle policies are independent. Media `whenActive` follows `playing`. A generic pill uses `textScrollActive`. The pills own the ticker. Reduced motion keeps the ellipsis. Semantics keep the complete title.
 
+`LiquidAccessoryScrollingText` is the same line widget the pills use. A custom Now Playing bar can place it without creating an animation controller. The default policy is disabled. `whenActive` uses the caller `active` flag. Speed, delays, and gap default to the accepted values. Omit `reduceMotion` to follow `MediaQuery.disableAnimations`.
+
 ```dart
 LiquidMediaPill(
   title: 'Evening session from the north hall archive',
@@ -152,6 +154,13 @@ LiquidAccessoryPill(
   title: 'North pier survey of the outer breakwater',
   textScroll: LiquidAccessoryTextScroll.recommended,
   textScrollActive: missionRunning,
+)
+
+LiquidAccessoryScrollingText(
+  text: 'Evening session from the north hall archive',
+  policy: LiquidAccessoryTextScrollPolicy.whenActive,
+  active: playing,
+  style: titleStyle,
 )
 ```
 

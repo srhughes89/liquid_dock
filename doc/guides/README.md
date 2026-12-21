@@ -11,7 +11,7 @@ These guides start with a working dock and add one optional feature at a time. E
 7. [Artwork-derived Plain accessory colors](07-artwork-colors.md)
 8. [Generic accessories with progress](08-progress.md)
 9. [Multiple active tasks as a summary accessory](09-summary-tasks.md)
-10. [Completely custom accessory widgets](10-custom-accessory.md)
+10. [Completely custom accessory widgets](10-custom-accessory.md), including a custom Now Playing bar
 11. [Phone, tablet, and desktop layouts](11-responsive.md)
 12. [Migrating existing navigation](12-migration.md)
 
