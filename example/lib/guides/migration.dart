@@ -38,8 +38,10 @@ class _MigrationGuideAppState extends State<MigrationGuideApp> {
         ),
         bottomNavigationBar: LiquidDock(
           controller: _controller,
+          clearance: LiquidDockClearance.includeSafeInset,
           onChanged: (selection) {
-            // Route or switch pages here. The controller already stores index.
+            // Route only when the destination or trailing Search selection changes.
+            // Minimize and expand keep the same selectedIndex.
           },
           items: const [
             LiquidDockItem(label: 'Home', icon: Icon(Icons.home_outlined)),

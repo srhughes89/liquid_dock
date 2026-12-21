@@ -21,6 +21,7 @@ Scaffold(
     padding: EdgeInsets.only(bottom: keyboard),
     child: LiquidDock(
       controller: _controller,
+      clearance: LiquidDockClearance.includeSafeInset,
       items: items,
       trailing: LiquidSearchPill(
         textController: _query,
@@ -34,7 +35,7 @@ Scaffold(
 )
 ```
 
-Use the default `clearance: LiquidDockClearance.reportSafeInset`. Pad the body with `metrics.contentClearance` from `onMetrics`. Do not also add `viewInsets` to that body padding. The scaffold already resized the body, and the bar padding already lifted the dock.
+Use `clearance: LiquidDockClearance.includeSafeInset` unless an ancestor already reserved the home-indicator inset. Pad the body with `metrics.contentClearance` from `onMetrics`. Do not also add `viewInsets` to that body padding. The scaffold already resized the body, and the bar padding already lifted the dock.
 
 Complete file: `example/lib/guides/keyboard.dart`.
 
@@ -72,10 +73,11 @@ The playground uses this stacked layout. A normal application can keep `bottomNa
 
 | Layout | Clearance | Who places the dock above the home indicator |
 | --- | --- | --- |
-| `Scaffold.bottomNavigationBar` | `reportSafeInset` (default) | The scaffold |
+| `Scaffold.bottomNavigationBar`, no ancestor inset | `includeSafeInset` | The dock box |
 | Stacked overlay | `includeSafeInset` | The dock box |
+| Ancestor already reserved the inset | `reportSafeInset` | The ancestor |
 
-Do not add the bottom safe inset again on top of `contentClearance`.
+`Scaffold` does not lift a custom `bottomNavigationBar` above the home indicator. Do not add the bottom safe inset again on top of `contentClearance`.
 
 ## Single keyboard inset ownership
 

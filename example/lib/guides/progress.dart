@@ -38,6 +38,7 @@ class _ProgressGuideAppState extends State<ProgressGuideApp> {
         ),
         bottomNavigationBar: LiquidDock(
           controller: _controller,
+          clearance: LiquidDockClearance.includeSafeInset,
           items: const [
             LiquidDockItem(label: 'Home', icon: Icon(Icons.home_outlined)),
             LiquidDockItem(

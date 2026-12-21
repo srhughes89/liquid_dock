@@ -10,6 +10,6 @@ These limits apply to the current unpublished `0.0.1` library.
 - Search `autofocusOnSelect` defaults to false.
 - Plain mode does not minimize.
 - `LiquidArtworkStyle` is used in Plain mode and ignored in Liquid mode. The library does not sample artwork pixels.
-- Physical iPhone, iPad, a tablet support matrix, screen readers, Windows, Linux, and performance budgets are not claimed.
+- Physical iPhone, iPad, tablet layout, LIVE stream, sleep-timer, a tablet support matrix, screen readers, Windows, Linux, and performance budgets are not claimed.
 - Backdrop blur can differ by platform and browser.
 - The playground Settings menu is example chrome. It is not a package API.

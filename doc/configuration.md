@@ -39,7 +39,7 @@ This page lists public configuration. Defaults match the current library. Liquid
 | `keyboardDismissLabel` | `Dismiss keyboard` | string | Spoken label. |
 | `keyboardDismissIcon` | null | widget | Null draws the default glyph. |
 | `keyboardDismissColor` | null | color | Null uses `theme.labelColor`. |
-| `onChanged` | null | callback | Receives `LiquidDockSelection`. |
+| `onChanged` | null | callback | Receives `LiquidDockSelection`. Fires for destination, trailing, and presentation changes. |
 | `onMetrics` | null | callback | Receives `LiquidDockMetrics`. Pad content with `contentClearance`. |
 
 ## `LiquidDockItem`
@@ -152,11 +152,13 @@ Secondary actions hide while minimized unless `showWhenMinimized` is true. `Liqu
 
 ## Safe areas and content clearance
 
-`LiquidDockClearance.reportSafeInset` (default) leaves the bottom safe inset out of the dock box and adds it to `contentClearance`. Use this when the dock sits in a scaffold slot that already placed it above the home indicator, and an `extendBody` scroll view still needs padding.
+`Scaffold` places `bottomNavigationBar` at the bottom of the scaffold. It does not lift a custom bar above the home indicator. Material navigation bars pad themselves. Liquid Dock does that only with `includeSafeInset`.
 
-`LiquidDockClearance.includeSafeInset` puts the inset inside the box. Clearance equals the box height. Use this when the dock is stacked over the body and no ancestor reserves the inset.
+`LiquidDockClearance.includeSafeInset` puts the inset inside the box. Clearance equals the box height. Use this when the dock is the scaffold bar or a stacked overlay and no ancestor reserves the inset.
 
-Always pad important content with the latest `onMetrics` value. Do not hardcode a dock height.
+`LiquidDockClearance.reportSafeInset` (default) leaves the bottom safe inset out of the dock box and adds it to `contentClearance`. Use this when an ancestor already placed the dock above the home indicator, and an `extendBody` scroll view still needs padding.
+
+Do not combine a bottom `SafeArea` with `includeSafeInset`. Always pad important content with the latest `onMetrics` value. Do not hardcode a dock height.
 
 `metrics.extent` is the settled box height. During animation the painted height moves toward that extent.
 

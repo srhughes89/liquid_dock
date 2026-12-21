@@ -72,6 +72,7 @@ class _BasicNavigationAppState extends State<BasicNavigationApp> {
         ),
         bottomNavigationBar: LiquidDock(
           controller: _controller,
+          clearance: LiquidDockClearance.includeSafeInset,
           items: const [
             LiquidDockItem(label: 'Home', icon: Icon(Icons.home_outlined)),
             LiquidDockItem(
@@ -93,5 +94,7 @@ class _BasicNavigationAppState extends State<BasicNavigationApp> {
 ```
 
 `extendBody: true` lets page color draw under the glass. The list still needs bottom padding so the last row is not hidden.
+
+`Scaffold` places this custom bar at the bottom of the scaffold. It does not lift the bar above the home indicator. Set `clearance: LiquidDockClearance.includeSafeInset` unless an ancestor already reserved that inset. See [Troubleshooting](../troubleshooting.md).
 
 Next: [Plain and Liquid](02-plain-and-liquid.md).

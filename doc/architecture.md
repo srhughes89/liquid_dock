@@ -22,7 +22,7 @@ Collapse and expand animate the cluster height and the cluster width. The cluste
 
 `keyboardInset` is checked and then ignored. A scaffold resizes its body and leaves `bottomNavigationBar` at the scaffold bottom. The application lifts that bar, or a stacked dock, with `viewInsets`. Only one owner should apply the inset.
 
-`reportSafeInset` leaves the bottom safe padding out of the box and adds it to `contentClearance`. `includeSafeInset` puts that padding inside the box, and clearance equals the box height.
+`reportSafeInset` leaves the bottom safe padding out of the box and adds it to `contentClearance`. `includeSafeInset` puts that padding inside the box, and clearance equals the box height. A custom `Scaffold.bottomNavigationBar` is laid out at the scaffold bottom. The scaffold does not lift that bar above the home indicator, so a custom bar with no ancestor inset uses `includeSafeInset`.
 
 ## Rendering
 

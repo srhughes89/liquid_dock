@@ -50,6 +50,7 @@ class _PlainAndLiquidAppState extends State<PlainAndLiquidApp> {
         ),
         bottomNavigationBar: LiquidDock(
           controller: _controller,
+          clearance: LiquidDockClearance.includeSafeInset,
           style: _style,
           items: const [
             LiquidDockItem(label: 'Home', icon: Icon(Icons.home_outlined)),

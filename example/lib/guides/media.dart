@@ -34,6 +34,7 @@ class _MediaGuideAppState extends State<MediaGuideApp> {
         ),
         bottomNavigationBar: LiquidDock(
           controller: _controller,
+          clearance: LiquidDockClearance.includeSafeInset,
           items: const [
             LiquidDockItem(label: 'Home', icon: Icon(Icons.home_outlined)),
             LiquidDockItem(

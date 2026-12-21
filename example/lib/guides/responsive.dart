@@ -45,6 +45,7 @@ class _ResponsiveGuideAppState extends State<ResponsiveGuideApp> {
         ),
         bottomNavigationBar: LiquidDock(
           controller: _controller,
+          clearance: LiquidDockClearance.includeSafeInset,
           theme: theme,
           items: const [
             LiquidDockItem(label: 'Home', icon: Icon(Icons.home_outlined)),

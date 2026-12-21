@@ -48,6 +48,7 @@ class _KeyboardGuideAppState extends State<KeyboardGuideApp> {
           padding: EdgeInsets.only(bottom: keyboard),
           child: LiquidDock(
             controller: _controller,
+            clearance: LiquidDockClearance.includeSafeInset,
             hideClusterWhenKeyboardOpen: true,
             hideTopAccessoryWhenKeyboardOpen: true,
             items: const [

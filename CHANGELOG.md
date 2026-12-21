@@ -51,3 +51,4 @@ Unpublished.
 - Playground 0.0.9+9 at `e6660d956dbda7b6cbf134c08fcd5697e8b63a49` is the accepted playground closeout. The package remains unpublished.
 - LD-005A library corrections through `ed6a38f211fd4fc3a62f05157a714c14087be10b` are accepted with the Gospel Trumpet physical Android review. The package remains unpublished.
 - Developer documentation adds a public README, progressive integration guides, a configuration reference, and troubleshooting. Documented examples live in `example/lib/guides/` and are pumped by the example tests. `handleScroll` is documented as positional `(offset, delta)`.
+- LD-005A.2, the independent second Gospel Trumpet adoption, is accepted on physical Android. Documentation now records that `onChanged` can report presentation changes, and that a custom scaffold bar needs `includeSafeInset` unless an ancestor already reserved the home-indicator inset. The package remains unpublished.

@@ -63,6 +63,7 @@ class _SearchGuideAppState extends State<SearchGuideApp> {
           padding: EdgeInsets.only(bottom: keyboard),
           child: LiquidDock(
             controller: _controller,
+            clearance: LiquidDockClearance.includeSafeInset,
             items: [
               const LiquidDockItem(
                 label: 'Home',

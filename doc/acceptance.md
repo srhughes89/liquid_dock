@@ -47,3 +47,19 @@ Physical Android acceptance covers the packaged Gospel Trumpet integration on th
 The operator accepted LD-006A.R1 at `fe4af43f46a34548e8b295471b13c4b5417a7b69`. That candidate refreshed the public screenshots and GIFs, corrected the multiple-task example, and reconciled keyboard and safe-area documentation with executable examples.
 
 Accepted documentation covers the README, progressive guides, configuration reference, troubleshooting, known limitations, and CI-checked examples. The library runtime stayed at the LD-005A baseline `8d3397c4620b568402d39437b847ecf624db0466`. The repository stays private. No pub.dev release was made. LD-005A.2 is authorized as an independent Gospel Trumpet adoption test and is not accepted by this note.
+
+## LD-005A.2
+
+The operator accepted LD-005A.2 after physical Android review of the second Gospel Trumpet integration. All 14 R2 checks passed, along with the preceding integration checks.
+
+The independent adoption used the second Gospel Trumpet repository at baseline `666071fde8f2f5823a9c8356594b08a83c29f9b5`. The original checkout kept its unrelated local iOS and Xcode changes. Integration ran on `feature/ld-005a2-liquid-dock`. The first candidate, `158d60a261f9598924b223f8667383d325a8e4d3`, took about 16 minutes from the isolated baseline through that commit. Later application-specific corrections are `ea7058929ec1875381ca8c0d75344c65bb0758f4`.
+
+Those later corrections kept Search as a trailing Liquid action, preserved Plain Search, enlarged the rewind glyph, included the Android home-indicator inset, ignored presentation-only `onChanged` callbacks so nested See All pages stayed open, and recovered Sunday School catalog JSON that arrived after PHP notice HTML.
+
+Liquid Dock stayed pinned to `fdff32ab3a55d9c3c5e6436f9d05a3fd01414794`. The library runtime stayed at `8d3397c4620b568402d39437b847ecf624db0466`. The accepted ARM64 release APK is `gospel-trumpet-ld005a2-r2-arm64-release.apk`, SHA-256 `9ce00ae613c0c9a1ed7e23de630b4c5b4b5e7bf64ee4b1ec0377555d2a3023e5`, signed with the Android Debug identity because `android/key.properties` was absent.
+
+The Sunday School `/all_sunday_schools` catalog-sync response remains a separate backend maintenance issue. The application now reads the JSON object after the notice prefix. The backend should stop emitting that prefix.
+
+The successful Android release procedure for this application is Gradle `assembleRelease` with Android Studio JBR 21. `flutter build apk --release` failed AGP 9.3.1 lint on JDK 17 because that lint calls `List.removeLast()`. Lint stayed enabled. Java 17 remained the compile target.
+
+Physical Android acceptance covers the reviewed phone. Physical iOS, tablet layout, LIVE stream, and sleep-timer qualification remain untested. The application integration is not merged to its main branch. Liquid Dock stays private and unpublished. Neither Gospel Trumpet application was released to production. LD-005B is not started.

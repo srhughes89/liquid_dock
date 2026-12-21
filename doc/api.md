@@ -34,7 +34,7 @@ controller.expand();
 controller.setMinimize(LiquidDockMinimize.disabled);
 ```
 
-`LiquidDockSelection` carries `selectedIndex`, `trailingSelected`, `trailingExpanded`, and `scrollCollapsed`.
+`LiquidDockSelection` carries `selectedIndex`, `trailingSelected`, `trailingExpanded`, and `scrollCollapsed`. `onChanged` reports that value after destination selection and after presentation changes such as minimize, expand, and Search expansion.
 
 `clusterPresentation` is `expanded`, `compact`, or `hidden`. Scroll collapse produces `compact`. `LiquidDockTrailingLayout.compactWhenSelected` also produces `compact` while the trailing slot is selected, including when that slot is expanded: the previous destination stays as a circle and the trailing content takes the remaining width. `LiquidDockTrailingLayout.unchanged` is the case that hides the cluster and gives the expanded trailing content the whole row. Search is a trailing accessory when the app puts it there. It is not a destination index unless the app also puts it in `items`.
 

@@ -39,6 +39,7 @@ class _ArtworkColorsAppState extends State<ArtworkColorsApp> {
         ),
         bottomNavigationBar: LiquidDock(
           controller: _controller,
+          clearance: LiquidDockClearance.includeSafeInset,
           style: LiquidDockStyle.plain,
           items: const [
             LiquidDockItem(label: 'Home', icon: Icon(Icons.home_outlined)),

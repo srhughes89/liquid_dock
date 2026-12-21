@@ -16,20 +16,39 @@ These mistakes showed up while integrating Liquid Dock into a real application. 
 
 **Cause.** The old `NavigationBar`, `BottomNavigationBar`, or custom dock is still in the tree beside `LiquidDock`.
 
-**Fix.** Keep one bottom renderer. Drive the page from `LiquidDockController.selectedIndex` or `onChanged`.
+**Fix.** Keep one bottom renderer. Drive the page from `LiquidDockController.selectedIndex` or `onChanged`. Ignore `onChanged` callbacks that only change presentation. See [Presentation changes reported by onChanged](#presentation-changes-reported-by-onchanged).
+
+## Presentation changes reported by onChanged
+
+**Symptom.** Scrolling, minimizing, or expanding the dock pops a nested page, reloads the current destination, or resets an inner navigator.
+
+**Cause.** `LiquidDock.onChanged` fires whenever the controller notifies listeners. That includes destination selection, trailing Search selection, Search expansion, and scroll collapse or expand. `LiquidDockSelection` carries `selectedIndex`, `trailingSelected`, `trailingExpanded`, and `scrollCollapsed`. A minimize or expand callback can keep the same `selectedIndex`.
+
+**Fix.** Change the page or nested route only when the selected destination or trailing Search selection changes. If `selectedIndex` and `trailingSelected` are unchanged, leave the current route alone. Re-selecting the current destination can still pop nested pages when that is the application's existing tab behavior.
+
+```dart
+onChanged: (selection) {
+  if (selection.selectedIndex == _pageIndex &&
+      selection.trailingSelected == _searchSelected) {
+    return;
+  }
+  // Switch the destination or open Search.
+}
+```
 
 ## Incorrect safe-area handling
 
-**Symptom.** The dock sits too high, too low, or content hides behind the home indicator.
+**Symptom.** The dock sits too close to the home indicator or system gesture bar, sits too high, or content hides behind the dock.
 
-**Cause.** The clearance mode does not match the host layout.
+**Cause.** `Scaffold` lays `bottomNavigationBar` at the bottom of the scaffold. It does not lift a custom bar above the home indicator. Material `NavigationBar` and `BottomNavigationBar` pad themselves. Liquid Dock adds that inset to its box only when `clearance` is `includeSafeInset`. The default `reportSafeInset` leaves the inset out of the box and adds it to `contentClearance`.
 
 **Fix.**
 
-- Dock in `Scaffold.bottomNavigationBar`: keep `clearance: LiquidDockClearance.reportSafeInset` (the default). The scaffold places the dock. Pad the body with `contentClearance`.
+- Custom dock in `Scaffold.bottomNavigationBar`, with no ancestor reserving the inset: use `clearance: LiquidDockClearance.includeSafeInset`. Pad the body with `contentClearance`.
 - Dock stacked over the body, with no ancestor reserving the inset: use `includeSafeInset`.
+- Ancestor already reserved the inset, for example a bottom `SafeArea`: `reportSafeInset` is enough. Inside that ancestor, `MediaQuery.padding.bottom` is usually zero.
 
-Do not add the bottom padding yourself on top of the reported clearance.
+Do not wrap the dock in a bottom `SafeArea` and also use `includeSafeInset`. Do not add the bottom padding yourself on top of the reported clearance.
 
 ## Double keyboard insets
 
