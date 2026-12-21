@@ -362,7 +362,8 @@ const demoTracks = <DemoTrack>[
 const demoMediaAccessoryTitle = 'Evening session from the north hall archive';
 
 /// Long game name used to demonstrate marquee scrolling.
-const demoGameAccessoryTitle = 'Harbor Raid across the western quay';
+const demoGameAccessoryTitle =
+    'Harbor Raid across the western quay after nightfall';
 
 /// Long mission title used to demonstrate marquee scrolling.
 const demoMissionAccessoryTitle = 'North pier survey of the outer breakwater';

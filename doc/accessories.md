@@ -76,7 +76,7 @@ LiquidAccessoryPill(
 
 ```dart
 LiquidAccessoryPill(
-  title: 'Harbor Raid across the western quay',
+  title: 'Harbor Raid across the western quay after nightfall',
   subtitle: 'Active · Round 3',
   textScroll: LiquidAccessoryTextScroll.recommended,
   textScrollActive: sessionLive,
