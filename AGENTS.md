@@ -14,7 +14,7 @@ Liquid Dock is a public-oriented Flutter package. Version 0.0.1 is the foundatio
 
 ## Current milestone
 
-LD-005A, LD-006A, LD-005A.2, and LD-007 playground 0.0.10+10 are accepted. Exporting `LiquidAccessoryScrollingText` is submitted for review and is not merged. Do not change accepted runtime behavior unless an API defect is separately approved. Do not publish, and do not merge an application integration without a separate authorization. LD-005B is not started.
+LD-005A, LD-006A, LD-005A.2, and LD-007 overflow scrolling at `99eaf55` are accepted. Do not change accepted runtime behavior unless an API defect is separately approved. Do not publish, and do not merge an application integration without a separate authorization. LD-005B is not started.
 
 ## Verification
 

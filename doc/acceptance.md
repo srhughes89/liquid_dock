@@ -72,4 +72,6 @@ The accepted APK is `playground-0.0.10+10-ec6d1a9.apk`, 48816138 bytes, SHA-256 
 
 `LiquidAccessoryTextScroll` and `LiquidAccessoryTextScrollPolicy` were public on that candidate. The scrolling line widget was not independently exported. Exposing `LiquidAccessoryScrollingText` is a runtime and API change and is submitted for review before any merge onto `main`. Pill defaults and the accepted scrolling behavior stay unchanged.
 
+The operator later accepted all overflow-scrolling behavior. Pull request 1 fast-forwarded `main` to the accepted candidate `99eaf55a52e4ba8c7cd3438d9422790e595749e1`. CI on that `main` commit passed. The playground demonstration default is overflow title scrolling. Library defaults remain disabled.
+
 The repository stays private. No pub.dev release was made. Neither Gospel Trumpet application is merged. LD-005B is not started.
