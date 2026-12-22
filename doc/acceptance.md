@@ -65,3 +65,11 @@ Playground 0.0.10+10 at `ec6d1a9dd9cfead00e0f68cbb2a535e78a5130e9` was accepted 
 The accepted library candidate is `99eaf55a52e4ba8c7cd3438d9422790e595749e1`. The playground demonstration default is overflow title scrolling. Library defaults remain disabled.
 
 The GitHub repository is public. The package remains unpublished. LD-005B is not started.
+
+## LD-005B
+
+A second real application integration is accepted for development-stage use. The reviewed candidate pins this library at `5d41261213a1bb34fc796ff1709d0d8266218596`. The library runtime stayed unchanged.
+
+The reviewed web runtime covered Liquid and Plain navigation on one shared dock, saved style persistence, scroll minimization, a circular trailing action, a top accessory, and a desktop navigation rail. Widget tests and a browser review passed for that candidate.
+
+This note does not qualify physical iOS, physical Android, tablet layout, screen readers, or performance. Those remain deferred qualification and are not recorded as passed. The application integration is not merged. The package remains unpublished. No release tag was created.

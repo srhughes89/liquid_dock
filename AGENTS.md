@@ -14,7 +14,7 @@ Liquid Dock is a public Flutter package. Version 0.0.1 is the foundation only.
 
 ## Current milestone
 
-LD-005A, LD-006A, LD-005A.2, and LD-007 overflow scrolling at `99eaf55` are accepted. The GitHub repository is public. Do not change accepted runtime behavior unless an API defect is separately approved. Do not publish, and do not merge an application integration without a separate authorization. LD-005B is not started.
+LD-005A, LD-006A, LD-005A.2, LD-007 overflow scrolling at `99eaf55`, and LD-005B development-stage integration are accepted. The GitHub repository is public. Do not change accepted runtime behavior unless an API defect is separately approved. Do not publish, and do not merge an application integration without a separate authorization. Untested LD-005B platforms remain deferred qualification.
 
 ## Verification
 
