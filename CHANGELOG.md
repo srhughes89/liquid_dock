@@ -5,6 +5,7 @@
 Unpublished.
 
 - Plain and glass renderers share destinations, slots, and metrics.
+- A generic Plain trailing action is hosted as a destination cell, with the same icon alignment, spacing, and optional label band as the destinations. Search still paints its own cell. Liquid trailing controls stay separate floating slots.
 - Glass uses a clipped backdrop filter. Opaque themes and a zero blur sigma skip it.
 - Selection, collapse, and accessory width animate. Reduced motion jumps.
 - Scroll minimization can be disabled without blocking `collapse()`.

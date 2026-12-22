@@ -24,6 +24,7 @@ class TraditionalBar extends StatelessWidget {
     required this.background,
     this.safeInset = 0,
     this.trailing,
+    this.trailingPaintsDestinationCell = false,
     this.top,
     this.destinations,
   });
@@ -52,6 +53,9 @@ class TraditionalBar extends StatelessWidget {
   /// Extra destination cell. Null omits it.
   final Widget? trailing;
 
+  /// True when [trailing] already paints a destination cell, as Search does.
+  final bool trailingPaintsDestinationCell;
+
   /// Rectangular accessory above the bar. Null omits it.
   final Widget? top;
 
@@ -79,7 +83,18 @@ class TraditionalBar extends StatelessWidget {
                   onActivate: () => controller.selectItem(index),
                 ),
               ),
-            if (trailing != null) Expanded(child: trailing!),
+            if (trailing != null)
+              Expanded(
+                child: trailingPaintsDestinationCell
+                    ? trailing!
+                    : _PlainTrailingCell(
+                        selected: controller.trailingSelected,
+                        showLabel: showLabels,
+                        theme: theme,
+                        labelLines: metrics.labelLines,
+                        child: trailing!,
+                      ),
+              ),
           ],
         );
     return ColoredBox(
@@ -102,6 +117,58 @@ class TraditionalBar extends StatelessWidget {
           if (safeInset > 0) SizedBox(height: safeInset),
         ],
       ),
+    );
+  }
+}
+
+/// Hosts a generic trailing widget as a Plain destination cell.
+///
+/// Search paints its own cell. Other trailing widgets keep their callbacks and
+/// are aligned with the destination icons, spacing, and optional label band.
+class _PlainTrailingCell extends StatelessWidget {
+  const _PlainTrailingCell({
+    required this.selected,
+    required this.showLabel,
+    required this.theme,
+    required this.labelLines,
+    required this.child,
+  });
+
+  final bool selected;
+  final bool showLabel;
+  final LiquidDockTheme theme;
+  final int labelLines;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? theme.selectedColor : theme.unselectedColor;
+    final labelColor = selected ? theme.selectedColor : theme.labelColor;
+    final hosted = IconTheme(
+      data: IconThemeData(
+        color: color,
+        size: selected ? theme.selectedIconSize : theme.iconSize,
+      ),
+      child: DefaultTextStyle.merge(
+        style: TextStyle(
+          color: labelColor,
+          fontSize: theme.labelFontSize,
+          height: theme.labelHeight,
+          fontWeight: selected ? theme.labelWeight : FontWeight.w500,
+        ),
+        child: child,
+      ),
+    );
+    if (!showLabel) {
+      return hosted;
+    }
+    final labelExtent = theme.labelFontSize * theme.labelHeight * labelLines;
+    return Column(
+      children: [
+        Expanded(child: hosted),
+        SizedBox(height: theme.iconLabelGap),
+        SizedBox(height: labelExtent),
+      ],
     );
   }
 }

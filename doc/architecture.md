@@ -26,7 +26,7 @@ Collapse and expand animate the cluster height and the cluster width. The cluste
 
 ## Rendering
 
-Glass paints `theme.resolvedFill` over one clipped backdrop filter per surface. A zero blur sigma, or `opaque`, skips the filter. Plain painting skips it as well and uses `fillColor` at full opacity. `plainBuilder` replaces only the destination cluster, and only while the style is plain. Both styles keep the top and trailing slots.
+Glass paints `theme.resolvedFill` over one clipped backdrop filter per surface. A zero blur sigma, or `opaque`, skips the filter. Plain painting skips it as well and uses `fillColor` at full opacity. `plainBuilder` replaces only the destination cluster, and only while the style is plain. Both styles keep the top and trailing slots. A generic Plain trailing widget is hosted as another destination cell, with the same icon alignment, spacing, and optional label band as the destinations. `LiquidSearchPill` paints its own Plain cell. Liquid trailing stays a separate floating slot.
 
 The selection indicator is a neutral rounded rect, inset from the cluster, not a tint of `selectedColor`. `selectedColor` colors the selected icon and label. `LiquidDockTheme.referenceDark` supplies the reference blue as that foreground. The dark and light constructors do not.
 

@@ -8,6 +8,7 @@ import 'liquid_dock_metrics.dart';
 import 'liquid_dock_motion.dart';
 import 'liquid_dock_theme.dart';
 import 'accessories/accessory_glyphs.dart';
+import 'accessories/liquid_search_pill.dart';
 import 'rendering/dock_cluster.dart';
 import 'rendering/dock_plate.dart';
 import 'rendering/dock_row.dart';
@@ -594,6 +595,7 @@ class _FoundationSurface extends StatelessWidget {
             background: theme.resolvedPlainBackground,
             safeInset: metrics.safeInsetInBox,
             trailing: trailing,
+            trailingPaintsDestinationCell: trailing is LiquidSearchPill,
             top: null,
             destinations: plainBuilder == null
                 ? null

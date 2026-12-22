@@ -94,6 +94,8 @@ final metrics = LiquidDockMetrics.resolve(
 
 `LiquidDockLabelVisibility.whenExpanded` paints labels only while the cluster is expanded. `always` reserves label space in the compact cluster so the text is not clipped. `iconsOnly` hides the visual label and keeps the semantic label.
 
+Plain mode places a trailing widget in the continuous bar as another destination cell. A generic trailing action keeps its own callback and does not change `selectedIndex`. Search paints its own Plain cell and does not expand into a field. Liquid mode keeps the trailing control as a separate floating slot.
+
 Changing `style` does not reset `selectedIndex` or `scrollCollapsed`. Collapse, expand, and trailing width animate unless reduced motion is on, in which case the duration is zero.
 
 `LiquidDockMinimize.disabled` ignores scroll. `collapse()` can still collapse the dock, and later scroll events do not expand that collapse.
